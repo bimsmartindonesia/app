@@ -3,25 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Bimbel Online — Portal Les Privat Online</title>
+<title>Bimbel Smart Indonesia — Les Privat Online</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* =========================================================
-   TEMA: Teal & Sky — minimalis
+   TEMA: Bimbel Smart Indonesia
    ========================================================= */
 :root{
-  --teal:#0d9488; --teal-d:#0f766e; --teal-50:#e8f7f5; --teal-100:#c5ece6;
-  --sky:#0ea5e9;  --sky-d:#0369a1;  --sky-50:#e9f7fe;  --sky-100:#c8ecfb;
-  --coral:#fb7185; --coral-d:#e11d48; --coral-50:#fff0f2;
-  --amber:#f59e0b; --amber-d:#b45309; --amber-50:#fff6e5;
-  --green:#16a34a; --green-d:#15803d; --green-50:#e7f8ee;
-  --violet:#7c3aed; --violet-d:#5b21b6; --violet-50:#f1eafe;
-  --red:#ef4444; --red-d:#b91c1c; --red-50:#fdeeee;
-  --ink:#0f172a; --ink-2:#475569; --muted:#94a3b8; --line:#e6eef0;
-  --bg:#f3f9f9; --card:#fff;
+  /* Palet Bimbel Smart Indonesia — oranye logo + aksen sinar matahari */
+  --teal:#f28c13; --teal-d:#c25e00; --teal-50:#fff4e6; --teal-100:#ffdcae;
+  --sky:#1da1e2;  --sky-d:#0a6fa8;  --sky-50:#e8f6fd; --sky-100:#c6e9fa;
+  --coral:#e8336b; --coral-d:#b5174a; --coral-50:#fdebf1;
+  --amber:#e9b200; --amber-d:#8a6400; --amber-50:#fff8dc;
+  --green:#22a57f; --green-d:#13795b; --green-50:#e6f6f0;
+  --violet:#7c4ddb; --violet-d:#5a2fb0; --violet-50:#f1ebfd;
+  --red:#e5484d; --red-d:#b4232a; --red-50:#fdeeee;
+  --ink:#2f3134; --ink-2:#585c63; --muted:#9a9ea5; --line:#efe6da;
+  --bg:#fcf8f3; --card:#fff;
   --r:18px; --r-sm:12px;
-  --shadow:0 1px 0 rgba(15,23,42,.03), 0 10px 26px -16px rgba(13,148,136,.32);
+  --shadow:0 1px 0 rgba(47,49,52,.03), 0 10px 26px -16px rgba(242,140,19,.38);
   --ease:cubic-bezier(.2,.7,.2,1);
   --font-h:'Fredoka','Nunito',system-ui,sans-serif;
   --font-b:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -89,7 +90,7 @@ textarea.input{min-height:84px;resize:vertical}
 .check{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px;color:var(--ink-2);cursor:pointer}
 .check input{width:18px;height:18px;accent-color:var(--teal)}
 .range{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:9px;background:var(--line);outline:none}
-.range::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--teal);box-shadow:0 2px 6px rgba(13,148,136,.35);cursor:pointer}
+.range::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--teal);box-shadow:0 2px 6px rgba(242,140,19,.35);cursor:pointer}
 .range::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--teal);cursor:pointer}
 .nval{display:inline-block;min-width:38px;text-align:center;background:var(--teal-50);color:var(--teal-d);border-radius:999px;padding:0 8px;margin-left:6px;font-family:var(--font-h)}
 .search{position:relative;flex:1;min-width:180px;max-width:320px}
@@ -97,7 +98,7 @@ textarea.input{min-height:84px;resize:vertical}
 .search .input{padding-left:36px}
 
 /* ---------- kartu & statistik ---------- */
-.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid #e8f2f2;padding:18px;min-width:0}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid #f4ece1;padding:18px;min-width:0}
 .card h3{font-size:18px;margin-bottom:10px}
 .card-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
 .card-head h3{margin:0}
@@ -111,8 +112,8 @@ textarea.input{min-height:84px;resize:vertical}
 .b-green{background:var(--green-50);color:var(--green-d)} .b-red{background:var(--red-50);color:var(--red-d)}
 .b-amber{background:var(--amber-50);color:var(--amber-d)} .b-sky{background:var(--sky-50);color:var(--sky-d)}
 .b-teal{background:var(--teal-50);color:var(--teal-d)} .b-violet{background:var(--violet-50);color:var(--violet-d)}
-.b-coral{background:var(--coral-50);color:var(--coral-d)} .b-gray{background:#eef2f4;color:var(--ink-2)}
-.bar{height:8px;background:#edf3f4;border-radius:9px;overflow:hidden;flex:1;min-width:60px}
+.b-coral{background:var(--coral-50);color:var(--coral-d)} .b-gray{background:#f3eee8;color:var(--ink-2)}
+.bar{height:8px;background:#f4ede4;border-radius:9px;overflow:hidden;flex:1;min-width:60px}
 .bar i{display:block;height:100%;border-radius:9px;animation:grow .7s var(--ease) both}
 @keyframes grow{from{width:0}}
 .score{display:flex;align-items:center;gap:9px;min-width:120px}
@@ -125,7 +126,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .t td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
 .t tr:last-child td{border-bottom:0}
 .t tbody tr{transition:background .15s}
-.t tbody tr:hover td{background:#f8fcfc}
+.t tbody tr:hover td{background:#fffaf3}
 .t tr.unpaid td{background:#fff7f7}
 .t tr.unpaid td:first-child{box-shadow:inset 3px 0 0 var(--red)}
 .t .c{text-align:center} .t .r{text-align:right}
@@ -138,7 +139,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .tabs button:hover{color:var(--teal-d)}
 .tabs button.on{color:#fff}
 .tabs:not(.ready) button.on{background:var(--teal)}
-.tab-ind{position:absolute;left:0;top:0;width:0;height:0;border-radius:999px;background:var(--teal);box-shadow:0 6px 14px -6px rgba(13,148,136,.7);transition:transform .38s var(--ease), width .38s var(--ease);z-index:0;pointer-events:none}
+.tab-ind{position:absolute;left:0;top:0;width:0;height:0;border-radius:999px;background:var(--teal);box-shadow:0 6px 14px -6px rgba(242,140,19,.7);transition:transform .38s var(--ease), width .38s var(--ease);z-index:0;pointer-events:none}
 .tab-body{display:flex;flex-direction:column;gap:16px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{padding:6px 13px;border-radius:999px;font-weight:800;font-size:13px;background:#fff;border:1.5px solid var(--line);color:var(--ink-2);transition:all .2s var(--ease)}
@@ -149,7 +150,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
   radial-gradient(circle at 10% 15%, var(--teal-50) 0 140px, transparent 141px),
   radial-gradient(circle at 90% 85%, var(--sky-50) 0 180px, transparent 181px),
   radial-gradient(circle at 88% 10%, var(--coral-50) 0 90px, transparent 91px), var(--bg)}
-.login-card{width:100%;max-width:420px;background:#fff;border-radius:28px;padding:30px 24px 24px;box-shadow:0 24px 60px -28px rgba(13,148,136,.5);text-align:center}
+.login-card{width:100%;max-width:420px;background:#fff;border-radius:28px;padding:30px 24px 24px;box-shadow:0 24px 60px -28px rgba(242,140,19,.5);text-align:center}
 .login-card.shake{animation:shake .35s}
 .logo-lg svg{width:76px;height:76px;margin:0 auto 10px;display:block}
 .login-card h1{font-size:25px}
@@ -172,11 +173,11 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .nav-item svg{width:20px;height:20px;flex-shrink:0}
 .nav-item:hover{background:var(--teal-50);color:var(--teal-d)}
 .nav-item:active{transform:scale(.98)}
-.nav-item.on{background:var(--teal);color:#fff;box-shadow:0 8px 18px -10px rgba(13,148,136,.8)}
+.nav-item.on{background:var(--teal);color:#fff;box-shadow:0 8px 18px -10px rgba(242,140,19,.8)}
 .nav-item .cnt{margin-left:auto;background:var(--coral);color:#fff;font-size:11px;padding:1px 7px;border-radius:999px}
 .nav-item.on .cnt{background:#fff;color:var(--coral-d)}
 .main{min-width:0;display:flex;flex-direction:column}
-.topbar{display:flex;align-items:center;gap:10px;padding:14px 26px;position:sticky;top:0;z-index:20;background:rgba(243,249,249,.88);backdrop-filter:blur(8px)}
+.topbar{display:flex;align-items:center;gap:10px;padding:14px 26px;position:sticky;top:0;z-index:20;background:rgba(252,248,243,.88);backdrop-filter:blur(8px)}
 .topbar h2{font-size:22px}
 .topbar .menu-btn{display:none}
 .content{padding:6px 26px 48px;display:flex;flex-direction:column;gap:16px;max-width:1240px;width:100%}
@@ -197,7 +198,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 }
 
 /* ---------- hero & tiles ---------- */
-.hero{background:linear-gradient(120deg,var(--teal-50),var(--sky-50));border-radius:22px;padding:20px 22px;display:flex;gap:16px;align-items:center;position:relative;overflow:hidden}
+.hero{background:linear-gradient(120deg,var(--teal-50),#fffbf2);border-radius:22px;padding:20px 22px;display:flex;gap:16px;align-items:center;position:relative;overflow:hidden}
 .hero>*{position:relative;z-index:1}
 .hero .hero-ic svg{width:60px;height:60px;display:block}
 .hero h2{color:var(--teal-d);font-size:23px}
@@ -215,14 +216,14 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .li:last-child{border-bottom:0}
 .li.click{cursor:pointer;border-radius:12px;transition:background .15s}
-.li.click:hover{background:#f8fcfc}
+.li.click:hover{background:#fffaf3}
 .li .meta{min-width:0;flex:1}
 .li .meta b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .empty{padding:26px 10px;text-align:center;color:var(--muted);font-weight:600}
 .legend{font-size:12.5px;color:var(--muted);margin:-4px 0 4px}
 
 /* absensi segmented */
-.seg{display:inline-flex;background:#eef5f5;border-radius:12px;padding:3px;gap:2px;flex-shrink:0}
+.seg{display:inline-flex;background:#f6efe6;border-radius:12px;padding:3px;gap:2px;flex-shrink:0}
 .seg button{min-width:36px;padding:6px 8px;border-radius:9px;font-weight:800;font-size:13px;color:var(--ink-2);transition:background .2s var(--ease), color .2s}
 .seg button.on.H{background:var(--green);color:#fff}
 .seg button.on.I{background:var(--sky);color:#fff}
@@ -240,7 +241,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .acc.open .acc-b{grid-template-rows:1fr}
 .acc-b>div{overflow:hidden}
 .acc-in{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
-.note{background:#f6fafa;border-radius:12px;padding:10px 12px;font-size:14px}
+.note{background:#fcf7f0;border-radius:12px;padding:10px 12px;font-size:14px}
 .note .k{font-size:11.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
 .note.warm{background:var(--amber-50)} .note.warm .k{color:var(--amber-d)}
 
@@ -250,7 +251,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .drop input{display:none}
 .drop svg{width:28px;height:28px;color:var(--teal)}
 .drop img{max-width:100%;max-height:220px;border-radius:12px;display:none}
-.mock-proof{border-radius:14px;background:linear-gradient(160deg,#f8fafc,#eef7f6);border:1px solid var(--line);padding:18px;font-size:13.5px;display:flex;flex-direction:column;gap:6px}
+.mock-proof{border-radius:14px;background:linear-gradient(160deg,#fffaf3,#fff1de);border:1px solid var(--line);padding:18px;font-size:13.5px;display:flex;flex-direction:column;gap:6px}
 
 /* modal & toast */
 .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.42);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:40px 14px;overflow-y:auto;animation:fade .18s ease-out}
@@ -299,7 +300,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(26,115,232,.55)}70%{box-shadow:0 0 0 10px rgba(26,115,232,0)}100%{box-shadow:0 0 0 0 rgba(26,115,232,0)}}
 .btn.violet{background:var(--violet);box-shadow:0 2px 0 var(--violet-d)}
 .btn.amber{background:var(--amber);box-shadow:0 2px 0 var(--amber-d)}
-.lock{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2);background:#f1f5f9;border-radius:999px;padding:4px 11px;font-weight:700}
+.lock{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2);background:#f5efe8;border-radius:999px;padding:4px 11px;font-weight:700}
 .lock svg{width:14px;height:14px}
 .sec-title{font-size:13px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin:2px 0 8px}
 .step-h{display:flex;align-items:center;gap:9px;margin-bottom:10px}
@@ -314,7 +315,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .dchip i{display:block;font-style:normal;font-size:11px;color:var(--ink-2)}
 .dchip:hover{border-color:var(--teal)}
 .dchip.on{background:var(--teal);border-color:var(--teal);color:#fff}
-.dchip.on span,.dchip.on i{color:#e6fffb}
+.dchip.on span,.dchip.on i{color:#fff3e3}
 
 /* slot jam */
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
@@ -323,8 +324,8 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .slot span{font-size:11.5px;font-weight:700;color:var(--green-d)}
 .slot:hover:not(:disabled){border-color:var(--teal);background:var(--teal-50)}
 .slot.on{background:var(--teal);border-color:var(--teal);color:#fff}
-.slot.on span{color:#e6fffb}
-.slot:disabled{opacity:.45;cursor:not-allowed;background:#f6f8f9}
+.slot.on span{color:#fff3e3}
+.slot:disabled{opacity:.45;cursor:not-allowed;background:#f8f3ed}
 .slot:disabled span{color:var(--muted)}
 
 /* kartu tutor */
@@ -335,7 +336,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .tcard .meta{min-width:0;flex:1}
 .tcard .meta b{display:block}
 .tcard p{font-size:12.5px;color:var(--ink-2);margin-top:3px}
-.sumbox{background:linear-gradient(120deg,var(--teal-50),var(--sky-50));border-radius:16px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.sumbox{background:linear-gradient(120deg,var(--teal-50),#fffbf2);border-radius:16px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .sumbox .k{font-size:12px;font-weight:800;color:var(--ink-2);text-transform:uppercase;letter-spacing:.4px}
 .sumbox .v{font-family:var(--font-h);font-size:18px}
 
@@ -345,9 +346,9 @@ table.avail{border-collapse:separate;border-spacing:4px;width:100%;min-width:620
 .avail th{font-size:12px;font-weight:800;color:var(--ink-2);padding:4px 2px;text-align:center}
 .avail th.h{text-align:right;padding-right:6px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .avail td{padding:0}
-.avail button{width:100%;height:30px;border-radius:8px;background:#f1f5f7;border:1.5px solid transparent;transition:background .15s,border-color .15s;font-size:11px;font-weight:800;color:transparent}
+.avail button{width:100%;height:30px;border-radius:8px;background:#f6f0e8;border:1.5px solid transparent;transition:background .15s,border-color .15s;font-size:11px;font-weight:800;color:transparent}
 .avail button:hover{border-color:var(--teal-100)}
-.avail button.on{background:var(--teal);color:#e6fffb}
+.avail button.on{background:var(--teal);color:#fff3e3}
 .avail button.booked{background:var(--violet);color:#fff;cursor:not-allowed}
 .avail.ro button{cursor:default}
 .legend-row{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);font-weight:700}
@@ -382,7 +383,7 @@ table.avail{border-collapse:separate;border-spacing:4px;width:100%;min-width:620
 .qr{width:150px;height:150px;margin:0 auto;border-radius:12px;background:#fff;border:1.5px solid var(--line);padding:10px;display:grid;grid-template-columns:repeat(12,1fr);gap:1px}
 .qr i{background:var(--ink);border-radius:1px}
 .qr i.o{background:transparent}
-.paybox{background:#f6fafa;border-radius:14px;padding:12px 14px;font-size:14px}
+.paybox{background:#fcf7f0;border-radius:14px;padding:12px 14px;font-size:14px}
 
 /* grafik batang */
 .bars{display:flex;align-items:flex-end;gap:14px;height:190px;padding:10px 4px 0;border-bottom:1.5px solid var(--line)}
@@ -394,20 +395,20 @@ table.avail{border-collapse:separate;border-spacing:4px;width:100%;min-width:620
 .bars-x span{flex:1;text-align:center;font-size:12px;font-weight:800;color:var(--ink-2)}
 
 /* landing */
-.land-top{position:sticky;top:0;z-index:30;background:rgba(243,249,249,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.land-top{position:sticky;top:0;z-index:30;background:rgba(252,248,243,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .land-top .in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:12px 18px}
 .land{max-width:1100px;margin:0 auto;padding:0 18px 60px}
 .land-hero{display:grid;grid-template-columns:1.15fr .85fr;gap:30px;align-items:center;padding:46px 0 34px}
 .land-hero h1{font-size:44px;line-height:1.1;color:var(--ink)}
 .land-hero h1 em{font-style:normal;color:var(--teal)}
 .land-hero p{font-size:17px;color:var(--ink-2);margin:14px 0 22px;max-width:520px}
-.hero-art{background:linear-gradient(150deg,var(--teal-50),var(--sky-50));border-radius:28px;padding:22px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow)}
-.hero-art .mini{background:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:11px;box-shadow:0 8px 20px -14px rgba(13,148,136,.5)}
+.hero-art{background:linear-gradient(150deg,var(--teal-50),#fffbf2);border-radius:28px;padding:22px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow)}
+.hero-art .mini{background:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:11px;box-shadow:0 8px 20px -14px rgba(242,140,19,.5)}
 .hero-art .mini svg{width:22px;height:22px;color:var(--teal)}
 .land h2.sec{font-size:30px;text-align:center;margin:44px 0 6px}
 .land p.sec{text-align:center;color:var(--ink-2);margin-bottom:22px}
 .prices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-.pcard{background:#fff;border-radius:20px;padding:18px 16px;box-shadow:var(--shadow);border:1px solid #e8f2f2;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.pcard{background:#fff;border-radius:20px;padding:18px 16px;box-shadow:var(--shadow);border:1px solid #f4ece1;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
 .pcard::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--pc,var(--teal))}
 .pcard h3{font-size:20px}
 .pcard .pr{font-family:var(--font-h);font-size:26px;color:var(--pc,var(--teal))}
@@ -415,11 +416,11 @@ table.avail{border-collapse:separate;border-spacing:4px;width:100%;min-width:620
 .pcard ul{list-style:none;font-size:13.5px;color:var(--ink-2);display:flex;flex-direction:column;gap:3px;margin-top:4px}
 .pcard ul li::before{content:"✓ ";color:var(--green);font-weight:800}
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.stp{background:#fff;border-radius:20px;padding:18px;box-shadow:var(--shadow);border:1px solid #e8f2f2}
+.stp{background:#fff;border-radius:20px;padding:18px;box-shadow:var(--shadow);border:1px solid #f4ece1}
 .stp .n{width:34px;height:34px;border-radius:12px;background:var(--teal-50);color:var(--teal-d);display:grid;place-items:center;font-family:var(--font-h);font-size:17px;margin-bottom:10px}
 .stp h3{font-size:17px;margin-bottom:4px}
 .stp p{font-size:14px;color:var(--ink-2)}
-.cta-band{margin-top:44px;border-radius:26px;padding:28px;background:linear-gradient(120deg,var(--teal),var(--sky));color:#fff;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.cta-band{margin-top:44px;border-radius:26px;padding:28px;background:linear-gradient(120deg,#f28c13,#f5a623);color:#fff;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .cta-band h2{font-size:26px}
 .cta-band p{opacity:.9}
 .land-foot{text-align:center;color:var(--muted);font-size:13px;padding:30px 0 10px}
@@ -435,6 +436,38 @@ table.avail{border-collapse:separate;border-spacing:4px;width:100%;min-width:620
 .t td.num{white-space:nowrap}
 .pcard .pr{font-size:24px}.pcard .pr small{white-space:nowrap}
 .note svg{width:16px;height:16px;vertical-align:-3px;color:var(--teal-d)}
+/* logo & brand */
+.logo-img{display:block;height:40px;width:auto;flex-shrink:0}
+.brand .logo-img{height:46px}
+.brand{flex-direction:column;align-items:flex-start;gap:4px}
+.brand span,.pbrand span{font-size:12px;color:var(--muted);font-weight:700}
+.logo-lg .logo-img{height:78px;margin:0 auto 6px}
+.inv-h .logo-img{height:50px}
+.land-top .logo-img{height:42px}
+.hero .hero-ic svg{border-radius:16px;box-shadow:0 8px 20px -12px rgba(242,140,19,.6)}
+@media(max-width:560px){.ptop .logo-img{height:32px}.ptop .pbrand span{display:none}}
+.dchip.none{opacity:.5}
+.dchip.none.on{opacity:1}
+/* jam kerja rentang */
+.jk-day{display:grid;grid-template-columns:110px 1fr;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);align-items:start}
+.jk-day:last-child{border-bottom:0}
+.jk-name b{display:block;font-family:var(--font-h);font-weight:600;font-size:16px}
+.jk-body{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+.jk-r{display:flex;align-items:center;gap:6px;background:var(--teal-50);border-radius:14px;padding:4px 4px 4px 6px}
+.jk-r select.input{width:auto;padding:6px 8px;font-weight:800;font-variant-numeric:tabular-nums}
+.jk-r span{font-size:12px;font-weight:800;color:var(--ink-2)}
+.jk-r.bad{background:var(--red-50);box-shadow:inset 0 0 0 1.5px var(--red)}
+.jk-bk{flex-basis:100%;display:flex;flex-wrap:wrap;gap:5px}
+.badge svg{width:13px;height:13px}
+@media(max-width:560px){.jk-day{grid-template-columns:1fr;gap:6px}.jk-name{display:flex;gap:8px;align-items:center}}
+/* editor mapel */
+.mp-list{display:flex;flex-wrap:wrap;gap:6px}
+.mp-chip{display:inline-flex;align-items:center;gap:4px;background:var(--teal-50);color:var(--teal-d);border-radius:999px;padding:4px 6px 4px 12px;font-weight:800;font-size:13px}
+.mp-chip button{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:var(--teal-d)}
+.mp-chip button:hover{background:#fff;color:var(--red)}
+.mp-chip svg{width:13px;height:13px}
+.slots{grid-template-columns:repeat(auto-fill,minmax(122px,1fr))}
+.land-top .logo-img{height:50px}
 </style>
 </head>
 <body>
@@ -445,7 +478,14 @@ table.avail{border-collapse:separate;border-spacing:4px;width:100%;min-width:620
    Siswa/Wali · Tutor · Admin · Owner
    Semua data contoh, disimpan di browser (localStorage).
    ========================================================= */
-const KEY = 'fira_demo_v1', SKEY = 'fira_demo_sess';
+/* ---------- KONFIGURASI SUPABASE ----------
+   SUPABASE_KEY = publishable key (sb_publishable_...) dari
+   Project Settings → API Keys. JANGAN isi secret key (sb_secret_...).
+   Kosongkan SUPABASE_KEY untuk mode demo (data di browser saja). */
+const SUPABASE_URL = 'https://piogazguorwbogicnksm.supabase.co';
+const SUPABASE_KEY = '';
+const CLOUD = !!SUPABASE_KEY;
+const KEY = 'fira_demo_v2', SKEY = CLOUD ? 'bsi_sess' : 'fira_demo_sess';
 const S = { role: null, uid: null, page: 'dashboard', tab: {}, f: {}, bk: {}, buktiPrev: {} };
 let DB = null;
 
@@ -455,7 +495,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
-const save = () => store.set(KEY, DB);
+const save = () => CLOUD ? queueSync() : store.set(KEY, DB);
 
 /* ---------- helper ---------- */
 const $ = (s, el = document) => el.querySelector(s);
@@ -524,7 +564,6 @@ const ICONS = {
   refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/>'
 };
 const ic = (n, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n] || ''}</svg>`;
-const LOGO = `<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lscg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="url(#lscg)"/><rect x="10" y="12.5" width="28" height="19" rx="3.5" fill="#fff"/><path d="m21.5 17.5 7 4.5-7 4.5z" fill="#0d9488"/><path d="M15 36.5h18" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`;
 
 /* ---------- UI primitives ---------- */
 let toastT;
@@ -617,7 +656,13 @@ const JENJANG = ['Pra TK', 'TK', 'SD', 'SMP', 'SMA'];
 const KELAS = { 'Pra TK': ['Pra TK (3–4 th)'], TK: ['TK A', 'TK B'], SD: ['Kelas 1', 'Kelas 2', 'Kelas 3', 'Kelas 4', 'Kelas 5', 'Kelas 6'], SMP: ['Kelas 7', 'Kelas 8', 'Kelas 9'], SMA: ['Kelas 10', 'Kelas 11', 'Kelas 12'] };
 const KELAS_TXT = { 'Pra TK': 'Usia 3–4 tahun', TK: 'TK A & TK B', SD: 'Kelas 1 – 6', SMP: 'Kelas 7 – 9', SMA: 'Kelas 10 – 12' };
 const JCOL = { 'Pra TK': 'coral', TK: 'amber', SD: 'teal', SMP: 'sky', SMA: 'violet' };
-const JAM = []; for (let h = 8; h <= 20; h++) JAM.push(pad(h) + ':00');
+const toMin = j => +String(j).slice(0, 2) * 60 + +String(j).slice(3, 5);
+const fromMin = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+const TIMES = []; for (let m = 360; m <= 1380; m += 30) TIMES.push(fromMin(m));
+const fmtJam = h => (Math.round(h * 10) / 10).toLocaleString('id-ID');
+const LOGO_SRC = 'data:image/webp;base64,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';
+const LOGO = `<img class="logo-img" src="${LOGO_SRC}" alt="Bimbel Smart Indonesia">`;
+const MARK = `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#fff"/><g fill="none" stroke-width="3.4" stroke-linecap="round"><path d="M15.3 25 11 22.5" stroke="#1da1e2"/><path d="M19 21.3 16.5 17" stroke="#e8336b"/><path d="M24 20v-5" stroke="#f7b500"/><path d="M29 21.3 31.5 17" stroke="#2bb5a0"/><path d="M32.7 25 37 22.5" stroke="#1da1e2"/></g><circle cx="24" cy="30.5" r="6.5" fill="#f88800"/><path d="M14 38.5h20" stroke="#3a3a3a" stroke-width="2.6" stroke-linecap="round"/></svg>`;
 const HARI_ORD = [1, 2, 3, 4, 5, 6, 0];
 const HARI_S = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 const jBadge = j => `<span class="badge b-${JCOL[j] || 'gray'}">${esc(j)}</span>`;
@@ -649,32 +694,31 @@ function genMeet(R = Math.random) { const L = 'abcdefghijkmnopqrstuvwxyz', p = n
 function seed() {
   const R = rng(20261129), pick = a => a[Math.floor(R() * a.length)], ri = (a, b) => a + Math.floor(R() * (b - a + 1));
   const T = todayStr(), dAdd = n => dstr(addDays(T, n));
-  DB = { v: 1, seq: 0, settings: {}, tarif: [], tutor: [], siswa: [], sesi: [], laporan: [], tagihan: [], bayar: [], payout: [] };
-  DB.settings = { namaLembaga: 'Bimbel Online Cemerlang', tagline: 'Les privat online 1-on-1 · Pra TK – SMA', noWa: '081234567890', email: 'halo@cemerlang.id', rekening: 'BCA 1234567890 a.n. Bimbel Online Cemerlang', ewallet: 'GoPay / OVO / DANA 081234567890 a.n. Cemerlang', jatuhTempo: '5', durasi: '60', batalJam: '3' };
+  DB = { v: 2, seq: 0, settings: {}, tarif: [], tutor: [], siswa: [], sesi: [], laporan: [], tagihan: [], bayar: [], payout: [] };
+  DB.settings = { namaLembaga: 'Bimbel Smart Indonesia', tagline: 'Les privat online 1-on-1 · Pra TK – SMA', noWa: '081234567890', email: 'halo@bimbelsmart.id', rekening: 'BCA 1234567890 a.n. Bimbel Smart Indonesia', ewallet: 'GoPay / OVO / DANA 081234567890 a.n. Bimbel Smart', jatuhTempo: '5', durasi: '60', langkah: '30', batalJam: '3' };
   DB.tarif = [
-    { jenjang: 'Pra TK', harga: 60000, fee: 35000, mapel: ['Calistung', 'Bahasa Inggris Anak', 'Mewarnai & Motorik'] },
-    { jenjang: 'TK', harga: 65000, fee: 38000, mapel: ['Calistung', 'Bahasa Inggris Anak', 'Matematika Dasar'] },
-    { jenjang: 'SD', harga: 80000, fee: 45000, mapel: ['Matematika', 'Bahasa Indonesia', 'Bahasa Inggris', 'IPAS'] },
-    { jenjang: 'SMP', harga: 95000, fee: 55000, mapel: ['Matematika', 'IPA', 'Bahasa Inggris'] },
-    { jenjang: 'SMA', harga: 120000, fee: 70000, mapel: ['Matematika', 'Fisika', 'Kimia', 'Biologi', 'Bahasa Inggris'] }
+    { jenjang: 'Pra TK', harga: 60000, fee: 35000, durasi: 60, mapel: ['Calistung', 'Bahasa Inggris Anak', 'Mewarnai & Motorik'] },
+    { jenjang: 'TK', harga: 65000, fee: 38000, durasi: 60, mapel: ['Calistung', 'Bahasa Inggris Anak', 'Matematika Dasar'] },
+    { jenjang: 'SD', harga: 80000, fee: 45000, durasi: 60, mapel: ['Matematika', 'Bahasa Indonesia', 'Bahasa Inggris', 'IPAS'] },
+    { jenjang: 'SMP', harga: 95000, fee: 55000, durasi: 90, mapel: ['Matematika', 'IPA', 'Bahasa Inggris'] },
+    { jenjang: 'SMA', harga: 120000, fee: 70000, durasi: 90, mapel: ['Matematika', 'Fisika', 'Kimia', 'Biologi', 'Bahasa Inggris'] }
   ];
-  const H = (a, b) => JAM.filter(j => +j.slice(0, 2) >= a && +j.slice(0, 2) <= b);
-  const av = (...rules) => { const o = {}; rules.forEach(([days, hours]) => days.forEach(d => { o[d] = [...new Set([...(o[d] || []), ...hours])].sort(); })); return o; };
+  const rg = (...rules) => { const o = {}; rules.forEach(([days, rs]) => days.forEach(d => { o[d] = [...(o[d] || []), ...rs.map(r => r.slice())]; })); return o; };
   const WD = [1, 2, 3, 4, 5];
   const TT = [
-    ['T01', 'Kak Nadia Putri', 'S1 PG-PAUD, Universitas Negeri Jakarta', 'Sabar & ceria, 5 tahun mengajar calistung anak usia dini.', ['Pra TK', 'TK'], ['Calistung', 'Bahasa Inggris Anak', 'Mewarnai & Motorik', 'Matematika Dasar'], av([WD, H(8, 11)], [WD, H(15, 16)]), 'Aktif'],
-    ['T02', 'Kak Rizky Ramadhan', 'S1 Pendidikan Matematika, UPI', 'Spesialis matematika SD–SMP, metode visual & soal cerita.', ['SD', 'SMP'], ['Matematika', 'Matematika Dasar'], av([WD, H(15, 20)], [[6], H(8, 12)]), 'Aktif'],
-    ['T03', 'Kak Sarah Wijaya', 'S1 Sastra Inggris, Universitas Indonesia', 'English tutor bersertifikat TEFL, fokus speaking & grammar.', ['TK', 'SD', 'SMP', 'SMA'], ['Bahasa Inggris', 'Bahasa Inggris Anak'], av([WD, H(9, 11)], [WD, H(15, 18)], [[6], H(9, 12)]), 'Aktif'],
-    ['T04', 'Kak Dimas Pratama', 'S1 Fisika, ITB', 'Bikin fisika & matematika SMA masuk akal. Persiapan UTBK.', ['SMP', 'SMA'], ['Matematika', 'Fisika', 'IPA'], av([WD, H(18, 20)], [[6], H(13, 17)]), 'Aktif'],
-    ['T05', 'Kak Anisa Rahma', 'S1 Pendidikan Biologi, UNY', 'Sains jadi menyenangkan lewat eksperimen sederhana di rumah.', ['SD', 'SMP', 'SMA'], ['IPAS', 'IPA', 'Biologi', 'Kimia', 'Bahasa Indonesia'], av([WD, H(15, 20)]), 'Aktif'],
-    ['T06', 'Kak Fajar Nugroho', 'S1 Kimia, Universitas Gadjah Mada', 'Fresh graduate, 2 tahun asisten laboratorium kimia.', ['SMA'], ['Kimia', 'Matematika'], av([WD, H(19, 20)]), 'Menunggu']
+    ['T01', 'Kak Nadia Putri', 'S1 PG-PAUD, Universitas Negeri Jakarta', 'Sabar & ceria, 5 tahun mengajar calistung anak usia dini.', ['Pra TK', 'TK'], ['Calistung', 'Bahasa Inggris Anak', 'Mewarnai & Motorik', 'Matematika Dasar'], rg([WD, [['08:00', '12:00'], ['15:00', '17:00']]]), 'Aktif'],
+    ['T02', 'Kak Rizky Ramadhan', 'S1 Pendidikan Matematika, UPI', 'Spesialis matematika SD–SMP, metode visual & soal cerita.', ['SD', 'SMP'], ['Matematika', 'Matematika Dasar'], rg([WD, [['15:00', '21:00']]], [[6], [['08:00', '12:00']]]), 'Aktif'],
+    ['T03', 'Kak Sarah Wijaya', 'S1 Sastra Inggris, Universitas Indonesia', 'English tutor bersertifikat TEFL, fokus speaking & grammar.', ['TK', 'SD', 'SMP', 'SMA'], ['Bahasa Inggris', 'Bahasa Inggris Anak'], rg([WD, [['09:00', '12:00'], ['15:00', '19:00']]], [[6], [['09:00', '13:00']]]), 'Aktif'],
+    ['T04', 'Kak Dimas Pratama', 'S1 Fisika, ITB', 'Bikin fisika & matematika SMA masuk akal. Persiapan UTBK.', ['SMP', 'SMA'], ['Matematika', 'Fisika', 'IPA'], rg([WD, [['18:00', '21:30']]], [[6], [['13:00', '17:00']]]), 'Aktif'],
+    ['T05', 'Kak Anisa Rahma', 'S1 Pendidikan Biologi, UNY', 'Sains jadi menyenangkan lewat eksperimen sederhana di rumah.', ['SD', 'SMP', 'SMA'], ['IPAS', 'IPA', 'Biologi', 'Kimia', 'Bahasa Indonesia'], rg([WD, [['15:00', '21:30']]]), 'Aktif'],
+    ['T06', 'Kak Fajar Nugroho', 'S1 Kimia, Universitas Gadjah Mada', 'Fresh graduate, 2 tahun asisten laboratorium kimia.', ['SMA'], ['Kimia', 'Matematika'], rg([WD, [['18:30', '21:30']]]), 'Menunggu']
   ];
   DB.tutor = TT.map((t, i) => ({ id: t[0], nama: t[1], pendidikan: t[2], bio: t[3], jenjang: t[4], mapel: t[5], jadwal: t[6], status: t[7], wa: '08131111000' + (i + 1), email: t[1].split(' ')[1].toLowerCase() + '@demo.id', pin: String(i + 1).repeat(4), meet: genMeet(R), rekening: `BCA 555000${i + 1}${i + 1}${i + 1}${i + 1} a.n. ${t[1].replace('Kak ', '')}`, tglDaftar: dAdd(i === 5 ? -2 : -ri(200, 400)) }));
   const SS = [
     ['Alya Putri', 'SD', 'Kelas 4', 'SDN Menteng 01', 'Ibu Rina', 'sesi', [['Matematika', 'T02', 1, '16:00'], ['Bahasa Inggris', 'T03', 4, '16:00']]],
-    ['Bima Santoso', 'SMP', 'Kelas 8', 'SMPN 115 Jakarta', 'Bapak Hendra', 'bulanan', [['Matematika', 'T02', 2, '19:00'], ['IPA', 'T05', 5, '19:00']]],
+    ['Bima Santoso', 'SMP', 'Kelas 8', 'SMPN 115 Jakarta', 'Bapak Hendra', 'bulanan', [['Matematika', 'T02', 2, '18:30'], ['IPA', 'T05', 5, '19:00']]],
     ['Cheryl Tan', 'TK', 'TK B', 'TK Tunas Bangsa', 'Ibu Melinda', 'bulanan', [['Calistung', 'T01', 1, '09:00'], ['Bahasa Inggris Anak', 'T03', 3, '10:00']]],
-    ['Daffa Pratama', 'SMA', 'Kelas 11', 'SMAN 8 Jakarta', 'Bapak Yohan', 'sesi', [['Fisika', 'T04', 2, '19:00'], ['Matematika', 'T04', 4, '19:00']]],
+    ['Daffa Pratama', 'SMA', 'Kelas 11', 'SMAN 8 Jakarta', 'Bapak Yohan', 'sesi', [['Fisika', 'T04', 2, '19:00'], ['Matematika', 'T04', 4, '18:30']]],
     ['Elena Kusuma', 'Pra TK', 'Pra TK (3–4 th)', 'Belum sekolah', 'Ibu Sari', 'bulanan', [['Mewarnai & Motorik', 'T01', 3, '09:00'], ['Calistung', 'T01', 5, '09:00']]],
     ['Farrel Halim', 'SD', 'Kelas 6', 'SD Kristen Penabur', 'Ibu Wenny', 'sesi', [['Matematika', 'T02', 3, '16:00'], ['IPAS', 'T05', 1, '16:00']]],
     ['Gita Maharani', 'SMA', 'Kelas 12', 'SMA Labschool', 'Bapak Rudi', 'bulanan', [['Biologi', 'T05', 2, '20:00'], ['Bahasa Inggris', 'T03', 6, '10:00']]],
@@ -686,11 +730,10 @@ function seed() {
   const now = new Date();
   DB.siswa.forEach((s, si) => SS[si][6].forEach(([mapel, tid, dow, jam]) => {
     const t = byId('tutor', tid);
-    t.jadwal[dow] = [...new Set([...(t.jadwal[dow] || []), jam])].sort();
     for (let n = -42; n <= 14; n++) {
       const tg = dAdd(n); if (addDays(T, n).getDay() !== dow || tg < s.tglDaftar) continue;
       const tf = tarifJ(s.jenjang);
-      const x = { id: uid('SS'), siswaId: s.id, tutorId: tid, jenjang: s.jenjang, mapel, tanggal: tg, jam, status: 'terjadwal', hadir: false, meet: t.meet, harga: tf.harga, fee: tf.fee, dibuat: s.tglDaftar, oleh: 'siswa' };
+      const x = { id: uid('SS'), siswaId: s.id, tutorId: tid, jenjang: s.jenjang, mapel, tanggal: tg, jam, status: 'terjadwal', hadir: false, meet: t.meet, harga: tf.harga, fee: tf.fee, durasi: tf.durasi, dibuat: s.tglDaftar, oleh: 'siswa' };
       if (sesiEnd(x) < now && !(n >= -3 && (tid === 'T02' || tid === 'T03'))) {
         const r = R();
         if (r < .05) { x.status = 'batal'; x.alasan = 'Izin sakit (dibatalkan siswa)'; }
@@ -728,7 +771,7 @@ function seed() {
   DB.siswa.forEach(s => delete s.base);
   return DB;
 }
-function loadDB() { DB = store.get(KEY); if (!DB || DB.v !== 1) { DB = seed(); save(); } }
+function loadDB() { DB = store.get(KEY); if (!DB || DB.v !== 2) { DB = seed(); save(); } }
 
 /* =========================================================
    DATA HELPER
@@ -740,7 +783,8 @@ const tarifJ = j => D('tarif').find(x => x.jenjang === j) || { jenjang: j, harga
 const allMapel = () => [...new Set(D('tarif').flatMap(t => t.mapel))];
 const durMin = () => Number(DB && DB.settings && DB.settings.durasi) || 60;
 const sesiStart = x => new Date(`${x.tanggal}T${x.jam}:00`);
-const sesiEnd = x => new Date(sesiStart(x).getTime() + durMin() * 60000);
+const sesiEnd = x => new Date(sesiStart(x).getTime() + (Number(x.durasi) || durMin()) * 60000);
+const durJ = j => Number(tarifJ(j).durasi) || durMin();
 const isPast = x => sesiEnd(x) < new Date();
 function sState(x) {
   if (x.status === 'batal') return 'batal';
@@ -767,7 +811,7 @@ function tBadge(t) { const s = tStatus(t); return s === 'lunas' ? '<span class="
 const pBadge = p => p.status === 'lunas' ? '<span class="badge b-green">✓ Dikonfirmasi</span>' : p.status === 'menunggu' ? '<span class="badge b-amber">⏳ Menunggu</span>' : '<span class="badge b-red">✕ Ditolak</span>';
 const billedSet = () => new Set(D('tagihan').flatMap(t => t.sesiIds));
 function unbilled(sid, bulan) { const b = billedSet(); return D('sesi').filter(x => x.siswaId === sid && billable(x) && !b.has(x.id) && (!bulan || x.tanggal.startsWith(bulan))).sort(bySesi); }
-function nextInv(bulan) { DB.seq = (DB.seq || 0) + 1; return `INV-${bulan.replace('-', '')}-${pad3(DB.seq)}`; }
+function nextInv(bulan) { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let r = ''; for (let i = 0; i < 5; i++) r += A[Math.floor(Math.random() * A.length)]; return `INV-${bulan.replace('-', '')}-${r}`; }
 function mkTagihanSesi(x) { return { id: nextInv(x.tanggal.slice(0, 7)), siswaId: x.siswaId, jenis: 'sesi', bulan: x.tanggal.slice(0, 7), sesiIds: [x.id], nominal: x.harga, tanggal: x.tanggal, jatuhTempo: dstr(addDays(x.tanggal, 3)) }; }
 function mkTagihanBulan(sid, bulan, list) { return { id: nextInv(bulan), siswaId: sid, jenis: 'bulanan', bulan, sesiIds: list.map(x => x.id), nominal: sum(list, x => x.harga), tanggal: todayStr(), jatuhTempo: `${addMonths(bulan, 1)}-${pad(Math.min(28, Number(DB.settings.jatuhTempo) || 5))}` }; }
 function mkBayar(sid, ids, metode, bukti, status, tanggal) {
@@ -786,13 +830,14 @@ const payoutOf = (tid, bulan) => D('payout').find(p => p.tutorId === tid && p.bu
 
 /* ---------- ketersediaan ---------- */
 const dowOf = t => new Date(t + 'T00:00:00').getDay();
-const tutorFree = (tid, tg, jam, ex) => !D('sesi').some(x => x.tutorId === tid && x.tanggal === tg && x.jam === jam && x.status !== 'batal' && x.id !== ex);
-const siswaBusy = (sid, tg, jam, ex) => D('sesi').some(x => x.siswaId === sid && x.tanggal === tg && x.jam === jam && x.status !== 'batal' && x.id !== ex);
+const ovl = (x, tg, a, dur) => x.tanggal === tg && x.status !== 'batal' && toMin(x.jam) < a + dur && a < toMin(x.jam) + (Number(x.durasi) || durMin());
+const tutorFree = (tid, tg, jam, dur, ex) => !D('sesi').some(x => x.tutorId === tid && x.id !== ex && ovl(x, tg, toMin(jam), dur));
+const siswaBusy = (sid, tg, jam, dur, ex) => D('sesi').some(x => x.siswaId === sid && x.id !== ex && ovl(x, tg, toMin(jam), dur));
 const slotPast = (tg, jam) => new Date(`${tg}T${jam}:00`) < new Date(Date.now() + 60 * 60000);
 const canTeach = (t, s, mapel) => t.jenjang.includes(s.jenjang) && t.mapel.includes(mapel);
-const opensAt = (t, tg, jam) => ((t.jadwal || {})[dowOf(tg)] || []).includes(jam);
-function tutorsFor(s, mapel, tg, jam, ex) { return D('tutor').filter(t => t.status === 'Aktif' && canTeach(t, s, mapel) && opensAt(t, tg, jam) && tutorFree(t.id, tg, jam, ex)); }
-const nSlots = jd => Object.values(jd || {}).reduce((a, v) => a + v.length, 0);
+const opensAt = (t, tg, jam, dur) => ((t.jadwal || {})[dowOf(tg)] || []).some(([a, b]) => toMin(a) <= toMin(jam) && toMin(jam) + dur <= toMin(b));
+function tutorsFor(s, mapel, tg, jam, ex, dur = durJ(s.jenjang)) { return D('tutor').filter(t => t.status === 'Aktif' && canTeach(t, s, mapel) && opensAt(t, tg, jam, dur) && tutorFree(t.id, tg, jam, dur, ex)); }
+const jamMinggu = jd => Object.values(jd || {}).reduce((h, rs) => h + rs.reduce((a, [x, y]) => a + Math.max(0, toMin(y) - toMin(x)), 0), 0) / 60;
 function nextId(prefix, list, w = 3) { const n = list.reduce((m, x) => Math.max(m, parseInt(String(x.id).slice(prefix.length), 10) || 0), 0) + 1; return prefix + String(n).padStart(w, '0'); }
 function rerender() {
   if (S.role === 'siswa') renderSiswa(false); else if (S.role === 'tutor') renderTutor(false); else if (S.role) renderPage(false);
@@ -804,7 +849,7 @@ function rerender() {
 function renderLanding() {
   const st = DB.settings;
   $('#app').innerHTML = `
-  <div class="land-top"><div class="in"><div class="pbrand">${LOGO}<div><b>${esc(st.namaLembaga)}</b><span>${esc(st.tagline)}</span></div></div><div class="spacer"></div>
+  <div class="land-top"><div class="in"><div class="pbrand">${LOGO}<div class="hide-m"><span>${esc(st.tagline)}</span></div></div><div class="spacer"></div>
     <button class="btn ghost sm hide-m" onclick="$('#harga').scrollIntoView({behavior:'smooth'})">Harga</button>
     <button class="btn ghost sm" onclick="renderLogin()">Masuk</button>
     <button class="btn sm" onclick="formDaftarSiswa()">Daftar</button></div></div>
@@ -822,8 +867,8 @@ function renderLanding() {
       <div class="mini">${ic('shield')}<div class="meta" style="flex:1"><b>Tutor terverifikasi</b><span class="small muted">Diseleksi admin sebelum mengajar</span></div></div>
     </div></section>
 
-    <h2 class="sec" id="harga">Harga per sesi</h2><p class="sec">Durasi ${esc(st.durasi)} menit per sesi · tanpa biaya pendaftaran · tanpa kontrak</p>
-    <div class="prices">${D('tarif').map(t => `<div class="pcard" style="--pc:var(--${JCOL[t.jenjang]}-d)"><h3>${esc(t.jenjang)}</h3><span class="small muted">${KELAS_TXT[t.jenjang] || ''}</span><div class="pr">${rp(t.harga)} <small>/ sesi</small></div><ul>${t.mapel.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>`).join('')}</div>
+    <h2 class="sec" id="harga">Harga per sesi</h2><p class="sec">Tanpa biaya pendaftaran · tanpa kontrak · pilih jam mulai sendiri</p>
+    <div class="prices">${D('tarif').map(t => `<div class="pcard" style="--pc:var(--${JCOL[t.jenjang]}-d)"><h3>${esc(t.jenjang)}</h3><span class="small muted">${KELAS_TXT[t.jenjang] || ''}</span><div class="pr">${rp(t.harga)} <small>/ sesi</small></div><span class="badge b-gray" style="align-self:flex-start">${ic('clock')} ${durJ(t.jenjang)} menit</span><ul>${t.mapel.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>`).join('')}</div>
 
     <h2 class="sec">Cara kerjanya</h2><p class="sec">Semua dikelola dari satu website</p>
     <div class="steps">
@@ -847,11 +892,10 @@ function renderLogin(role) {
   const st = DB.settings;
   $('#app').innerHTML = `<div class="login-wrap"><div class="login-card fx" id="loginCard">
     <div class="logo-lg">${LOGO}</div>
-    <h1>${esc(st.namaLembaga)}</h1>
     <p class="muted small">${esc(st.tagline)}</p>
     ${tabsHTML('login', [['siswa', 'Siswa'], ['tutor', 'Tutor'], ['admin', 'Admin'], ['owner', 'Owner']], 'siswa')}
     <div id="tb-login" class="tab-body">${TABFN.login(S.tab.login)}</div>
-    <div class="demo-box"><b>Mode Demo</b> — semua data contoh.<br>Siswa: <b>S001</b> PIN <b>1234</b> · Tutor: <b>T02</b> PIN <b>2222</b><br>Admin: <b>admin</b> / <b>admin123</b> · Owner: <b>owner</b> / <b>owner123</b></div>
+    ${CLOUD ? '' : `<div class="demo-box"><b>Mode Demo</b> — semua data contoh.<br>Siswa: <b>S001</b> PIN <b>1234</b> · Tutor: <b>T02</b> PIN <b>2222</b><br>Admin: <b>admin</b> / <b>admin123</b> · Owner: <b>owner</b> / <b>owner123</b></div>`}
     <p class="small" style="margin-top:14px">Belum punya akun? <a href="#" onclick="event.preventDefault();formDaftarSiswa()">Daftar siswa</a> · <a href="#" onclick="event.preventDefault();formDaftarTutor()">Daftar tutor</a></p>
     <p class="small" style="margin-top:6px"><a href="#" onclick="event.preventDefault();renderLanding()">← Kembali ke beranda</a></p>
   </div></div>`;
@@ -869,6 +913,7 @@ TABFN.login = role => {
 function doLogin(e) {
   e.preventDefault();
   const f = formData(e.target), role = S.tab.login, u = f.user.toLowerCase(), p = f.pass;
+  if (CLOUD) return cloudLogin(role, f.user, p, e.target);
   let ok = null;
   if (role === 'admin' && u === 'admin' && p === 'admin123') ok = { role, id: 'admin' };
   if (role === 'owner' && u === 'owner' && p === 'owner123') ok = { role, id: 'owner' };
@@ -880,13 +925,15 @@ function doLogin(e) {
 function startApp() {
   closeModal(true);
   if (S.role === 'admin' || S.role === 'owner') renderAdmin(); else if (S.role === 'tutor') renderTutor(); else renderSiswa();
-  if (!$('.mode-flag')) { const f = document.createElement('div'); f.className = 'mode-flag'; f.textContent = 'MODE DEMO'; document.body.appendChild(f); }
+  if (!$('.mode-flag')) { const f = document.createElement('div'); f.className = 'mode-flag'; f.textContent = CLOUD ? 'TERSIMPAN ✓' : 'MODE DEMO'; document.body.appendChild(f); }
   window.scrollTo(0, 0);
 }
 function logout() {
   S.role = null; S.uid = null; S.page = 'dashboard'; S.f = {}; S.bk = {};
   const lr = S.tab.login; S.tab = { login: lr };
-  store.del(SKEY); closeModal(true); renderLanding();
+  store.del(SKEY); closeModal(true);
+  if (CLOUD) cloudLogout();
+  renderLanding();
 }
 
 /* =========================================================
@@ -896,7 +943,7 @@ const ckGroup = (name, list, sel = [], extra = '') => `<div class="ckgrp">${list
 const modeRadio = (val = 'sesi') => `<div class="radio-cards">
   <label class="rc"><input type="radio" name="modeBayar" value="sesi" ${val === 'sesi' ? 'checked' : ''}><div><b>Per sesi</b><span>Tagihan muncul setiap 1 sesi selesai, bayar satu per satu (atau beberapa sekaligus).</span></div></label>
   <label class="rc"><input type="radio" name="modeBayar" value="bulanan" ${val === 'bulanan' ? 'checked' : ''}><div><b>Akumulasi bulanan</b><span>Sesi sebulan dijumlah, dibayar sekali di awal bulan berikutnya.</span></div></label></div>`;
-const hargaBox = j => { const t = tarifJ(j); return `<div><div class="k">${esc(j)} · per sesi</div><div class="v">${rp(t.harga)}</div></div><div class="small muted" style="flex:1;min-width:160px">Mapel: ${t.mapel.map(esc).join(', ')}</div>`; };
+const hargaBox = j => { const t = tarifJ(j); return `<div><div class="k">${esc(j)} · per sesi (${durJ(j)} menit)</div><div class="v">${rp(t.harga)}</div></div><div class="small muted" style="flex:1;min-width:160px">Mapel: ${t.mapel.map(esc).join(', ')}</div>`; };
 function dsJenjang(j) { $('#dsKelas').innerHTML = opts(KELAS[j]); $('#dsHarga').innerHTML = hargaBox(j); }
 const pinOk = (a, b) => /^\d{4,6}$/.test(a) ? (a === b ? '' : 'Konfirmasi PIN tidak sama') : 'PIN harus 4–6 angka';
 
@@ -921,16 +968,19 @@ function daftarSiswa() {
   if (e) return toast(e, true);
   if (D('siswa').some(x => waNum(x.wa) === waNum(f.wa) && x.nama.toLowerCase() === f.nama.toLowerCase())) return toast('Siswa dengan nama & nomor ini sudah terdaftar', true);
   const s = { id: nextId('S', D('siswa')), nama: f.nama, jenjang: f.jenjang, kelas: f.kelas, sekolah: f.sekolah, namaWali: f.namaWali, wa: f.wa, email: f.email, modeBayar: f.modeBayar || 'sesi', pin: f.pin, tglDaftar: todayStr(), status: 'Aktif' };
+  if (CLOUD) return cloudRegister('siswa', s, r => { S.tab.sw = 'pesan'; S.bk = {}; startApp(); regSiswaDone(r.uid); });
   D('siswa').push(s); save();
   S.role = 'siswa'; S.uid = s.id; store.set(SKEY, { role: 'siswa', id: s.id }); S.tab.sw = 'pesan'; S.bk = {};
-  startApp();
-  modal('Pendaftaran berhasil 🎉', `<div class="sumbox"><div><div class="k">ID Siswa</div><div class="v">${s.id}</div></div><div><div class="k">Login</div><div class="v" style="font-size:15px">ID / No. WA + PIN</div></div></div>
+  startApp(); regSiswaDone(s.id);
+}
+function regSiswaDone(id) {
+  modal('Pendaftaran berhasil 🎉', `<div class="sumbox"><div><div class="k">ID Siswa</div><div class="v">${id}</div></div><div><div class="k">Login</div><div class="v" style="font-size:15px">ID / No. WA + PIN</div></div></div>
     <p style="margin-top:12px">Simpan ID ini untuk login. Sekarang pilih kelas pertama: pilih mapel, tanggal, lalu jam yang tutornya tersedia.</p>`, `<button class="btn" onclick="closeModal()">Pilih kelas ${ic('arrow')}</button>`);
 }
 
 function feeTableHtml(sel = []) {
-  return `<div class="table-wrap"><table class="t"><thead><tr><th>Jenjang</th><th class="r">Fee tutor / sesi</th><th></th></tr></thead><tbody>
-    ${D('tarif').map(t => `<tr style="${sel.length && !sel.includes(t.jenjang) ? 'opacity:.45' : ''}"><td>${jBadge(t.jenjang)}</td><td class="r num"><b>${rp(t.fee)}</b></td><td class="small muted">${sel.includes(t.jenjang) ? 'Anda mengajar jenjang ini' : ''}</td></tr>`).join('')}
+  return `<div class="table-wrap"><table class="t"><thead><tr><th>Jenjang</th><th class="c">Durasi</th><th class="r">Fee tutor / sesi</th><th></th></tr></thead><tbody>
+    ${D('tarif').map(t => `<tr style="${sel.length && !sel.includes(t.jenjang) ? 'opacity:.45' : ''}"><td>${jBadge(t.jenjang)}</td><td class="c">${durJ(t.jenjang)} mnt</td><td class="r num"><b>${rp(t.fee)}</b></td><td class="small muted">${sel.includes(t.jenjang) ? 'Anda mengajar jenjang ini' : ''}</td></tr>`).join('')}
   </tbody></table></div><p class="small muted" style="margin-top:6px">Fee dihitung per sesi yang selesai (siswa hadir & laporan terisi), dicairkan tiap awal bulan.</p>`;
 }
 function formDaftarTutor() {
@@ -957,15 +1007,19 @@ function daftarTutor() {
   if (e) return toast(e, true);
   if (D('tutor').some(x => String(x.email).toLowerCase() === f.email.toLowerCase())) return toast('Email ini sudah terdaftar', true);
   const t = { id: nextId('T', D('tutor'), 2), nama: f.nama, wa: f.wa, email: f.email, pendidikan: f.pendidikan, bio: f.bio, jenjang: jen, mapel: map, meet: f.meet || genMeet(), rekening: f.rekening, pin: f.pin, jadwal: {}, status: 'Menunggu', tglDaftar: todayStr() };
+  if (CLOUD) return cloudRegister('tutor', t, r => { S.tab.tt = 'jamkerja'; startApp(); regTutorDone(tutorById(r.uid)); });
   D('tutor').push(t); save();
   S.role = 'tutor'; S.uid = t.id; store.set(SKEY, { role: 'tutor', id: t.id }); S.tab.tt = 'jamkerja';
-  startApp();
+  startApp(); regTutorDone(t);
+}
+function regTutorDone(t) {
   modal('Pendaftaran terkirim 🎉', `<div class="sumbox"><div><div class="k">ID Tutor</div><div class="v">${t.id}</div></div><div><div class="k">Status</div><div class="v" style="font-size:15px">Menunggu verifikasi admin</div></div></div>
     <div class="sec-title" style="margin-top:14px">Fee yang Anda terima per sesi</div>${feeTableHtml(t.jenjang)}
     <p style="margin-top:12px">Silakan atur <b>jam kerja</b> Anda sekarang. Setelah admin memverifikasi, siswa bisa langsung memesan kelas di jam tersebut.</p>`, `<button class="btn" onclick="closeModal()">Atur jam kerja ${ic('arrow')}</button>`);
 }
 function nilaiInfo(n) { n = Number(n); return n >= 85 ? ['Excellent', 'b-green', 'var(--green)'] : n >= 70 ? ['Sangat Baik', 'b-teal', 'var(--teal)'] : n >= 55 ? ['Cukup', 'b-amber', 'var(--amber)'] : ['Perlu Perhatian', 'b-red', 'var(--red)']; }
 const scoreBar = n => `<div class="score"><div class="bar"><i style="width:${Math.min(100, n)}%;background:${nilaiInfo(n)[2]}"></i></div><b class="num">${n}</b></div>`;
+document.head.insertAdjacentHTML('beforeend', '<link rel="icon" href="data:image/svg+xml,' + encodeURIComponent(MARK) + '">');
 
 /* =========================================================
    KOMPONEN BERSAMA
@@ -984,7 +1038,7 @@ function nextCard(x, role) {
   const other = role === 'siswa' ? tutorById(x.tutorId).nama : siswaById(x.siswaId).nama;
   return `<div class="next"><div class="when"><span>${relDay(x.tanggal)}</span><b>${x.jam}</b><span>${fmtDate(x.tanggal)}</span></div>
     <div class="info"><div class="sec-title" style="margin:0 0 2px">Kelas berikutnya</div><h3>${esc(x.mapel)} ${jBadge(x.jenjang)}</h3>
-      <p class="small muted">${role === 'siswa' ? 'Tutor' : 'Siswa'}: <b style="color:var(--ink)">${esc(other)}</b> · ${durMin()} menit · Google Meet</p>
+      <p class="small muted">${role === 'siswa' ? 'Tutor' : 'Siswa'}: <b style="color:var(--ink)">${esc(other)}</b> · ${Number(x.durasi) || durMin()} menit · Google Meet</p>
       <div class="meet-url">${esc(x.meet)}</div></div>
     <div class="row">${meetBtn(x, false)}</div></div>`;
 }
@@ -1020,26 +1074,31 @@ function bookingInner(ctx, sid) {
   if (S.bk.sid !== sid || S.bk.ctx !== ctx) S.bk = { sid, ctx, mapel: tf.mapel[0], tanggal: null, jam: null, tutorId: null, ulang: 1 };
   const b = S.bk;
   if (!tf.mapel.includes(b.mapel)) b.mapel = tf.mapel[0];
+  const dur = durJ(s.jenjang), step = Number(DB.settings.langkah) || 30;
   const days = []; for (let i = 0; i < 14; i++) days.push(dstr(addDays(todayStr(), i)));
-  if (!b.tanggal || !days.includes(b.tanggal)) b.tanggal = days.find(d => JAM.some(j => !slotPast(d, j))) || days[1];
-  const slots = JAM.map(j => { const past = slotPast(b.tanggal, j), busy = siswaBusy(sid, b.tanggal, j), n = past || busy ? 0 : tutorsFor(s, b.mapel, b.tanggal, j).length; return { j, past, busy, n }; });
-  if (b.jam && !(slots.find(x => x.j === b.jam) || {}).n) { b.jam = null; b.tutorId = null; }
+  const startsOn = tg => { const set = new Set(), dow = dowOf(tg); D('tutor').filter(t => t.status === 'Aktif' && canTeach(t, s, b.mapel)).forEach(t => ((t.jadwal || {})[dow] || []).forEach(([a, e]) => { for (let m = toMin(a); m + dur <= toMin(e); m += step) set.add(m); }));
+    return [...set].sort((x, y) => x - y).map(fromMin).filter(j => !slotPast(tg, j) && !siswaBusy(sid, tg, j, dur)).map(j => ({ j, n: tutorsFor(s, b.mapel, tg, j).length })).filter(x => x.n); };
+  const cnt = {}; days.forEach(d => cnt[d] = startsOn(d));
+  if (!b.tanggal || !days.includes(b.tanggal)) b.tanggal = days.find(d => cnt[d].length) || days[1];
+  const sl = cnt[b.tanggal];
+  if (b.jam && !sl.some(x => x.j === b.jam)) { b.jam = null; b.tutorId = null; }
   const avail = b.jam ? tutorsFor(s, b.mapel, b.tanggal, b.jam) : [];
   if (b.jam && !avail.some(t => t.id === b.tutorId)) b.tutorId = avail[0] ? avail[0].id : null;
-  const t = b.tutorId ? tutorById(b.tutorId) : null, anyOpen = slots.some(x => x.n);
+  const t = b.tutorId ? tutorById(b.tutorId) : null;
+  const GRP = [['Pagi', 0, 720], ['Siang', 720, 900], ['Sore', 900, 1080], ['Malam', 1080, 1440]];
   return `
   <div class="card"><div class="step-h"><span class="step-n">1</span><h3>Pilih mata pelajaran</h3><div class="spacer"></div>${jBadge(s.jenjang)}<span class="small muted">${esc(s.kelas)}</span></div>
     <div class="chips">${tf.mapel.map(m => `<button class="chip ${m === b.mapel ? 'on' : ''}" onclick="bkSet('mapel','${esc(m)}')">${esc(m)}</button>`).join('')}</div></div>
   <div class="card"><div class="step-h"><span class="step-n">2</span><h3>Pilih tanggal</h3></div>
-    <div class="dates">${days.map(d => { const dt = addDays(d, 0); return `<button class="dchip ${d === b.tanggal ? 'on' : ''}" onclick="bkSet('tanggal','${d}')"><span>${HARI_S[dt.getDay()]}</span><b>${dt.getDate()}</b><i>${BULAN[dt.getMonth()].slice(0, 3)}</i></button>`; }).join('')}</div></div>
-  <div class="card"><div class="step-h"><span class="step-n">3</span><h3>Pilih jam</h3><div class="spacer"></div><span class="small muted">${dayName(b.tanggal)}, ${fmtDateLong(b.tanggal)}</span></div>
-    ${anyOpen ? '' : `<div class="note warm" style="margin-bottom:10px">Belum ada tutor ${esc(b.mapel)} yang kosong di tanggal ini. Coba tanggal lain.</div>`}
-    <div class="slots">${slots.map(x => `<button class="slot ${x.j === b.jam ? 'on' : ''}" ${x.n ? '' : 'disabled'} onclick="bkSet('jam','${x.j}')"><b>${x.j}</b><span>${x.past ? 'lewat' : x.busy ? 'ada kelas' : x.n ? x.n + ' tutor' : 'penuh'}</span></button>`).join('')}</div></div>
-  ${b.jam ? `<div class="card fx"><div class="step-h"><span class="step-n">4</span><h3>Pilih tutor yang tersedia</h3><div class="spacer"></div><span class="small muted">${b.jam} · ${durMin()} menit</span></div>
+    <div class="dates">${days.map(d => { const dt = addDays(d, 0); return `<button class="dchip ${d === b.tanggal ? 'on' : ''} ${cnt[d].length ? '' : 'none'}" onclick="bkSet('tanggal','${d}')"><span>${HARI_S[dt.getDay()]}</span><b>${dt.getDate()}</b><i>${cnt[d].length ? cnt[d].length + ' jam' : 'penuh'}</i></button>`; }).join('')}</div></div>
+  <div class="card"><div class="step-h"><span class="step-n">3</span><h3>Pilih jam mulai</h3><div class="spacer"></div><span class="small muted">${dayName(b.tanggal)}, ${fmtDate(b.tanggal)} · ${dur} menit / sesi</span></div>
+    ${sl.length ? GRP.map(([l, a, e]) => { const xs = sl.filter(x => toMin(x.j) >= a && toMin(x.j) < e); return xs.length ? `<div class="sec-title" style="margin:8px 0 6px">${l}</div><div class="slots">${xs.map(x => `<button class="slot ${x.j === b.jam ? 'on' : ''}" onclick="bkSet('jam','${x.j}')"><b>${x.j}</b><span>s/d ${fromMin(toMin(x.j) + dur)} · ${x.n} tutor</span></button>`).join('')}</div>` : ''; }).join('')
+      : `<div class="note warm">Belum ada tutor ${esc(b.mapel)} yang kosong di tanggal ini. Coba tanggal lain.</div>`}</div>
+  ${b.jam ? `<div class="card fx"><div class="step-h"><span class="step-n">4</span><h3>Pilih tutor yang tersedia</h3><div class="spacer"></div><span class="small muted">${b.jam}–${fromMin(toMin(b.jam) + dur)} · ${dur} menit</span></div>
     <div class="tcards">${avail.map(x => `<button class="tcard ${x.id === b.tutorId ? 'on' : ''}" onclick="bkSet('tutorId','${x.id}')"><div class="avatar" style="background:var(--violet-50);color:var(--violet-d)">${initials(x.nama)}</div><div class="meta"><b>${esc(x.nama)}</b><span class="small muted">${esc(x.pendidikan)}</span><p>${esc(x.bio || '')}</p></div></button>`).join('')}</div></div>
   <div class="card fx"><div class="sumbox">
       <div><div class="k">Kelas</div><div class="v" style="font-size:16px">${esc(b.mapel)} · ${esc(t ? t.nama : '-')}</div></div>
-      <div><div class="k">Jadwal</div><div class="v" style="font-size:16px">${dayName(b.tanggal)} ${fmtDate(b.tanggal)}, ${b.jam}</div></div>
+      <div><div class="k">Jadwal</div><div class="v" style="font-size:16px">${dayName(b.tanggal)} ${fmtDate(b.tanggal)}, ${b.jam}–${fromMin(toMin(b.jam) + dur)}</div></div>
       <div><div class="k">Harga / sesi</div><div class="v" style="font-size:16px">${rp(tf.harga)}</div></div>
       ${ctx === 'admin' ? `<div><div class="k">Fee tutor / sesi</div><div class="v" style="font-size:16px">${rp(tf.fee)}</div></div>` : ''}
     </div>
@@ -1058,21 +1117,21 @@ function bkRefresh() { const a = $('#bkArea'); if (a) { a.innerHTML = bookingInn
 function bkConfirm() {
   const b = S.bk, s = siswaById(b.sid), t = tutorById(b.tutorId);
   if (!b.mapel || !b.tanggal || !b.jam || !b.tutorId) return toast('Lengkapi pilihan kelas dulu', true);
-  const made = [], skip = [], tf = tarifJ(s.jenjang);
+  const made = [], skip = [], tf = tarifJ(s.jenjang), dur = durJ(s.jenjang);
   for (let i = 0; i < b.ulang; i++) {
     const tg = dstr(addDays(b.tanggal, i * 7));
-    const ok = !slotPast(tg, b.jam) && !siswaBusy(s.id, tg, b.jam) && tutorsFor(s, b.mapel, tg, b.jam).some(x => x.id === t.id);
+    const ok = !slotPast(tg, b.jam) && !siswaBusy(s.id, tg, b.jam, dur) && tutorsFor(s, b.mapel, tg, b.jam).some(x => x.id === t.id);
     if (!ok) { skip.push(tg); continue; }
-    const x = { id: uid('SS'), siswaId: s.id, tutorId: t.id, jenjang: s.jenjang, mapel: b.mapel, tanggal: tg, jam: b.jam, status: 'terjadwal', hadir: false, meet: t.meet, harga: tf.harga, fee: tf.fee, dibuat: todayStr(), oleh: S.role };
+    const x = { id: uid('SS'), siswaId: s.id, tutorId: t.id, jenjang: s.jenjang, mapel: b.mapel, tanggal: tg, jam: b.jam, status: 'terjadwal', hadir: false, meet: t.meet, harga: tf.harga, fee: tf.fee, durasi: dur, dibuat: todayStr(), oleh: S.role };
     D('sesi').push(x); made.push(x);
   }
   if (!made.length) return toast('Slot ini sudah tidak tersedia, pilih jam lain', true);
   save();
   const ctx = b.ctx; S.bk = { sid: b.sid, ctx, mapel: b.mapel, tanggal: b.tanggal, jam: null, tutorId: null, ulang: 1 };
   const body = `<p>${made.length} kelas <b>${esc(made[0].mapel)}</b> bersama <b>${esc(t.nama)}</b> berhasil dipesan${ctx === 'admin' ? ` untuk <b>${esc(s.nama)}</b>` : ''}:</p>
-    <div style="margin:10px 0">${made.map(x => `<div class="li"><div class="meta"><b>${dayName(x.tanggal)}, ${fmtDateLong(x.tanggal)} · ${x.jam}</b></div><span class="badge b-sky">Terjadwal</span></div>`).join('')}</div>
+    <div style="margin:10px 0">${made.map(x => `<div class="li"><div class="meta"><b>${dayName(x.tanggal)}, ${fmtDateLong(x.tanggal)} · ${x.jam}–${jamEnd(x)}</b></div><span class="badge b-sky">Terjadwal</span></div>`).join('')}</div>
     ${skip.length ? `<div class="note warm"><div class="k">Dilewati (tutor/siswa tidak tersedia)</div>${skip.map(fmtDate).join(', ')}</div>` : ''}
-    <div class="note" style="margin-top:8px"><div class="k">Link kelas (Google Meet)</div><span class="meet-url">${esc(t.meet)}</span><br><span class="small muted">Tombol “Masuk Kelas” aktif di menu Jadwal.</span></div>`;
+    <div class="note" style="margin-top:8px"><div class="k">Link kelas (Google Meet)</div><span class="meet-url">${esc(made[0].meet || 'Link otomatis tampil di menu Jadwal')}</span><br><span class="small muted">Tombol “Masuk Kelas” aktif di menu Jadwal.</span></div>`;
   if (ctx === 'admin') { closeModal(true); renderPage(false); modal('Jadwal dibuat ✓', body, `<button class="btn" onclick="closeModal()">OK</button>`); }
   else { S.tab.sw = 'jadwal'; S.f.swJ = 'up'; renderSiswa(false); modal('Kelas berhasil dipesan 🎉', body, `<button class="btn" onclick="closeModal()">Lihat jadwal</button>`); }
 }
@@ -1081,7 +1140,7 @@ function bkConfirm() {
    PORTAL SISWA / WALI
    ========================================================= */
 function ptop(sub, nm, extra = '') {
-  return `<div class="ptop"><div class="pbrand">${LOGO}<div><b>${esc(DB.settings.namaLembaga)}</b><span>${sub}</span></div></div><div class="spacer"></div>${extra}
+  return `<div class="ptop"><div class="pbrand">${LOGO}<div><span>${sub}</span></div></div><div class="spacer"></div>${extra}
     <div class="user-pill"><span class="nm">${esc(nm)}</span><div class="avatar">${initials(nm)}</div></div><button class="icon-btn" title="Keluar" onclick="logout()">${ic('logout')}</button></div>`;
 }
 function renderSiswa(anim = true) {
@@ -1116,7 +1175,7 @@ function swBeranda() {
   <div class="card"><div class="card-head"><h3>Harga per sesi</h3><div class="spacer"></div><span class="badge b-teal">${esc(s.jenjang)}: ${rp(tarifJ(s.jenjang).harga)} / sesi</span></div>
     <p class="small muted">Cara bayar Anda: <b>${s.modeBayar === 'sesi' ? 'per sesi' : 'akumulasi bulanan'}</b> — bisa diubah di menu Profil.</p></div>`;
 }
-const swPesan = () => `<div class="hero"><div class="hero-ic">${LOGO}</div><div><h2>Pesan kelas</h2><p>Pilih mapel → tanggal → jam. Hanya tutor yang sedang kosong di jam tersebut yang ditampilkan.</p></div></div><div id="bkArea" class="tab-body">${bookingInner('siswa', S.uid)}</div>`;
+const swPesan = () => `<div class="hero"><div class="hero-ic">${MARK}</div><div><h2>Pesan kelas</h2><p>Pilih mapel → tanggal → jam mulai. Hanya tutor yang kosong di jam tersebut yang ditampilkan.</p></div></div><div id="bkArea" class="tab-body">${bookingInner('siswa', S.uid)}</div>`;
 
 function swJadwal() {
   const s = siswaById(S.uid), f = S.f.swJ || 'up', all = mySesi(s.id);
@@ -1195,7 +1254,9 @@ function kirimBayar() {
   const inp = $('#bFile'); if (!inp.files[0]) return toast('Upload bukti pembayaran dulu', true);
   const M = { transfer: 'Transfer Bank', qris: 'QRIS', ewallet: 'E-Wallet' };
   const p = mkBayar(S.uid, S.f.pick.slice(), M[S.f.payM] || 'Transfer Bank', inp.files[0].name, 'menunggu', todayStr());
-  S.buktiPrev[p.id] = $('#bPrev').src; S.f.pick = []; save();
+  S.buktiPrev[p.id] = $('#bPrev').src; S.f.pick = [];
+  if (CLOUD) D('bukti').push({ id: p.id, img: shrinkImg($('#bPrev')) });
+  save();
   closeModal(); toast('Pembayaran terkirim — menunggu konfirmasi admin'); renderSiswa(false);
 }
 function swProfil() {
@@ -1209,9 +1270,9 @@ function swProfil() {
     <div class="field full"><label>Cara pembayaran</label>${modeRadio(s.modeBayar)}<span class="small muted">Perubahan berlaku untuk sesi yang selesai berikutnya.</span></div>
     ${fld('PIN baru (kosongkan jika tetap)', 'pin', '', '', false, 'password')}${fld('Ulangi PIN baru', 'pin2', '', '', false, 'password')}
     <div class="full row"><div class="spacer"></div><button class="btn">${ic('ok')} Simpan</button></div></form></div>
-  <div class="card"><div class="card-head"><h3>Daftar harga per sesi</h3><div class="spacer"></div><span class="small muted">${durMin()} menit / sesi</span></div>
-    <div class="table-wrap"><table class="t"><thead><tr><th>Jenjang</th><th>Mata pelajaran</th><th class="r">Harga / sesi</th></tr></thead><tbody>
-    ${D('tarif').map(t => `<tr style="${t.jenjang === s.jenjang ? 'background:var(--teal-50)' : ''}"><td>${jBadge(t.jenjang)}</td><td class="small">${t.mapel.map(esc).join(', ')}</td><td class="r num"><b>${rp(t.harga)}</b></td></tr>`).join('')}</tbody></table></div></div>`;
+  <div class="card"><div class="card-head"><h3>Daftar harga per sesi</h3></div>
+    <div class="table-wrap"><table class="t"><thead><tr><th>Jenjang</th><th>Mata pelajaran</th><th class="c">Durasi</th><th class="r">Harga / sesi</th></tr></thead><tbody>
+    ${D('tarif').map(t => `<tr style="${t.jenjang === s.jenjang ? 'background:var(--teal-50)' : ''}"><td>${jBadge(t.jenjang)}</td><td class="small">${t.mapel.map(esc).join(', ')}</td><td class="c nowrap">${durJ(t.jenjang)} mnt</td><td class="r num"><b>${rp(t.harga)}</b></td></tr>`).join('')}</tbody></table></div></div>`;
 }
 function swSave() {
   const s = siswaById(S.uid), f = formData($('#fSP'));
@@ -1280,7 +1341,7 @@ function saveLaporan(id) {
   if (hadir && !f.materi) return toast('Isi materi yang dipelajari', true);
   const l = { id: uid('L'), sesiId: x.id, siswaId: x.siswaId, tutorId: x.tutorId, tanggal: x.tanggal, mapel: x.mapel, kehadiran: f.kehadiran, materi: hadir ? f.materi : '-', nilai: hadir ? Number(f.nilai) : 0, catatan: f.catatan, pr: hadir ? f.pr : '', dibuat: todayStr() };
   D('laporan').push(l); x.status = 'selesai'; x.hadir = hadir; x.laporanId = l.id;
-  if (hadir && siswaById(x.siswaId).modeBayar === 'sesi') D('tagihan').push(mkTagihanSesi(x));
+  if (!CLOUD && hadir && siswaById(x.siswaId).modeBayar === 'sesi') D('tagihan').push(mkTagihanSesi(x));
   save(); closeModal(); toast('Laporan terkirim — langsung tampil di portal siswa & wali'); rerender();
 }
 function formMeet(id) {
@@ -1291,38 +1352,40 @@ function formMeet(id) {
 }
 function saveMeet(id) { byId('sesi', id).meet = formData($('#fMeet')).meet; save(); closeModal(); toast('Link kelas diperbarui'); rerender(); }
 
-/* ---------- jam kerja ---------- */
-function bookedSlots(tid) { const o = new Set(); tSesi(tid).filter(upcoming).forEach(x => o.add(dowOf(x.tanggal) + '|' + x.jam)); return o; }
-function availGrid(jd, booked, editable) {
-  return `<div class="avail-wrap"><table class="avail ${editable ? '' : 'ro'}"><thead><tr><th></th>${HARI_ORD.map(d => `<th>${HARI_S[d]}</th>`).join('')}</tr></thead><tbody>
-    ${JAM.map(j => `<tr><th class="h">${j}</th>${HARI_ORD.map(d => { const bk = booked.has(d + '|' + j), on = (jd[d] || []).includes(j); return `<td><button type="button" class="${bk ? 'booked' : on ? 'on' : ''}" ${editable && !bk ? `onclick="jkToggle(${d},'${j}',this)"` : ''} title="${HARI[d]} ${j}">${bk ? 'kelas' : on ? '✓' : ''}</button></td>`; }).join('')}</tr>`).join('')}
-  </tbody></table></div>`;
+/* ---------- jam kerja (rentang waktu per hari) ---------- */
+function upByDow(tid) { const o = {}, lim = dstr(addDays(todayStr(), 13)); tSesi(tid).filter(x => upcoming(x) && x.tanggal <= lim).sort(bySesi).forEach(x => { const d = dowOf(x.tanggal); (o[d] = o[d] || []).push(x); }); return o; }
+function jkDays(jd, tid, edit) {
+  const up = upByDow(tid);
+  return `<div class="jk">${HARI_ORD.map(d => { const rs = jd[d] || [], h = rs.reduce((a, [x, y]) => a + Math.max(0, toMin(y) - toMin(x)), 0) / 60;
+    return `<div class="jk-day"><div class="jk-name"><b>${HARI[d]}</b>${rs.length ? `<span class="small muted">${fmtJam(h)} jam</span>` : '<span class="badge b-gray">Libur</span>'}</div>
+    <div class="jk-body">${edit ? rs.map(([a, e], i) => `<div class="jk-r ${toMin(e) <= toMin(a) ? 'bad' : ''}"><select class="input" onchange="jkSet(${d},${i},0,this.value)">${opts(TIMES, a)}</select><span>s/d</span><select class="input" onchange="jkSet(${d},${i},1,this.value)">${opts(TIMES, e)}</select><button class="icon-btn danger" title="Hapus" onclick="jkDel(${d},${i})">${ic('x')}</button></div>`).join('') + `<button class="btn sm ghost" onclick="jkAdd(${d})">${ic('plus')} ${rs.length ? 'Tambah rentang' : 'Buka jam'}</button>`
+      : rs.map(([a, e]) => `<span class="badge b-teal">${a}–${e}</span>`).join(' ')}
+    ${(up[d] || []).length ? `<div class="jk-bk">${up[d].map(x => `<span class="badge b-violet">${fmtDate(x.tanggal).slice(0, -5)} · ${x.jam}–${jamEnd(x)} · ${esc(siswaById(x.siswaId).nama.split(' ')[0])}</span>`).join('')}</div>` : ''}</div></div>`; }).join('')}</div>`;
 }
 function ttJamKerja() {
-  const t = tutorById(S.uid);
+  const t = tutorById(S.uid), st = Number(DB.settings.langkah) || 30;
   if (!S.f.jk || S.f.jkFor !== t.id) { S.f.jk = JSON.parse(JSON.stringify(t.jadwal || {})); S.f.jkFor = t.id; }
-  return `<div class="card"><div class="card-head"><h3>Jam kerja mingguan</h3><div class="spacer"></div><span class="badge b-teal" id="jkCount">${nSlots(S.f.jk)} jam / minggu</span></div>
-    <p class="small muted" style="margin-bottom:10px">Klik kotak untuk membuka / menutup jam. Siswa hanya bisa memesan di jam yang Anda buka. Kotak ungu sudah dipesan siswa (tidak bisa ditutup — hubungi admin bila perlu).</p>
-    <div class="legend-row" style="margin-bottom:8px"><span><i style="background:var(--teal)"></i>Tersedia</span><span><i style="background:var(--violet)"></i>Sudah dipesan</span><span><i style="background:#f1f5f7;border:1px solid var(--line)"></i>Tutup</span></div>
-    ${availGrid(S.f.jk, bookedSlots(t.id), true)}
-    <div class="row" style="margin-top:12px"><button class="btn ghost sm" onclick="jkPreset('sore')">Isi Sen–Jum 15:00–20:00</button><button class="btn ghost sm" onclick="jkPreset('pagi')">Isi Sen–Jum 08:00–12:00</button><button class="btn ghost sm" onclick="jkPreset('clear')">Kosongkan</button><div class="spacer"></div><button class="btn" onclick="jkSave()">${ic('ok')} Simpan jam kerja</button></div></div>`;
+  return `<div class="card"><div class="card-head"><h3>Jam kerja mingguan</h3><div class="spacer"></div><span class="badge b-teal" id="jkCount">${fmtJam(jamMinggu(S.f.jk))} jam / minggu</span></div>
+    <p class="small muted" style="margin-bottom:8px">Isi <b>rentang jam</b> Anda siap mengajar tiap hari (boleh lebih dari satu, mis. pagi & malam). Siswa memilih <b>jam mulai</b> di dalam rentang ini setiap ${st} menit — misal 18:00, 18:30, 19:00 — selama durasi kelas masih muat.</p>
+    <div class="row" style="margin-bottom:6px">${D('tarif').filter(x => t.jenjang.includes(x.jenjang)).map(x => `<span class="badge b-sky">${ic('clock')} ${esc(x.jenjang)}: ${durJ(x.jenjang)} menit / sesi</span>`).join('')}</div>
+    <div id="jkWrap">${jkDays(S.f.jk, t.id, true)}</div>
+    <p class="legend" style="margin-top:8px">Label ungu = kelas yang sudah dipesan (2 minggu ke depan).</p>
+    <div class="row" style="margin-top:12px"><button class="btn ghost sm" onclick="jkCopy()">Salin Senin ke Sel–Jum</button><button class="btn ghost sm" onclick="jkPreset()">Sen–Jum 15:00–21:00</button><button class="btn ghost sm" onclick="S.f.jk={};jkRe()">Kosongkan</button><div class="spacer"></div><button class="btn" onclick="jkSave()">${ic('ok')} Simpan jam kerja</button></div></div>`;
 }
-function jkToggle(d, j, btn) {
-  const a = S.f.jk[d] = S.f.jk[d] || [], i = a.indexOf(j);
-  if (i >= 0) a.splice(i, 1); else { a.push(j); a.sort(); }
-  btn.classList.toggle('on', i < 0); btn.textContent = i < 0 ? '✓' : '';
-  $('#jkCount').textContent = nSlots(S.f.jk) + ' jam / minggu';
-}
-function jkPreset(k) {
-  if (k === 'clear') S.f.jk = {};
-  else { const hs = k === 'sore' ? JAM.filter(j => j >= '15:00') : JAM.filter(j => j <= '12:00'); [1, 2, 3, 4, 5].forEach(d => { S.f.jk[d] = [...new Set([...(S.f.jk[d] || []), ...hs])].sort(); }); }
-  refreshTab('tt');
-}
+function jkRe() { $('#jkWrap').innerHTML = jkDays(S.f.jk, S.uid, true); $('#jkCount').textContent = fmtJam(jamMinggu(S.f.jk)) + ' jam / minggu'; }
+function jkSet(d, i, k, v) { S.f.jk[d][i][k] = v; jkRe(); }
+function jkDel(d, i) { S.f.jk[d].splice(i, 1); if (!S.f.jk[d].length) delete S.f.jk[d]; jkRe(); }
+function jkAdd(d) { const rs = S.f.jk[d] = S.f.jk[d] || []; const a = rs.length ? Math.min(toMin(rs[rs.length - 1][1]) + 60, 1290) : 900; rs.push([fromMin(a), fromMin(Math.min(a + 180, 1380))]); jkRe(); }
+function jkCopy() { const m = S.f.jk[1]; if (!m || !m.length) return toast('Isi jam hari Senin dulu', true); [2, 3, 4, 5].forEach(d => S.f.jk[d] = JSON.parse(JSON.stringify(m))); jkRe(); }
+function jkPreset() { [1, 2, 3, 4, 5].forEach(d => S.f.jk[d] = [['15:00', '21:00']]); jkRe(); }
+function normRanges(rs) { const o = []; rs.map(([a, b]) => [toMin(a), toMin(b)]).filter(([a, b]) => b > a).sort((x, y) => x[0] - y[0]).forEach(r => { const l = o[o.length - 1]; if (l && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else o.push(r.slice()); }); return o.map(([a, b]) => [fromMin(a), fromMin(b)]); }
 function jkSave() {
-  const t = tutorById(S.uid), jd = JSON.parse(JSON.stringify(S.f.jk));
-  bookedSlots(t.id).forEach(k => { const [d, j] = k.split('|'); jd[d] = [...new Set([...(jd[d] || []), j])].sort(); });
-  Object.keys(jd).forEach(d => { if (!jd[d].length) delete jd[d]; });
-  t.jadwal = jd; S.f.jk = JSON.parse(JSON.stringify(jd)); save(); toast(`Jam kerja tersimpan · ${nSlots(jd)} jam / minggu`); refreshTab('tt');
+  const t = tutorById(S.uid), jd = {};
+  if (Object.values(S.f.jk).some(rs => rs.some(([a, b]) => toMin(b) <= toMin(a)))) return toast('Jam selesai harus setelah jam mulai', true);
+  Object.keys(S.f.jk).forEach(d => { const n = normRanges(S.f.jk[d] || []); if (n.length) jd[d] = n; });
+  t.jadwal = jd; S.f.jk = JSON.parse(JSON.stringify(jd)); save();
+  const out = tSesi(t.id).filter(x => upcoming(x) && !opensAt(t, x.tanggal, x.jam, Number(x.durasi) || durMin())).length;
+  toast(out ? `Tersimpan · ${out} kelas terjadwal di luar jam baru tetap berjalan (hubungi admin bila perlu dipindah)` : `Jam kerja tersimpan · ${fmtJam(jamMinggu(jd))} jam / minggu`); refreshTab('tt');
 }
 
 /* ---------- laporan & fee tutor ---------- */
@@ -1377,7 +1440,7 @@ const NAV_ALL = [
   ['laporan', 'Laporan Belajar', 'report', 'bg-amber'],
   ['bayar', 'Pembayaran Siswa', 'wallet', 'bg-coral'],
   ['fee', 'Fee Tutor', 'cash', 'bg-violet'],
-  ['tarif', 'Harga & Fee', 'tag', 'bg-sky'],
+  ['tarif', 'Harga, Mapel & Durasi', 'tag', 'bg-sky'],
   ['pengaturan', 'Pengaturan', 'settings', 'bg-teal']
 ];
 const NAV = () => NAV_ALL.filter(n => !n[4] || n[4] === S.role);
@@ -1387,7 +1450,7 @@ function renderAdmin() {
   if (!NAV().some(n => n[0] === S.page)) S.page = 'dashboard';
   $('#app').innerHTML = `<div class="shell">
     <aside class="side" id="side">
-      <div class="brand">${LOGO}<div><b>${esc(st.namaLembaga)}</b><span>Portal ${nm}</span></div></div>
+      <div class="brand">${LOGO}<div><span>Portal ${nm}</span></div></div>
       <div class="nav-label">Menu</div>
       ${NAV().map(([k, l, i]) => `<button class="nav-item ${S.page === k ? 'on' : ''}" data-page="${k}" onclick="go('${k}')">${ic(i)}<span>${l}</span><span class="cnt hidden" data-cnt="${k}"></span></button>`).join('')}
       <div class="spacer"></div>
@@ -1449,7 +1512,7 @@ PAGES.dashboard = () => {
   const pend = D('bayar').filter(p => p.status === 'menunggu'), tw = D('tutor').filter(x => x.status === 'Menunggu');
   const lap = D('sesi').filter(x => sState(x) === 'laporan').sort(bySesi);
   return `
-  <div class="hero"><div class="hero-ic">${LOGO}</div><div><h2>Selamat datang, ${isOwner() ? 'Owner' : 'Admin'} 👋</h2><p>${dayName(t)}, ${fmtDateLong(t)} · ${esc(DB.settings.namaLembaga)}</p></div></div>
+  <div class="hero"><div class="hero-ic">${MARK}</div><div><h2>Selamat datang, ${isOwner() ? 'Owner' : 'Admin'} 👋</h2><p>${dayName(t)}, ${fmtDateLong(t)} · ${esc(DB.settings.namaLembaga)}</p></div></div>
   <div class="tiles desktop-hide">${NAV().slice(1).map(([k, l, i, bg]) => `<button class="tile ${bg}" onclick="go('${k}')">${ic(i)}${l}</button>`).join('')}</div>
   ${isOwner() ? `<div class="grid g4">
     <div class="stat bg-green click" onclick="go('keuangan')"><span class="lbl">Omzet ${BULAN[+m.slice(5) - 1]}</span><span class="val num" style="font-size:21px">${rp(fm.omzet)}</span><span class="sub">${fm.done.length} sesi selesai</span></div>
@@ -1510,10 +1573,11 @@ function formBookAdmin(sid) {
 function formSesi(id) {
   const x = byId('sesi', id), s = siswaById(x.siswaId);
   const cand = D('tutor').filter(t => t.status === 'Aktif' && canTeach(t, s, x.mapel));
-  const lbl = t => `${t.nama}${opensAt(t, x.tanggal, x.jam) && tutorFree(t.id, x.tanggal, x.jam, x.id) ? ' ✓ tersedia' : ' (di luar jam kerja / bentrok)'}`;
+  const dur = Number(x.durasi) || durMin();
+  const lbl = t => `${t.nama}${opensAt(t, x.tanggal, x.jam, dur) && tutorFree(t.id, x.tanggal, x.jam, dur, x.id) ? ' ✓ tersedia' : ' (di luar jam kerja / bentrok)'}`;
   modal('Ubah jadwal', `<p class="small muted" style="margin-bottom:10px">${esc(s.nama)} · ${esc(s.jenjang)} ${esc(s.kelas)} · ${esc(x.mapel)}</p>
     <form id="fSesi" class="form-grid" onsubmit="event.preventDefault();saveSesi('${id}')">
-    ${fld('Tanggal', 'tanggal', x.tanggal, '', true, 'date')}${sel('Jam', 'jam', JAM, x.jam)}
+    ${fld('Tanggal', 'tanggal', x.tanggal, 'full', true, 'date')}${sel('Jam mulai', 'jam', TIMES.includes(x.jam) ? TIMES : [x.jam, ...TIMES], x.jam)}${sel('Durasi', 'durasi', [[45, '45 menit'], [60, '60 menit'], [75, '75 menit'], [90, '90 menit'], [120, '120 menit']], dur)}
     ${sel('Tutor', 'tutorId', cand.map(t => [t.id, lbl(t)]), x.tutorId, 'full')}
     ${fld('Link kelas (Google Meet)', 'meet', x.meet, 'full', true, 'url')}
     <label class="check full"><input type="checkbox" name="meetTutor" value="1"> Pakai link Meet pribadi tutor yang dipilih</label>
@@ -1521,10 +1585,11 @@ function formSesi(id) {
 }
 function saveSesi(id) {
   const x = byId('sesi', id), f = formData($('#fSesi')), t = tutorById(f.tutorId);
-  if (siswaBusy(x.siswaId, f.tanggal, f.jam, x.id)) return toast('Siswa sudah punya kelas lain di jam itu', true);
-  if (!tutorFree(t.id, f.tanggal, f.jam, x.id)) return toast(`${t.nama} sudah ada kelas di jam itu`, true);
-  const out = !opensAt(t, f.tanggal, f.jam);
-  Object.assign(x, { tanggal: f.tanggal, jam: f.jam, tutorId: t.id, meet: f.meetTutor ? t.meet : f.meet });
+  const dur = Number(f.durasi) || durMin();
+  if (siswaBusy(x.siswaId, f.tanggal, f.jam, dur, x.id)) return toast('Siswa sudah punya kelas lain di jam itu', true);
+  if (!tutorFree(t.id, f.tanggal, f.jam, dur, x.id)) return toast(`${t.nama} sudah ada kelas di jam itu`, true);
+  const out = !opensAt(t, f.tanggal, f.jam, dur);
+  Object.assign(x, { tanggal: f.tanggal, jam: f.jam, durasi: dur, tutorId: t.id, meet: f.meetTutor ? t.meet : f.meet });
   save(); closeModal(); toast(out ? 'Tersimpan — catatan: di luar jam kerja tutor' : 'Jadwal diperbarui'); renderPage(false);
 }
 function batalSesi(id) { const x = byId('sesi', id); confirmBox(`Batalkan kelas <b>${esc(x.mapel)}</b> — ${esc(siswaById(x.siswaId).nama)}, ${fmtDate(x.tanggal)} ${x.jam}?`, () => { x.status = 'batal'; x.alasan = 'Dibatalkan admin'; save(); toast('Kelas dibatalkan'); renderPage(false); }, 'Ya, batalkan'); }
@@ -1592,13 +1657,13 @@ PAGES.tutor = () => {
     <div class="table-wrap">${list.length ? `<table class="t"><thead><tr><th>Tutor</th><th>Jenjang</th><th>Mapel</th><th class="c">Jam kerja</th><th class="c">Sesi bln ini</th><th>Status</th><th></th></tr></thead><tbody>
     ${list.map(t => `<tr><td><div class="who">${av(t.nama, 'violet')}<div><b>${esc(t.nama)}</b><br><span class="small muted">${t.id} · ${esc(t.pendidikan || '')}</span></div></div></td>
       <td>${t.jenjang.map(jBadge).join(' ')}</td><td class="small">${t.mapel.map(esc).join(', ')}</td>
-      <td class="c"><button class="btn sm ghost" onclick="lihatJam('${t.id}')">${ic('calendar')} ${nSlots(t.jadwal)} jam</button></td>
+      <td class="c"><button class="btn sm ghost" onclick="lihatJam('${t.id}')">${ic('calendar')} ${fmtJam(jamMinggu(t.jadwal))} jam</button></td>
       <td class="c num">${feeSesi(t.id, m).length}</td><td>${stBadge(t.status)}</td>
       <td class="nowrap">${t.status === 'Menunggu' ? `<button class="btn sm green" onclick="approveTutor('${t.id}')">${ic('ok')} Verifikasi</button>` : ''}<button class="icon-btn" title="Ubah" onclick="formTutor('${t.id}')">${ic('edit')}</button><button class="icon-btn danger" title="Hapus" onclick="delTutor('${t.id}')">${ic('trash')}</button></td></tr>`).join('')}
     </tbody></table>` : '<div class="empty">Tidak ada tutor</div>'}</div></div>`;
 };
 function approveTutor(id) { const t = tutorById(id); t.status = 'Aktif'; save(); toast(`${t.nama} terverifikasi — sudah bisa dipesan siswa`); renderPage(false); }
-function lihatJam(id) { const t = tutorById(id); modal(`Jam kerja — ${esc(t.nama)}`, `<div class="legend-row" style="margin-bottom:8px"><span><i style="background:var(--teal)"></i>Tersedia</span><span><i style="background:var(--violet)"></i>Sudah dipesan</span></div>${availGrid(t.jadwal || {}, bookedSlots(id), false)}<p class="small muted" style="margin-top:8px">${nSlots(t.jadwal)} jam / minggu · Meet: ${esc(t.meet)}</p>`, '', true); }
+function lihatJam(id) { const t = tutorById(id); modal(`Jam kerja — ${esc(t.nama)}`, `${jkDays(t.jadwal || {}, id, false)}<p class="small muted" style="margin-top:8px">${fmtJam(jamMinggu(t.jadwal))} jam / minggu · label ungu = kelas terpesan 2 minggu ke depan · Meet: ${esc(t.meet)}</p>`, '', true); }
 function formTutor(id) {
   const t = id ? tutorById(id) : { jenjang: [], mapel: [], status: 'Aktif', pin: rand4(), meet: genMeet() };
   modal(id ? 'Ubah data tutor' : 'Tambah tutor', `<form id="fT" class="form-grid" onsubmit="event.preventDefault();saveTutor('${id || ''}')">
@@ -1694,6 +1759,7 @@ function confirmBayar(id) { const p = byId('bayar', id); p.status = 'lunas'; p.t
 function tolakBayar(id) { confirmBox('Tolak pembayaran ini? Tagihan kembali berstatus belum dibayar.', () => { byId('bayar', id).status = 'ditolak'; save(); toast('Pembayaran ditolak'); renderPage(false); }, 'Ya, tolak'); }
 function showBukti(id) {
   const p = byId('bayar', id), s = siswaById(p.siswaId), img = S.buktiPrev[id];
+  if (CLOUD && !img && !S.f['bk_' + id]) { S.f['bk_' + id] = 1; rpc('fira_bukti', { p_token: SY.token, p_id: id }).then(r => { if (r && r.img) { S.buktiPrev[id] = r.img; if ($('#modal')) showBukti(id); } }).catch(() => {}); }
   modal('Bukti pembayaran', `${img ? `<img src="${img}" style="max-width:100%;border-radius:12px">` : `<div class="mock-proof"><b>${esc(p.metode)} berhasil</b><span>Dari: ${esc(s.namaWali || s.nama)}</span><span>Ke: ${esc(DB.settings.namaLembaga)}</span><span>Nominal: <b>${rp(p.nominal)}</b></span><span>Tanggal: ${fmtDateLong(p.tanggal)}</span><span class="small muted">File: ${esc(p.bukti)} (contoh demo)</span></div>`}
     <p class="small muted" style="margin-top:10px">${p.id} · ${esc(s.nama)} · ${p.tagihanIds.join(', ')}</p>`,
     p.status === 'menunggu' ? `<button class="btn ghost" onclick="closeModal(true);tolakBayar('${id}')">Tolak</button><button class="btn green" onclick="confirmBayar('${id}')">${ic('ok')} Konfirmasi lunas</button>` : pBadge(p));
@@ -1708,7 +1774,7 @@ function reminderAll() {
 }
 function invoiceHtml(t) {
   const s = siswaById(t.siswaId), st = DB.settings, stt = tStatus(t), list = t.sesiIds.map(i => byId('sesi', i)).filter(Boolean);
-  return `<div class="inv"><div class="inv-h">${LOGO}<div style="flex:1"><h2>${esc(st.namaLembaga)}</h2><div class="small muted">${esc(st.tagline)} · WA ${esc(st.noWa)}</div></div><div style="text-align:right"><b>${stt === 'lunas' ? 'KWITANSI' : 'INVOICE'}</b><div class="small muted">${t.id}</div></div></div>
+  return `<div class="inv"><div class="inv-h">${LOGO}<div style="flex:1"><div class="small muted">${esc(st.tagline)} · WA ${esc(st.noWa)}</div></div><div style="text-align:right"><b>${stt === 'lunas' ? 'KWITANSI' : 'INVOICE'}</b><div class="small muted">${t.id}</div></div></div>
     <span class="stamp ${stt === 'lunas' ? 'paid' : stt === 'menunggu' ? 'wait' : 'unpaid'}">${stt === 'lunas' ? 'LUNAS' : stt === 'menunggu' ? 'DIPROSES' : 'BELUM BAYAR'}</span>
     <table><tr><td style="width:50%"><span class="small muted">Ditagihkan kepada</span><br><b>${esc(s.namaWali)}</b><br>${esc(s.nama)} · ${esc(s.jenjang)} ${esc(s.kelas)}</td><td><span class="small muted">Periode</span><br><b>${t.jenis === 'sesi' ? 'Per sesi' : fmtMonth(t.bulan)}</b><br><span class="small muted">Jatuh tempo ${fmtDateLong(t.jatuhTempo)}</span></td></tr></table>
     <table style="margin-top:14px"><tr><td class="small muted">Tanggal</td><td class="small muted">Kelas</td><td class="small muted">Tutor</td><td class="small muted" style="text-align:right">Biaya</td></tr>
@@ -1737,19 +1803,33 @@ function payFee(tid, m) { const ls = feeSesi(tid, m), t = tutorById(tid); confir
 function undoFee(id) { confirmBox('Batalkan catatan pencairan fee ini?', () => { DB.payout = D('payout').filter(p => p.id !== id); save(); toast('Pencairan dibatalkan'); renderPage(false); }, 'Ya, batalkan'); }
 function slipWa(id) { const p = byId('payout', id), t = tutorById(p.tutorId); openWa(t.wa, `Halo ${t.nama} 👋\n\nSlip fee mengajar ${fmtMonth(p.bulan)}:\n📚 ${p.sesi} sesi\n💰 Total: *${rp(p.total)}*\n✅ Dicairkan ${fmtDateLong(p.tglBayar)} ke ${t.rekening || '-'}\n\nTerima kasih atas dedikasinya 🙏\n_${DB.settings.namaLembaga}_`); }
 
-/* ---------- HARGA & FEE ---------- */
-PAGES.tarif = () => `<div class="card"><div class="card-head"><h3>Harga siswa & fee tutor per sesi</h3><div class="spacer"></div>${isOwner() ? '' : `<span class="lock">${ic('lock')} Hanya Owner yang bisa mengubah</span>`}</div>
-  <div class="table-wrap"><table class="t"><thead><tr><th>Jenjang</th><th class="r">Harga siswa</th><th class="r">Fee tutor</th><th class="r">Margin</th><th>Mata pelajaran</th><th></th></tr></thead><tbody>
-  ${D('tarif').map(t => `<tr><td>${jBadge(t.jenjang)}</td><td class="r num"><b>${rp(t.harga)}</b></td><td class="r num">${rp(t.fee)}</td><td class="r num">${rp(t.harga - t.fee)} <span class="small muted">(${t.harga ? Math.round((t.harga - t.fee) / t.harga * 100) : 0}%)</span></td><td class="small">${t.mapel.map(esc).join(', ')}</td><td>${isOwner() ? `<button class="icon-btn" onclick="formTarif('${t.jenjang}')">${ic('edit')}</button>` : ''}</td></tr>`).join('')}
+/* ---------- HARGA, DURASI & MAPEL ---------- */
+PAGES.tarif = () => `<div class="card"><div class="card-head"><h3>Harga, durasi & mata pelajaran per jenjang</h3><div class="spacer"></div><span class="lock">${ic('lock')} ${isOwner() ? 'Owner: ubah semua' : 'Admin: ubah mapel & durasi · harga/fee oleh Owner'}</span></div>
+  <div class="table-wrap"><table class="t"><thead><tr><th>Jenjang</th><th class="c">Durasi</th><th class="r">Harga siswa</th><th class="r">Fee tutor</th><th class="r">Margin</th><th>Mata pelajaran</th><th></th></tr></thead><tbody>
+  ${D('tarif').map(t => `<tr><td>${jBadge(t.jenjang)}</td><td class="c nowrap">${durJ(t.jenjang)} mnt</td><td class="r num"><b>${rp(t.harga)}</b></td><td class="r num">${rp(t.fee)}</td><td class="r num">${rp(t.harga - t.fee)} <span class="small muted">(${t.harga ? Math.round((t.harga - t.fee) / t.harga * 100) : 0}%)</span></td><td>${t.mapel.map(m => `<span class="badge b-gray" style="margin:2px">${esc(m)}</span>`).join('')}</td><td><button class="btn sm ghost" onclick="formTarif('${t.jenjang}')">${ic('edit')} Ubah</button></td></tr>`).join('')}
   </tbody></table></div>
-  <div class="grid g2" style="margin-top:14px"><div class="note"><div class="k">Yang dilihat siswa</div>Hanya kolom <b>harga siswa</b> (di beranda publik, saat daftar & memesan kelas).</div><div class="note"><div class="k">Yang dilihat tutor</div>Hanya kolom <b>fee tutor</b> (saat daftar & di menu Fee Saya).</div></div>
-  <p class="legend" style="margin-top:10px">Perubahan harga/fee berlaku untuk kelas yang dipesan setelahnya — kelas yang sudah terjadwal tetap memakai harga lama.</p></div>`;
+  <div class="grid g2" style="margin-top:14px"><div class="note"><div class="k">Yang dilihat siswa</div>Hanya <b>harga siswa</b> & durasi (beranda publik, saat daftar & memesan kelas).</div><div class="note"><div class="k">Yang dilihat tutor</div>Hanya <b>fee tutor</b> & durasi (menu Fee Saya).</div></div>
+  <p class="legend" style="margin-top:10px">Mapel baru langsung muncul di form pendaftaran tutor, profil tutor & pemesanan kelas. Perubahan harga/fee/durasi berlaku untuk kelas yang dipesan setelahnya.</p></div>`;
+function mpChips() { return (S.f.mp || []).map((m, i) => `<span class="mp-chip">${esc(m)}<button type="button" title="Hapus" onclick="S.f.mp.splice(${i},1);$('#mpList').innerHTML=mpChips()">${ic('x')}</button></span>`).join('') || '<span class="small muted">Belum ada mapel</span>'; }
+function mpAdd() { const i = $('#mpNew'), v = i.value.trim(); if (!v) return; if (S.f.mp.some(m => m.toLowerCase() === v.toLowerCase())) return toast('Mapel sudah ada', true); S.f.mp.push(v); i.value = ''; i.focus(); $('#mpList').innerHTML = mpChips(); }
 function formTarif(j) {
-  const t = tarifJ(j);
-  modal(`Tarif ${esc(j)}`, `<form id="fTr" class="form-grid" onsubmit="event.preventDefault();saveTarif('${j}')">${fld('Harga siswa / sesi', 'harga', t.harga, '', true, 'number')}${fld('Fee tutor / sesi', 'fee', t.fee, '', true, 'number')}${fld('Mata pelajaran (pisahkan dengan koma)', 'mapel', t.mapel.join(', '), 'full', true)}</form>`,
-    `<button class="btn ghost" onclick="closeModal()">Batal</button><button class="btn" onclick="$('#fTr').requestSubmit()">${ic('ok')} Simpan</button>`);
+  const t = tarifJ(j), own = isOwner(); S.f.mp = t.mapel.slice();
+  const sug = allMapel().filter(m => !t.mapel.includes(m));
+  modal(`Jenjang ${esc(j)}`, `<form id="fTr" class="form-grid" onsubmit="event.preventDefault();saveTarif('${j}')">
+    ${sel('Durasi 1 sesi', 'durasi', [[30, '30 menit'], [45, '45 menit'], [60, '60 menit'], [75, '75 menit'], [90, '90 menit'], [120, '120 menit']], durJ(j), 'full')}
+    ${own ? `${fld('Harga siswa / sesi', 'harga', t.harga, '', true, 'number')}${fld('Fee tutor / sesi', 'fee', t.fee, '', true, 'number')}` : `<div class="note full">${ic('lock')} Harga ${rp(t.harga)} · fee ${rp(t.fee)} — hanya Owner yang dapat mengubah.</div>`}
+    <div class="field full"><label>Mata pelajaran</label><div class="mp-list" id="mpList">${mpChips()}</div>
+      <div class="row" style="margin-top:8px"><input class="input" id="mpNew" placeholder="Tambah mapel, mis. Bahasa Arab" style="flex:1;min-width:180px" onkeydown="if(event.key==='Enter'){event.preventDefault();mpAdd()}"><button type="button" class="btn ghost" onclick="mpAdd()">${ic('plus')} Tambah</button></div>
+      ${sug.length ? `<div class="small muted" style="margin-top:8px">Ambil dari jenjang lain: ${sug.map(m => `<button type="button" class="chip" style="margin:2px" onclick="if(!S.f.mp.includes('${esc(m)}')){S.f.mp.push('${esc(m)}');$('#mpList').innerHTML=mpChips()}">+ ${esc(m)}</button>`).join('')}</div>` : ''}</div>
+  </form>`, `<button class="btn ghost" onclick="closeModal()">Batal</button><button class="btn" onclick="$('#fTr').requestSubmit()">${ic('ok')} Simpan</button>`, true);
 }
-function saveTarif(j) { const t = tarifJ(j), f = formData($('#fTr')); t.harga = Number(f.harga) || 0; t.fee = Number(f.fee) || 0; t.mapel = f.mapel.split(',').map(x => x.trim()).filter(Boolean); save(); closeModal(); toast('Tarif tersimpan'); renderPage(false); }
+function saveTarif(j) {
+  const t = tarifJ(j), f = formData($('#fTr'));
+  if (!S.f.mp.length) return toast('Minimal 1 mata pelajaran', true);
+  t.durasi = Number(f.durasi) || 60; t.mapel = S.f.mp.slice();
+  if (isOwner()) { t.harga = Number(f.harga) || 0; t.fee = Number(f.fee) || 0; }
+  save(); closeModal(); toast(`Jenjang ${j} tersimpan`); renderPage(false);
+}
 
 /* ---------- KEUANGAN (owner) ---------- */
 PAGES.keuangan = () => {
@@ -1790,26 +1870,162 @@ PAGES.pengaturan = () => {
     ${fld('Nama lembaga', 'namaLembaga', s.namaLembaga, 'full', true)}${fld('Tagline', 'tagline', s.tagline, 'full')}
     ${fld('No. WhatsApp admin', 'noWa', s.noWa)}${fld('Email', 'email', s.email)}
     ${fld('Rekening transfer', 'rekening', s.rekening, 'full')}${fld('E-Wallet', 'ewallet', s.ewallet, 'full')}
-    ${fld('Tanggal jatuh tempo tagihan bulanan', 'jatuhTempo', s.jatuhTempo, '', false, 'number')}${fld('Durasi 1 sesi (menit)', 'durasi', s.durasi, '', false, 'number')}
+    ${fld('Tanggal jatuh tempo tagihan bulanan', 'jatuhTempo', s.jatuhTempo, '', false, 'number')}${sel('Pilihan jam mulai kelas tiap', 'langkah', [[15, '15 menit (18:00, 18:15, …)'], [30, '30 menit (18:00, 18:30, …)'], [60, '60 menit (18:00, 19:00, …)']], s.langkah || 30)}
     ${fld('Batas pembatalan oleh siswa (jam sebelum kelas)', 'batalJam', s.batalJam, '', false, 'number')}
     <div class="full row"><div class="spacer"></div><button class="btn">${ic('ok')} Simpan pengaturan</button></div></form></div>
   <div class="card"><h3>Hak akses</h3><div class="table-wrap"><table class="t"><thead><tr><th>Data</th><th class="c">Siswa/Wali</th><th class="c">Tutor</th><th class="c">Admin</th><th class="c">Owner</th></tr></thead><tbody>
-    ${[['Harga per sesi', '✓', '–', '✓', '✓ ubah'], ['Fee tutor per sesi', '–', '✓ miliknya', '✓', '✓ ubah'], ['Jadwal & link Meet', '✓ miliknya', '✓ miliknya', '✓', '✓'], ['Laporan belajar', '✓ miliknya', '✓ isi', '✓', '✓'], ['Tagihan sendiri & bayar', '✓', '–', '✓', '✓'], ['Rekap pembayaran, akumulasi & invoice', '–', '–', '✓', '✓'], ['Keuangan (omzet, margin)', '–', '–', '–', '✓']].map(r => `<tr><td><b>${r[0]}</b></td>${r.slice(1).map(c => `<td class="c">${c}</td>`).join('')}</tr>`).join('')}
+    ${[['Harga per sesi', '✓', '–', '✓', '✓ ubah'], ['Fee tutor per sesi', '–', '✓ miliknya', '✓', '✓ ubah'], ['Mapel & durasi per jenjang', '✓ lihat', '✓ lihat', '✓ ubah', '✓ ubah'], ['Jadwal & link Meet', '✓ miliknya', '✓ miliknya', '✓', '✓'], ['Laporan belajar', '✓ miliknya', '✓ isi', '✓', '✓'], ['Tagihan sendiri & bayar', '✓', '–', '✓', '✓'], ['Rekap pembayaran, akumulasi & invoice', '–', '–', '✓', '✓'], ['Keuangan (omzet, margin)', '–', '–', '–', '✓']].map(r => `<tr><td><b>${r[0]}</b></td>${r.slice(1).map(c => `<td class="c">${c}</td>`).join('')}</tr>`).join('')}
   </tbody></table></div></div>
-  <div class="card"><h3>Data demo</h3><p class="small muted" style="margin-bottom:10px">Semua data tersimpan di browser ini saja (localStorage). Reset untuk mengembalikan contoh awal.</p><button class="btn coral" onclick="resetDemo()">${ic('refresh')} Reset data demo</button></div>`;
+  ${CLOUD ? cloudSettingsHtml() : `<div class="card"><h3>Data demo</h3><p class="small muted" style="margin-bottom:10px">Semua data tersimpan di browser ini saja (localStorage). Reset untuk mengembalikan contoh awal.</p><button class="btn coral" onclick="resetDemo()">${ic('refresh')} Reset data demo</button></div>`}`;
 };
 function saveSettings() { Object.assign(DB.settings, formData($('#fSet'))); save(); toast('Pengaturan tersimpan'); renderAdmin(); }
 function resetDemo() { confirmBox('Kembalikan semua data ke contoh awal? Perubahan Anda akan hilang.', () => { store.del(KEY); S.buktiPrev = {}; S.f = {}; S.bk = {}; loadDB(); toast('Data demo direset'); renderAdmin(); }, 'Ya, reset', 'coral'); }
 
+
+/* =========================================================
+   PENYIMPANAN SUPABASE
+   Website hanya memakai PUBLISHABLE key. Semua tabel dikunci;
+   data dibaca/ditulis lewat fungsi fira_* yang mengecek token login
+   & role di server (lihat supabase_setup.sql).
+   ========================================================= */
+const CK = ['tarif', 'tutor', 'siswa', 'sesi', 'laporan', 'tagihan', 'bayar', 'payout', 'bukti'];
+const SY = { base: {}, timer: null, busy: false, again: false, fail: 0, token: null, pub: null };
+
+async function rpc(fn, args = {}) {
+  const h = { 'Content-Type': 'application/json', apikey: SUPABASE_KEY };
+  if (/^eyJ/.test(SUPABASE_KEY)) h.Authorization = 'Bearer ' + SUPABASE_KEY;
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: h, body: JSON.stringify(args) });
+  const txt = await r.text(); let j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) { }
+  if (!r.ok) { const m = (j && (j.message || j.error || j.hint)) || ('HTTP ' + r.status); const e = new Error(m); e.expired = /SESSION_EXPIRED/.test(m); throw e; }
+  return j;
+}
+const rowKey = (k, r) => k + '|' + (k === 'tarif' ? r.jenjang : r.id);
+function snapOf(db) { const m = {}; CK.forEach(k => (db[k] || []).forEach(r => { m[rowKey(k, r)] = JSON.stringify(r); })); m['settings|main'] = JSON.stringify(db.settings || {}); return m; }
+function snapToDB(m) {
+  const db = { v: 2, seq: DB ? DB.seq || 0 : 0, settings: {} }; CK.forEach(k => db[k] = []);
+  Object.entries(m).forEach(([key, js]) => { const k = key.split('|')[0], v = JSON.parse(js); if (k === 'settings') db.settings = v; else if (db[k]) db[k].push(v); });
+  db.sesi.sort(bySesi); db.tarif.sort((a, b) => JENJANG.indexOf(a.jenjang) - JENJANG.indexOf(b.jenjang));
+  return db;
+}
+// gabungkan data server: baris yang tidak diubah lokal sejak `ref` diganti versi server
+function mergeState(st, ref) {
+  const srv = snapOf(st), cur = snapOf(DB), out = {}; let changed = false;
+  new Set([...Object.keys(srv), ...Object.keys(cur), ...Object.keys(ref)]).forEach(key => {
+    const v = cur[key] === ref[key] ? srv[key] : cur[key];
+    if (v !== undefined) out[key] = v;
+    if (v !== cur[key]) changed = true;
+  });
+  SY.base = srv; DB = snapToDB(out);
+  return changed;
+}
+function applySession(r) {
+  if (r.token) SY.token = r.token;
+  S.role = r.role; S.uid = r.uid; SY.base = snapOf(r.state); DB = snapToDB(SY.base);
+  store.set(SKEY, { role: r.role, id: r.uid, token: SY.token });
+}
+function usePublic() { if (SY.pub) { DB = snapToDB(snapOf(SY.pub)); } SY.base = {}; }
+function syncBadge(st) { const f = $('.mode-flag'); if (!f || !CLOUD) return; f.textContent = st === 'saving' ? 'MENYIMPAN…' : st === 'err' ? 'GAGAL SIMPAN · mencoba lagi' : 'TERSIMPAN ✓'; f.style.background = st === 'err' ? 'var(--red)' : ''; }
+function queueSync() { if (!SY.token) return; clearTimeout(SY.timer); syncBadge('saving'); SY.timer = setTimeout(() => { SY.timer = null; flush(); }, 350); }
+async function flush() {
+  if (!S.role || !SY.token) return;
+  if (SY.busy) { SY.again = true; return; }
+  const cur = snapOf(DB), ups = [], dels = [];
+  Object.keys(cur).forEach(key => { if (cur[key] !== SY.base[key]) { const i = key.indexOf('|'); ups.push({ k: key.slice(0, i), id: key.slice(i + 1), d: JSON.parse(cur[key]) }); } });
+  Object.keys(SY.base).forEach(key => { if (!(key in cur)) { const i = key.indexOf('|'); dels.push({ k: key.slice(0, i), id: key.slice(i + 1) }); } });
+  if (!ups.length && !dels.length) return syncBadge('ok');
+  SY.busy = true; syncBadge('saving');
+  try {
+    const res = await rpc('fira_sync', { p_token: SY.token, p_ups: ups, p_dels: dels });
+    SY.fail = 0;
+    const ch = mergeState(res.state, cur);
+    (res.errors || []).forEach(m => toast(m, true));
+    syncBadge('ok'); if (ch) softRender();
+  } catch (e) {
+    if (e.expired) { SY.busy = false; return sessionGone(); }
+    SY.fail++; syncBadge('err'); setTimeout(flush, Math.min(30000, 2000 * SY.fail));
+  } finally { SY.busy = false; if (SY.again) { SY.again = false; flush(); } }
+}
+async function pull() {
+  if (!CLOUD || !SY.token || SY.busy || SY.timer || document.hidden) return;
+  try { const res = await rpc('fira_load', { p_token: SY.token }); if (SY.busy || SY.timer) return; if (mergeState(res.state, SY.base)) softRender(); }
+  catch (e) { if (e.expired) sessionGone(); }
+}
+function softRender() {
+  if (!S.role || $('#modal')) return;
+  const a = document.activeElement; if (a && a.closest && a.closest('#app') && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return;
+  rerender();
+}
+function sessionGone() { toast('Sesi login berakhir, silakan masuk lagi', true); SY.token = null; logout(); }
+async function cloudLogin(role, user, pass, form) {
+  const b = form.querySelector('button'); b.disabled = true;
+  try { const r = await rpc('fira_login', { p_role: role, p_user: user, p_pass: pass }); applySession(r); startApp(); }
+  catch (err) { const c = $('#loginCard'); if (c) { c.classList.remove('fx', 'shake'); void c.offsetWidth; c.classList.add('shake'); } toast(err.message, true); }
+  finally { b.disabled = false; }
+}
+async function cloudRegister(kind, data, done) {
+  try { const r = await rpc('fira_register', { p_kind: kind, p: data }); applySession(r); done(r); }
+  catch (err) { toast(err.message, true); }
+}
+function cloudLogout() {
+  const t = SY.token; SY.token = null; clearTimeout(SY.timer); SY.timer = null;
+  if (t) rpc('fira_logout', { p_token: t }).catch(() => { });
+  usePublic(); rpc('fira_public').then(p => { SY.pub = p; if (!S.role) usePublic(); }).catch(() => { });
+}
+function shrinkImg(img, max = 1100) {
+  try { const r = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)); const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * r); c.height = Math.round(img.naturalHeight * r); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .72); }
+  catch (e) { return ''; }
+}
+
+/* ---------- pengaturan khusus mode online ---------- */
+function cloudSettingsHtml() {
+  const own = isOwner();
+  return `<div class="card"><h3>Ganti password</h3><form id="fPw" class="form-grid" onsubmit="event.preventDefault();gantiPw()">
+      ${own ? sel('Akun', 'user', [['owner', 'Owner'], ['admin', 'Admin']], 'owner') : `<input type="hidden" name="user" value="admin">`}
+      ${fld('Password baru (min. 8 karakter)', 'pass', '', '', true, 'password')}${fld('Ulangi password baru', 'pass2', '', '', true, 'password')}
+      <div class="full row"><div class="spacer"></div><button class="btn">${ic('key')} Simpan password</button></div></form></div>
+    <div class="card"><h3>Data di database</h3><p class="small muted" style="margin-bottom:10px">Data tersimpan online di Supabase dan langsung terlihat di semua perangkat.</p>
+      <div class="row"><button class="btn ghost" onclick="isiContoh()">${ic('refresh')} Isi dengan data contoh</button><button class="btn red" onclick="kosongkanData()">${ic('trash')} Kosongkan data siswa, tutor & transaksi</button></div></div>`;
+}
+async function gantiPw() {
+  const f = formData($('#fPw'));
+  if (f.pass.length < 8) return toast('Password minimal 8 karakter', true);
+  if (f.pass !== f.pass2) return toast('Konfirmasi password tidak sama', true);
+  try { await rpc('fira_set_password', { p_token: SY.token, p_username: f.user, p_pass: f.pass }); toast('Password diganti'); $('#fPw').reset(); }
+  catch (e) { toast(e.message, true); }
+}
+function isiContoh() {
+  confirmBox('Ganti <b>semua</b> data di database dengan data contoh (siswa, tutor, jadwal, tagihan)? Data yang sekarang akan terhapus.', () => {
+    const keep = DB.settings; seed(); DB.settings = keep; S.f = {}; S.bk = {}; save(); toast('Data contoh dikirim ke database'); renderAdmin();
+  }, 'Ya, ganti', 'coral');
+}
+function kosongkanData() {
+  confirmBox('Hapus <b>semua</b> data siswa, tutor, jadwal, laporan, tagihan, pembayaran & fee? Harga, mapel & pengaturan tetap. Tidak bisa dibatalkan.', () => {
+    ['tutor', 'siswa', 'sesi', 'laporan', 'tagihan', 'bayar', 'payout', 'bukti'].forEach(k => DB[k] = []); S.f = {}; S.bk = {}; save(); toast('Data dikosongkan'); renderAdmin();
+  });
+}
+
 /* =========================================================
    START
    ========================================================= */
-function init() {
-  loadDB();
+async function init() {
+  if (!CLOUD) {
+    loadDB();
+    const s = store.get(SKEY);
+    const valid = s && s.role && ((s.role === 'admin' || s.role === 'owner') || (s.role === 'tutor' ? D('tutor') : D('siswa')).some(x => x.id === s.id));
+    if (valid) { S.role = s.role; S.uid = s.id; startApp(); } else renderLanding();
+    return;
+  }
+  $('#app').innerHTML = `<div class="login-wrap"><div style="text-align:center">${LOGO.replace('class="logo-img"', 'class="logo-img" style="height:70px;margin:0 auto 12px"')}<p class="muted">Memuat data…</p></div></div>`;
+  try { SY.pub = await rpc('fira_public'); }
+  catch (e) { $('#app').innerHTML = `<div class="login-wrap"><div class="card" style="max-width:420px;text-align:center"><h3>Tidak bisa terhubung</h3><p class="small muted" style="margin:8px 0 14px">${esc(e.message)}</p><button class="btn" onclick="init()">${ic('refresh')} Coba lagi</button></div></div>`; return; }
   const s = store.get(SKEY);
-  const valid = s && s.role && ((s.role === 'admin' || s.role === 'owner') || (s.role === 'tutor' ? D('tutor') : D('siswa')).some(x => x.id === s.id));
-  if (valid) { S.role = s.role; S.uid = s.id; startApp(); } else renderLanding();
+  if (s && s.token) {
+    try { SY.token = s.token; applySession(await rpc('fira_load', { p_token: s.token })); startApp(); return; }
+    catch (e) { store.del(SKEY); SY.token = null; }
+  }
+  usePublic(); renderLanding();
 }
+if (CLOUD) { setInterval(pull, 40000); document.addEventListener('visibilitychange', () => { if (!document.hidden) pull(); }); window.addEventListener('beforeunload', e => { if (SY.timer || SY.busy) { e.preventDefault(); e.returnValue = ''; } }); }
 init();
 </script>
 </body>
