@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Bimbel Online — Portal Les Privat Online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   TEMA: Teal & Sky — minimalis
+   ========================================================= */
+:root{
+  --teal:#0d9488; --teal-d:#0f766e; --teal-50:#e8f7f5; --teal-100:#c5ece6;
+  --sky:#0ea5e9;  --sky-d:#0369a1;  --sky-50:#e9f7fe;  --sky-100:#c8ecfb;
+  --coral:#fb7185; --coral-d:#e11d48; --coral-50:#fff0f2;
+  --amber:#f59e0b; --amber-d:#b45309; --amber-50:#fff6e5;
+  --green:#16a34a; --green-d:#15803d; --green-50:#e7f8ee;
+  --violet:#7c3aed; --violet-d:#5b21b6; --violet-50:#f1eafe;
+  --red:#ef4444; --red-d:#b91c1c; --red-50:#fdeeee;
+  --ink:#0f172a; --ink-2:#475569; --muted:#94a3b8; --line:#e6eef0;
+  --bg:#f3f9f9; --card:#fff;
+  --r:18px; --r-sm:12px;
+  --shadow:0 1px 0 rgba(15,23,42,.03), 0 10px 26px -16px rgba(13,148,136,.32);
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --font-h:'Fredoka','Nunito',system-ui,sans-serif;
+  --font-b:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--font-b);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{min-height:100vh}
+h1,h2,h3,h4{font-family:var(--font-h);font-weight:600;line-height:1.2}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:var(--teal);text-decoration:none}
+.hidden{display:none!important}
+.muted{color:var(--muted)} .small{font-size:13px} .nowrap{white-space:nowrap} .num{font-variant-numeric:tabular-nums}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3:not(.keep){grid-template-columns:1fr}.g2{grid-template-columns:1fr}}
+@media(max-width:560px){.g3.keep{gap:9px}.g3.keep .stat{padding:12px}.g3.keep .stat .val{font-size:21px}}
+
+/* ---------- animasi (halus & minimalis) ---------- */
+.fx{animation:fxIn .34s var(--ease) both}
+.fx > *{animation:fxIn .42s var(--ease) both}
+.fx > *:nth-child(2){animation-delay:.035s} .fx > *:nth-child(3){animation-delay:.07s}
+.fx > *:nth-child(4){animation-delay:.105s} .fx > *:nth-child(5){animation-delay:.14s} .fx > *:nth-child(n+6){animation-delay:.17s}
+@keyframes fxIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}}
+@keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-3px)}}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- tombol ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 16px;border-radius:999px;font-weight:800;font-size:14px;background:var(--teal);color:#fff;box-shadow:0 2px 0 var(--teal-d);transition:transform .1s, filter .15s, background .2s;white-space:nowrap}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn svg{width:17px;height:17px}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn.lg{padding:13px 18px;font-size:15px}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.ghost:hover{background:var(--teal-50);filter:none}
+.btn.sky{background:var(--sky);box-shadow:0 2px 0 var(--sky-d)}
+.btn.coral{background:var(--coral);box-shadow:0 2px 0 var(--coral-d)}
+.btn.green{background:var(--green);box-shadow:0 2px 0 var(--green-d)}
+.btn.red{background:var(--red);box-shadow:0 2px 0 var(--red-d)}
+.btn.wa{background:#25D366;box-shadow:0 2px 0 #179C4A}
+.btn.block{width:100%}
+.btn:disabled{opacity:.55;pointer-events:none}
+.icon-btn{width:34px;height:34px;border-radius:11px;display:inline-grid;place-items:center;color:var(--ink-2);transition:background .15s,color .15s}
+.icon-btn:hover{background:var(--teal-50);color:var(--teal-d)}
+.icon-btn.danger:hover{background:var(--red-50);color:var(--red)}
+.icon-btn svg{width:19px;height:19px}
+
+/* ---------- form ---------- */
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label{font-size:13px;font-weight:800;color:var(--ink-2)}
+.input{width:100%;padding:10px 13px;border-radius:12px;border:1.5px solid var(--line);background:#fff;outline:none;transition:border-color .15s, box-shadow .15s}
+.input:focus{border-color:var(--teal);box-shadow:0 0 0 4px var(--teal-50)}
+textarea.input{min-height:84px;resize:vertical}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form-grid .full{grid-column:1/-1}
+@media(max-width:560px){.form-grid{grid-template-columns:1fr}}
+.check{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px;color:var(--ink-2);cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--teal)}
+.range{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:9px;background:var(--line);outline:none}
+.range::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--teal);box-shadow:0 2px 6px rgba(13,148,136,.35);cursor:pointer}
+.range::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--teal);cursor:pointer}
+.nval{display:inline-block;min-width:38px;text-align:center;background:var(--teal-50);color:var(--teal-d);border-radius:999px;padding:0 8px;margin-left:6px;font-family:var(--font-h)}
+.search{position:relative;flex:1;min-width:180px;max-width:320px}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--muted)}
+.search .input{padding-left:36px}
+
+/* ---------- kartu & statistik ---------- */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid #e8f2f2;padding:18px;min-width:0}
+.card h3{font-size:18px;margin-bottom:10px}
+.card-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.card-head h3{margin:0}
+.stat{border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:3px;min-width:0;transition:transform .15s var(--ease)}
+.stat.click{cursor:pointer}.stat.click:hover{transform:translateY(-2px)}
+.stat .lbl{font-size:13px;font-weight:700;color:var(--ink-2)}
+.stat .val{font-family:var(--font-h);font-size:26px;font-weight:600;line-height:1.15}
+.stat .sub{font-size:12px;color:var(--ink-2)}
+.bg-teal{background:var(--teal-50)} .bg-sky{background:var(--sky-50)} .bg-coral{background:var(--coral-50)} .bg-amber{background:var(--amber-50)} .bg-green{background:var(--green-50)} .bg-violet{background:var(--violet-50)} .bg-red{background:var(--red-50)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
+.b-green{background:var(--green-50);color:var(--green-d)} .b-red{background:var(--red-50);color:var(--red-d)}
+.b-amber{background:var(--amber-50);color:var(--amber-d)} .b-sky{background:var(--sky-50);color:var(--sky-d)}
+.b-teal{background:var(--teal-50);color:var(--teal-d)} .b-violet{background:var(--violet-50);color:var(--violet-d)}
+.b-coral{background:var(--coral-50);color:var(--coral-d)} .b-gray{background:#eef2f4;color:var(--ink-2)}
+.bar{height:8px;background:#edf3f4;border-radius:9px;overflow:hidden;flex:1;min-width:60px}
+.bar i{display:block;height:100%;border-radius:9px;animation:grow .7s var(--ease) both}
+@keyframes grow{from{width:0}}
+.score{display:flex;align-items:center;gap:9px;min-width:120px}
+.score b{min-width:26px;text-align:right}
+
+/* ---------- tabel ---------- */
+.table-wrap{overflow-x:auto;margin:0 -18px;padding:0 18px}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+.t th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:800;padding:8px 10px;border-bottom:1.5px solid var(--line);white-space:nowrap}
+.t td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.t tr:last-child td{border-bottom:0}
+.t tbody tr{transition:background .15s}
+.t tbody tr:hover td{background:#f8fcfc}
+.t tr.unpaid td{background:#fff7f7}
+.t tr.unpaid td:first-child{box-shadow:inset 3px 0 0 var(--red)}
+.t .c{text-align:center} .t .r{text-align:right}
+.who{display:flex;align-items:center;gap:10px;min-width:0}
+
+/* ---------- tab bergeser (indikator meluncur) ---------- */
+.tabs{position:relative;display:inline-flex;gap:4px;background:#fff;padding:5px;border-radius:999px;box-shadow:var(--shadow);overflow-x:auto;max-width:100%;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{position:relative;z-index:1;padding:8px 16px;border-radius:999px;font-weight:800;font-size:14px;color:var(--ink-2);white-space:nowrap;transition:color .28s var(--ease)}
+.tabs button:hover{color:var(--teal-d)}
+.tabs button.on{color:#fff}
+.tabs:not(.ready) button.on{background:var(--teal)}
+.tab-ind{position:absolute;left:0;top:0;width:0;height:0;border-radius:999px;background:var(--teal);box-shadow:0 6px 14px -6px rgba(13,148,136,.7);transition:transform .38s var(--ease), width .38s var(--ease);z-index:0;pointer-events:none}
+.tab-body{display:flex;flex-direction:column;gap:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:6px 13px;border-radius:999px;font-weight:800;font-size:13px;background:#fff;border:1.5px solid var(--line);color:var(--ink-2);transition:all .2s var(--ease)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* ---------- login ---------- */
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:
+  radial-gradient(circle at 10% 15%, var(--teal-50) 0 140px, transparent 141px),
+  radial-gradient(circle at 90% 85%, var(--sky-50) 0 180px, transparent 181px),
+  radial-gradient(circle at 88% 10%, var(--coral-50) 0 90px, transparent 91px), var(--bg)}
+.login-card{width:100%;max-width:420px;background:#fff;border-radius:28px;padding:30px 24px 24px;box-shadow:0 24px 60px -28px rgba(13,148,136,.5);text-align:center}
+.login-card.shake{animation:shake .35s}
+.logo-lg svg{width:76px;height:76px;margin:0 auto 10px;display:block}
+.login-card h1{font-size:25px}
+.login-card .tabs{margin:18px 0 16px;display:flex}
+.login-card .tabs button{flex:1}
+.login-card form{display:flex;flex-direction:column;gap:12px;text-align:left}
+.login-hint{font-size:13px;color:var(--muted);text-align:center}
+.demo-box{margin-top:16px;background:var(--sky-50);border-radius:14px;padding:10px 12px;font-size:12.5px;text-align:left;color:var(--sky-d)}
+.demo-box b{color:var(--ink)}
+
+/* ---------- shell admin ---------- */
+.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.side{background:#fff;border-right:1px solid var(--line);padding:18px 14px;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:3px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 6px 16px}
+.brand svg{width:42px;height:42px;flex-shrink:0}
+.brand b{font-family:var(--font-h);font-size:17px;display:block;line-height:1.1;color:var(--teal-d)}
+.brand span{font-size:12px;color:var(--muted)}
+.nav-label{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);padding:4px 12px 6px}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:14px;font-weight:700;color:var(--ink-2);text-align:left;width:100%;transition:background .22s var(--ease), color .22s var(--ease), transform .12s}
+.nav-item svg{width:20px;height:20px;flex-shrink:0}
+.nav-item:hover{background:var(--teal-50);color:var(--teal-d)}
+.nav-item:active{transform:scale(.98)}
+.nav-item.on{background:var(--teal);color:#fff;box-shadow:0 8px 18px -10px rgba(13,148,136,.8)}
+.nav-item .cnt{margin-left:auto;background:var(--coral);color:#fff;font-size:11px;padding:1px 7px;border-radius:999px}
+.nav-item.on .cnt{background:#fff;color:var(--coral-d)}
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:10px;padding:14px 26px;position:sticky;top:0;z-index:20;background:rgba(243,249,249,.88);backdrop-filter:blur(8px)}
+.topbar h2{font-size:22px}
+.topbar .menu-btn{display:none}
+.content{padding:6px 26px 48px;display:flex;flex-direction:column;gap:16px;max-width:1240px;width:100%}
+.user-pill{display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:5px 6px 5px 14px;box-shadow:var(--shadow);font-weight:700;font-size:13px}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--teal-100);color:var(--teal-d);display:grid;place-items:center;font-family:var(--font-h);font-weight:700;font-size:13px;flex-shrink:0}
+.avatar.xl{width:60px;height:60px;font-size:22px;background:#fff;color:var(--teal-d)}
+.mode-flag{position:fixed;bottom:12px;right:12px;pointer-events:none;z-index:80;background:var(--ink);color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.4px;padding:6px 12px;border-radius:999px;opacity:.85}
+@media(max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:0;bottom:0;width:272px;z-index:60;transform:translateX(-105%);transition:transform .28s var(--ease);box-shadow:0 0 40px rgba(0,0,0,.18)}
+  .side.open{transform:none}
+  .scrim{position:fixed;inset:0;background:rgba(15,23,42,.32);z-index:55;animation:fade .2s}
+  .topbar{padding:12px 16px}
+  .topbar .menu-btn{display:inline-grid}
+  .topbar h2{font-size:19px}
+  .user-pill .nm{display:none}
+  .content{padding:4px 16px 48px}
+}
+
+/* ---------- hero & tiles ---------- */
+.hero{background:linear-gradient(120deg,var(--teal-50),var(--sky-50));border-radius:22px;padding:20px 22px;display:flex;gap:16px;align-items:center;position:relative;overflow:hidden}
+.hero>*{position:relative;z-index:1}
+.hero .hero-ic svg{width:60px;height:60px;display:block}
+.hero h2{color:var(--teal-d);font-size:23px}
+.hero p{color:var(--ink-2)}
+.hero::after{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:#fff;opacity:.55;z-index:0}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{border-radius:18px;padding:16px 8px;display:flex;flex-direction:column;align-items:center;gap:7px;font-weight:800;color:var(--ink);text-align:center;font-size:13px;line-height:1.25;transition:transform .15s var(--ease)}
+.tile:hover{transform:translateY(-2px)}
+.tile svg{width:26px;height:26px;color:var(--teal-d)}
+.tiles.desktop-hide{display:none}
+@media(max-width:900px){.tiles.desktop-hide{display:grid}}
+@media(max-width:560px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{padding:16px}.hero h2{font-size:19px}.hero .hero-ic svg{width:46px;height:46px}}
+
+/* ---------- list ---------- */
+.li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.li.click{cursor:pointer;border-radius:12px;transition:background .15s}
+.li.click:hover{background:#f8fcfc}
+.li .meta{min-width:0;flex:1}
+.li .meta b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{padding:26px 10px;text-align:center;color:var(--muted);font-weight:600}
+.legend{font-size:12.5px;color:var(--muted);margin:-4px 0 4px}
+
+/* absensi segmented */
+.seg{display:inline-flex;background:#eef5f5;border-radius:12px;padding:3px;gap:2px;flex-shrink:0}
+.seg button{min-width:36px;padding:6px 8px;border-radius:9px;font-weight:800;font-size:13px;color:var(--ink-2);transition:background .2s var(--ease), color .2s}
+.seg button.on.H{background:var(--green);color:#fff}
+.seg button.on.I{background:var(--sky);color:#fff}
+.seg button.on.S{background:var(--amber);color:#fff}
+.seg button.on.A{background:var(--red);color:#fff}
+
+/* accordion (buka-tutup halus) */
+.acc{border:1.5px solid var(--line);border-radius:16px;background:#fff;transition:border-color .2s, box-shadow .2s}
+.acc+.acc{margin-top:10px}
+.acc.open{border-color:var(--teal-100);box-shadow:var(--shadow)}
+.acc-h{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;width:100%;text-align:left}
+.acc-h .chev{width:18px;height:18px;color:var(--muted);transition:transform .3s var(--ease);flex-shrink:0}
+.acc.open .acc-h .chev{transform:rotate(180deg)}
+.acc-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s var(--ease)}
+.acc.open .acc-b{grid-template-rows:1fr}
+.acc-b>div{overflow:hidden}
+.acc-in{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
+.note{background:#f6fafa;border-radius:12px;padding:10px 12px;font-size:14px}
+.note .k{font-size:11.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.note.warm{background:var(--amber-50)} .note.warm .k{color:var(--amber-d)}
+
+/* upload */
+.drop{display:flex;flex-direction:column;align-items:center;gap:8px;border:2px dashed var(--teal-100);border-radius:16px;padding:22px;text-align:center;cursor:pointer;color:var(--ink-2);transition:background .2s,border-color .2s}
+.drop:hover{background:var(--teal-50);border-color:var(--teal)}
+.drop input{display:none}
+.drop svg{width:28px;height:28px;color:var(--teal)}
+.drop img{max-width:100%;max-height:220px;border-radius:12px;display:none}
+.mock-proof{border-radius:14px;background:linear-gradient(160deg,#f8fafc,#eef7f6);border:1px solid var(--line);padding:18px;font-size:13.5px;display:flex;flex-direction:column;gap:6px}
+
+/* modal & toast */
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.42);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:40px 14px;overflow-y:auto;animation:fade .18s ease-out}
+.modal{background:#fff;border-radius:22px;width:100%;max-width:560px;box-shadow:0 30px 60px -20px rgba(0,0,0,.35);animation:pop .24s var(--ease)}
+.modal.wide{max-width:760px}
+.modal-bg.out{opacity:0;transition:opacity .16s}
+.modal-bg.out .modal{transform:translateY(8px) scale(.98);transition:transform .16s}
+.modal-h{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.modal-h h3{font-size:19px;flex:1}
+.modal-b{padding:18px}
+.modal-f{display:flex;gap:8px;justify-content:flex-end;padding:14px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-weight:700;z-index:200;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:90vw;text-align:center;transition:transform .3s var(--ease),opacity .3s var(--ease);pointer-events:none}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.toast.err{background:var(--red)}
+
+/* invoice */
+.inv{color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:22px;position:relative;overflow:hidden}
+.inv-h{display:flex;gap:12px;align-items:center;border-bottom:2px dashed var(--teal-100);padding-bottom:14px;margin-bottom:14px}
+.inv-h svg{width:54px;height:54px;flex-shrink:0}
+.inv-h h2{font-size:20px;color:var(--teal-d)}
+.inv table{width:100%;border-collapse:collapse;font-size:14px}
+.inv td{padding:6px 0;vertical-align:top}
+.inv .line td{border-top:1px solid var(--line);padding-top:10px}
+.inv .tot{font-family:var(--font-h);font-size:24px;color:var(--teal-d)}
+.stamp{position:absolute;right:18px;top:90px;transform:rotate(-12deg);border:3px solid;border-radius:10px;padding:4px 12px;font-family:var(--font-h);font-weight:700;font-size:19px;letter-spacing:1px;opacity:.85}
+.stamp.paid{color:var(--green);border-color:var(--green)}
+.stamp.unpaid{color:var(--red);border-color:var(--red)}
+.stamp.wait{color:var(--amber-d);border-color:var(--amber)}
+
+/* portal guru & ortu */
+.ptop{display:flex;align-items:center;gap:10px;padding:14px 16px;max-width:900px;margin:0 auto;width:100%}
+.pbrand{display:flex;align-items:center;gap:10px}
+.pbrand svg{width:40px;height:40px}
+.pbrand b{font-family:var(--font-h);font-size:17px;display:block;line-height:1.1;color:var(--teal-d)}
+.pbrand span{font-size:12px;color:var(--muted)}
+.pwrap{max-width:900px;margin:0 auto;padding:0 16px 48px;display:flex;flex-direction:column;gap:16px;width:100%}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--coral);margin-left:6px;vertical-align:middle}
+
+@media print{body *{visibility:hidden}.print-area,.print-area *{visibility:visible}.print-area{position:absolute;left:0;top:0;width:100%}}
+
+/* =========================================================
+   TAMBAHAN — Portal Les Online (booking, jam kerja, landing)
+   ========================================================= */
+.btn.meet{background:#1a73e8;box-shadow:0 2px 0 #1557b0}
+.btn.meet.live{animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(26,115,232,.55)}70%{box-shadow:0 0 0 10px rgba(26,115,232,0)}100%{box-shadow:0 0 0 0 rgba(26,115,232,0)}}
+.btn.violet{background:var(--violet);box-shadow:0 2px 0 var(--violet-d)}
+.btn.amber{background:var(--amber);box-shadow:0 2px 0 var(--amber-d)}
+.lock{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2);background:#f1f5f9;border-radius:999px;padding:4px 11px;font-weight:700}
+.lock svg{width:14px;height:14px}
+.sec-title{font-size:13px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin:2px 0 8px}
+.step-h{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.step-n{width:26px;height:26px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-family:var(--font-h);font-size:14px;flex-shrink:0}
+.step-h h3{margin:0;font-size:17px}
+
+/* tanggal */
+.dates{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.dchip{flex-shrink:0;width:64px;padding:8px 4px;border-radius:14px;border:1.5px solid var(--line);background:#fff;text-align:center;transition:all .18s var(--ease)}
+.dchip span{display:block;font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase}
+.dchip b{display:block;font-family:var(--font-h);font-size:20px;line-height:1.15}
+.dchip i{display:block;font-style:normal;font-size:11px;color:var(--ink-2)}
+.dchip:hover{border-color:var(--teal)}
+.dchip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.dchip.on span,.dchip.on i{color:#e6fffb}
+
+/* slot jam */
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.slot{border:1.5px solid var(--line);background:#fff;border-radius:13px;padding:9px 6px;text-align:center;transition:all .18s var(--ease)}
+.slot b{display:block;font-family:var(--font-h);font-size:17px}
+.slot span{font-size:11.5px;font-weight:700;color:var(--green-d)}
+.slot:hover:not(:disabled){border-color:var(--teal);background:var(--teal-50)}
+.slot.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.slot.on span{color:#e6fffb}
+.slot:disabled{opacity:.45;cursor:not-allowed;background:#f6f8f9}
+.slot:disabled span{color:var(--muted)}
+
+/* kartu tutor */
+.tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.tcard{display:flex;gap:11px;align-items:flex-start;border:1.5px solid var(--line);border-radius:16px;padding:12px;background:#fff;text-align:left;transition:all .18s var(--ease);width:100%}
+.tcard:hover{border-color:var(--teal-100);box-shadow:var(--shadow)}
+.tcard.on{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-50)}
+.tcard .meta{min-width:0;flex:1}
+.tcard .meta b{display:block}
+.tcard p{font-size:12.5px;color:var(--ink-2);margin-top:3px}
+.sumbox{background:linear-gradient(120deg,var(--teal-50),var(--sky-50));border-radius:16px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.sumbox .k{font-size:12px;font-weight:800;color:var(--ink-2);text-transform:uppercase;letter-spacing:.4px}
+.sumbox .v{font-family:var(--font-h);font-size:18px}
+
+/* jam kerja (availability) */
+.avail-wrap{overflow-x:auto;margin:0 -18px;padding:0 18px}
+table.avail{border-collapse:separate;border-spacing:4px;width:100%;min-width:620px}
+.avail th{font-size:12px;font-weight:800;color:var(--ink-2);padding:4px 2px;text-align:center}
+.avail th.h{text-align:right;padding-right:6px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.avail td{padding:0}
+.avail button{width:100%;height:30px;border-radius:8px;background:#f1f5f7;border:1.5px solid transparent;transition:background .15s,border-color .15s;font-size:11px;font-weight:800;color:transparent}
+.avail button:hover{border-color:var(--teal-100)}
+.avail button.on{background:var(--teal);color:#e6fffb}
+.avail button.booked{background:var(--violet);color:#fff;cursor:not-allowed}
+.avail.ro button{cursor:default}
+.legend-row{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);font-weight:700}
+.legend-row i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+
+/* checkbox chip */
+.ckgrp{display:flex;flex-wrap:wrap;gap:6px}
+.ck{position:relative;cursor:pointer}
+.ck input{position:absolute;opacity:0;pointer-events:none}
+.ck span{display:inline-block;padding:6px 13px;border-radius:999px;font-weight:800;font-size:13px;background:#fff;border:1.5px solid var(--line);color:var(--ink-2);transition:all .18s var(--ease)}
+.ck input:checked+span{background:var(--teal);border-color:var(--teal);color:#fff}
+.ck input:focus-visible+span{box-shadow:0 0 0 3px var(--teal-100)}
+.radio-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rc{position:relative;cursor:pointer}
+.rc input{position:absolute;opacity:0}
+.rc div{border:1.5px solid var(--line);border-radius:14px;padding:11px 12px;background:#fff;height:100%;transition:all .18s}
+.rc div b{display:block;font-size:14px}
+.rc div span{font-size:12.5px;color:var(--ink-2)}
+.rc input:checked+div{border-color:var(--teal);background:var(--teal-50);box-shadow:0 0 0 3px var(--teal-50)}
+@media(max-width:560px){.radio-cards{grid-template-columns:1fr}}
+
+/* sesi berikutnya */
+.next{border-radius:20px;padding:18px;background:#fff;border:1.5px solid var(--teal-100);box-shadow:var(--shadow);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.next .when{background:var(--teal);color:#fff;border-radius:16px;padding:10px 14px;text-align:center;min-width:86px}
+.next .when span{display:block;font-size:12px;font-weight:800;opacity:.85;text-transform:uppercase}
+.next .when b{display:block;font-family:var(--font-h);font-size:26px;line-height:1.1}
+.next .info{flex:1;min-width:180px}
+.next .info h3{font-size:19px;margin-bottom:2px}
+.meet-url{font-size:12px;color:var(--muted);word-break:break-all}
+
+/* QR mock */
+.qr{width:150px;height:150px;margin:0 auto;border-radius:12px;background:#fff;border:1.5px solid var(--line);padding:10px;display:grid;grid-template-columns:repeat(12,1fr);gap:1px}
+.qr i{background:var(--ink);border-radius:1px}
+.qr i.o{background:transparent}
+.paybox{background:#f6fafa;border-radius:14px;padding:12px 14px;font-size:14px}
+
+/* grafik batang */
+.bars{display:flex;align-items:flex-end;gap:14px;height:190px;padding:10px 4px 0;border-bottom:1.5px solid var(--line)}
+.bars .bc{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;min-width:0}
+.bars .pair{display:flex;gap:4px;align-items:flex-end;height:100%;width:100%;justify-content:center}
+.bars .pair i{width:min(26px,40%);border-radius:7px 7px 0 0;animation:growUp .7s var(--ease) both}
+@keyframes growUp{from{height:0!important}}
+.bars-x{display:flex;gap:14px;padding:6px 4px 0}
+.bars-x span{flex:1;text-align:center;font-size:12px;font-weight:800;color:var(--ink-2)}
+
+/* landing */
+.land-top{position:sticky;top:0;z-index:30;background:rgba(243,249,249,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.land-top .in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:12px 18px}
+.land{max-width:1100px;margin:0 auto;padding:0 18px 60px}
+.land-hero{display:grid;grid-template-columns:1.15fr .85fr;gap:30px;align-items:center;padding:46px 0 34px}
+.land-hero h1{font-size:44px;line-height:1.1;color:var(--ink)}
+.land-hero h1 em{font-style:normal;color:var(--teal)}
+.land-hero p{font-size:17px;color:var(--ink-2);margin:14px 0 22px;max-width:520px}
+.hero-art{background:linear-gradient(150deg,var(--teal-50),var(--sky-50));border-radius:28px;padding:22px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow)}
+.hero-art .mini{background:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:11px;box-shadow:0 8px 20px -14px rgba(13,148,136,.5)}
+.hero-art .mini svg{width:22px;height:22px;color:var(--teal)}
+.land h2.sec{font-size:30px;text-align:center;margin:44px 0 6px}
+.land p.sec{text-align:center;color:var(--ink-2);margin-bottom:22px}
+.prices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.pcard{background:#fff;border-radius:20px;padding:18px 16px;box-shadow:var(--shadow);border:1px solid #e8f2f2;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.pcard::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--pc,var(--teal))}
+.pcard h3{font-size:20px}
+.pcard .pr{font-family:var(--font-h);font-size:26px;color:var(--pc,var(--teal))}
+.pcard .pr small{font-family:var(--font-b);font-size:13px;color:var(--muted);font-weight:700}
+.pcard ul{list-style:none;font-size:13.5px;color:var(--ink-2);display:flex;flex-direction:column;gap:3px;margin-top:4px}
+.pcard ul li::before{content:"✓ ";color:var(--green);font-weight:800}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stp{background:#fff;border-radius:20px;padding:18px;box-shadow:var(--shadow);border:1px solid #e8f2f2}
+.stp .n{width:34px;height:34px;border-radius:12px;background:var(--teal-50);color:var(--teal-d);display:grid;place-items:center;font-family:var(--font-h);font-size:17px;margin-bottom:10px}
+.stp h3{font-size:17px;margin-bottom:4px}
+.stp p{font-size:14px;color:var(--ink-2)}
+.cta-band{margin-top:44px;border-radius:26px;padding:28px;background:linear-gradient(120deg,var(--teal),var(--sky));color:#fff;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.cta-band h2{font-size:26px}
+.cta-band p{opacity:.9}
+.land-foot{text-align:center;color:var(--muted);font-size:13px;padding:30px 0 10px}
+@media(max-width:980px){.prices{grid-template-columns:repeat(3,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.land-hero{grid-template-columns:1fr;padding-top:26px}.land-hero h1{font-size:32px}.prices{grid-template-columns:repeat(2,minmax(0,1fr))}.land-top .hide-m{display:none}}
+@media(max-width:460px){.prices,.steps{grid-template-columns:1fr}}
+.pbanner{border-radius:16px;padding:12px 14px;background:var(--amber-50);color:var(--amber-d);font-weight:700;font-size:14px;display:flex;gap:10px;align-items:center}
+.pbanner svg{width:20px;height:20px;flex-shrink:0}
+.role-tag{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--violet-50);color:var(--violet-d);margin-left:4px}
+.radio-cards.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mini .meta b,.mini .meta span,.tcard .meta span{display:block}
+.slot.on,.slot.on:hover:not(:disabled){background:var(--teal);border-color:var(--teal);color:#fff}
+.t td.num{white-space:nowrap}
+.pcard .pr{font-size:24px}.pcard .pr small{white-space:nowrap}
+.note svg{width:16px;height:16px;vertical-align:-3px;color:var(--teal-d)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* =========================================================
+   PORTAL LES ONLINE — 1 FILE, MODE DEMO
+   Siswa/Wali · Tutor · Admin · Owner
+   Semua data contoh, disimpan di browser (localStorage).
+   ========================================================= */
+const KEY = 'fira_demo_v1', SKEY = 'fira_demo_sess';
+const S = { role: null, uid: null, page: 'dashboard', tab: {}, f: {}, bk: {}, buktiPrev: {} };
+let DB = null;
+
+/* ---------- penyimpanan aman ---------- */
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const save = () => store.set(KEY, DB);
+
+/* ---------- helper ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rp = n => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
+const pad = n => String(n).padStart(2, '0');
+const pad3 = n => String(n).padStart(3, '0');
+const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const dstr = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const todayStr = () => dstr(new Date());
+const thisMonth = () => todayStr().slice(0, 7);
+const fmtDate = s => { if (!s) return '-'; const [y, m, d] = String(s).split('-'); return d ? `${+d} ${BULAN[+m - 1].slice(0, 3)} ${y}` : s; };
+const fmtDateLong = s => { if (!s) return '-'; const [y, m, d] = String(s).split('-'); return `${+d} ${BULAN[+m - 1]} ${y}`; };
+const fmtMonth = p => { if (!p) return '-'; const [y, m] = p.split('-'); return `${BULAN[+m - 1]} ${y}`; };
+const addMonths = (p, n) => { let [y, m] = p.split('-').map(Number); m += n; while (m > 12) { m -= 12; y++; } while (m < 1) { m += 12; y--; } return `${y}-${pad(m)}`; };
+const dayName = s => HARI[new Date(s + 'T00:00:00').getDay()];
+const initials = n => String(n || '?').replace(/^(Miss|Mr\.|Mrs\.|Ibu|Bapak|Kak)\s+/i, '').trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
+const sum = (a, f) => a.reduce((t, x) => t + (Number(f(x)) || 0), 0);
+const avg = (a, f) => a.length ? Math.round(sum(a, f) / a.length) : 0;
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const rand4 = () => String(Math.floor(1000 + Math.random() * 9000));
+const byDateDesc = (a, b) => String(b.tanggal).localeCompare(String(a.tanggal));
+function formData(form) { const o = {}; new FormData(form).forEach((v, k) => o[k] = String(v).trim()); return o; }
+function waNum(n) { n = String(n || '').replace(/\D/g, ''); if (n.startsWith('0')) n = '62' + n.slice(1); else if (n.startsWith('8')) n = '62' + n; return n; }
+function openWa(n, text) { if (!waNum(n)) return toast('Nomor WhatsApp belum diisi', true); window.open(`https://wa.me/${waNum(n)}?text=${encodeURIComponent(text)}`, '_blank'); }
+function monthOptions(sel, back = 6, fwd = 0) {
+  const out = []; const cur = thisMonth();
+  for (let i = fwd; i >= -back; i--) out.push(addMonths(cur, i));
+  if (sel && !out.includes(sel)) out.push(sel);
+  return out.map(p => `<option value="${p}" ${p === sel ? 'selected' : ''}>${fmtMonth(p)}</option>`).join('');
+}
+const opts = (list, sel) => list.map(o => { const [v, l] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}" ${String(v) === String(sel) ? 'selected' : ''}>${esc(l)}</option>`; }).join('');
+const fld = (label, name, val = '', cls = '', req = false, type = 'text') => `<div class="field ${cls}"><label>${label}</label><input class="input" name="${name}" type="${type}" value="${esc(val == null ? '' : val)}" ${req ? 'required' : ''}></div>`;
+const sel = (label, name, list, val, cls = '', extra = '') => `<div class="field ${cls}"><label>${label}</label><select class="input" name="${name}" ${extra}>${opts(list, val)}</select></div>`;
+const area = (label, name, val = '', cls = 'full', req = false) => `<div class="field ${cls}"><label>${label}</label><textarea class="input" name="${name}" ${req ? 'required' : ''}>${esc(val)}</textarea></div>`;
+
+/* ---------- ikon (garis) ---------- */
+const ICONS = {
+  grid: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.6c2.6.2 4.4 2 5 5.4"/>',
+  check: '<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 2.5h6v3H9zM9 13l2.2 2.2L15.5 11"/>',
+  wallet: '<path d="M20 7V5.5A1.5 1.5 0 0 0 18.5 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14.5a1.5 1.5 0 0 0 1.5-1.5V16"/><path d="M3 7h16.5a1.5 1.5 0 0 1 1.5 1.5V16h-5a2.5 2.5 0 0 1 0-5h5"/>',
+  report: '<rect x="4.5" y="3" width="15" height="18" rx="3"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>',
+  teacher: '<circle cx="8" cy="7" r="3"/><path d="M3 20c.5-3.5 2.5-6 5-6s4.5 2.5 5 6"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><path d="M15 14l2-3"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2.5 12h3M18.5 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+  cash: '<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/>',
+  logout: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  wa: '<path d="M3.5 20.5 5 16a8.5 8.5 0 1 1 3.2 3.1z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.4-2-1-1 .8a4 4 0 0 1-2.1-2.1l.8-1-1-2z"/>',
+  print: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+  file: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14 9l2 2"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  upload: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  bell: '<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  chev: '<path d="m6 9 6 6 6-6"/>',
+  ok: '<path d="m5 12.5 4.2 4.2L19 7"/>',
+  refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/>'
+};
+const ic = (n, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n] || ''}</svg>`;
+const LOGO = `<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lscg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="url(#lscg)"/><rect x="10" y="12.5" width="28" height="19" rx="3.5" fill="#fff"/><path d="m21.5 17.5 7 4.5-7 4.5z" fill="#0d9488"/><path d="M15 36.5h18" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`;
+
+/* ---------- UI primitives ---------- */
+let toastT;
+function toast(msg, err) {
+  let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
+  t.className = 'toast' + (err ? ' err' : ''); t.textContent = msg;
+  requestAnimationFrame(() => t.classList.add('show'));
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2700);
+}
+function modal(title, body, foot = '', wide = false) {
+  closeModal(true);
+  const m = document.createElement('div'); m.className = 'modal-bg'; m.id = 'modal';
+  m.innerHTML = `<div class="modal ${wide ? 'wide' : ''}"><div class="modal-h"><h3>${title}</h3><button class="icon-btn" onclick="closeModal()">${ic('x')}</button></div><div class="modal-b">${body}</div>${foot ? `<div class="modal-f">${foot}</div>` : ''}</div>`;
+  m.addEventListener('mousedown', e => { if (e.target === m) closeModal(); });
+  document.body.appendChild(m);
+  const f = m.querySelector('.modal-b input:not([type=hidden]):not([type=file]),.modal-b select,.modal-b textarea');
+  if (f && window.innerWidth > 700) setTimeout(() => f.focus(), 60);
+}
+function closeModal(instant) {
+  const m = $('#modal'); if (!m) return; m.removeAttribute('id');
+  if (instant) return m.remove();
+  m.classList.add('out'); setTimeout(() => m.remove(), 170);
+}
+function confirmBox(msg, onYes, yesLabel = 'Ya, hapus', cls = 'red') {
+  window.__yes = () => { closeModal(true); onYes(); };
+  modal('Konfirmasi', `<p>${msg}</p>`, `<button class="btn ghost" onclick="closeModal()">Batal</button><button class="btn ${cls}" onclick="__yes()">${yesLabel}</button>`);
+}
+function printHtml(inner, title = 'Cetak') {
+  const css = $('style').outerHTML;
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">${css}<style>body{background:#fff;padding:24px}@media print{body{padding:0}.inv{border:0}}</style></head><body><div style="max-width:720px;margin:0 auto">${inner}</div><script>setTimeout(function(){window.print()},700)<\/script></body></html>`;
+  const w = window.open('', '_blank');
+  if (w) { w.document.open(); w.document.write(html); w.document.close(); }
+  else { const d = document.createElement('div'); d.className = 'print-area'; d.innerHTML = inner; document.body.appendChild(d); window.print(); setTimeout(() => d.remove(), 500); }
+}
+
+/* ---------- animasi & tab ---------- */
+function fx(el) { if (!el) return; el.classList.remove('fx'); void el.offsetWidth; el.classList.add('fx'); }
+const TABFN = {};
+function tabsHTML(key, items, def) {
+  const cur = items.some(i => i[0] === S.tab[key]) ? S.tab[key] : def; S.tab[key] = cur;
+  return `<div class="tabs" data-key="${key}"><span class="tab-ind"></span>${items.map(([k, l]) => `<button type="button" class="${k === cur ? 'on' : ''}" data-k="${k}" onclick="setTab('${key}','${k}',this)">${l}</button>`).join('')}</div>`;
+}
+function moveInd(w, anim) {
+  const on = w.querySelector('button.on'), ind = w.querySelector('.tab-ind');
+  if (!on || !ind || !on.offsetWidth) return;
+  if (!anim) ind.style.transition = 'none';
+  ind.style.width = on.offsetWidth + 'px'; ind.style.height = on.offsetHeight + 'px';
+  ind.style.transform = `translate(${on.offsetLeft}px,${on.offsetTop}px)`;
+  if (!anim) { void ind.offsetWidth; ind.style.transition = ''; }
+  w.classList.add('ready');
+}
+function rangeFill(r) { const p = (r.value - r.min) / (r.max - r.min) * 100; r.style.background = `linear-gradient(90deg,var(--teal) ${p}%,var(--line) ${p}%)`; }
+function afterRender() { requestAnimationFrame(() => { $$('.tabs').forEach(w => moveInd(w, false)); $$('.range').forEach(rangeFill); }); }
+function setTab(key, k, btn) {
+  if (S.tab[key] === k) return;
+  S.tab[key] = k;
+  const w = btn.closest('.tabs');
+  w.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
+  moveInd(w, true);
+  if (w.scrollWidth > w.clientWidth) w.scrollTo({ left: btn.offsetLeft - 40, behavior: 'smooth' });
+  const b = $('#tb-' + key);
+  if (b) { b.innerHTML = TABFN[key](k); fx(b); afterRender(); }
+}
+function goTab(key, k) { const btn = $(`.tabs[data-key="${key}"] button[data-k="${k}"]`); if (btn) setTab(key, k, btn); }
+function refreshTab(key) { const b = $('#tb-' + key); if (b) { b.classList.remove('fx'); b.innerHTML = TABFN[key](S.tab[key]); afterRender(); } }
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(afterRender, 80); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(afterRender);
+
+/* ---------- ikon tambahan ---------- */
+Object.assign(ICONS, {
+  calendar: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  video: '<rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6.5 8-6.5s7.2 2.5 8 6.5"/>',
+  tag: '<path d="M3 12V4.5A1.5 1.5 0 0 1 4.5 3H12l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+  home: '<path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/>',
+  star: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>',
+  shield: '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'
+});
+
+/* =========================================================
+   KONSTANTA
+   ========================================================= */
+const JENJANG = ['Pra TK', 'TK', 'SD', 'SMP', 'SMA'];
+const KELAS = { 'Pra TK': ['Pra TK (3–4 th)'], TK: ['TK A', 'TK B'], SD: ['Kelas 1', 'Kelas 2', 'Kelas 3', 'Kelas 4', 'Kelas 5', 'Kelas 6'], SMP: ['Kelas 7', 'Kelas 8', 'Kelas 9'], SMA: ['Kelas 10', 'Kelas 11', 'Kelas 12'] };
+const KELAS_TXT = { 'Pra TK': 'Usia 3–4 tahun', TK: 'TK A & TK B', SD: 'Kelas 1 – 6', SMP: 'Kelas 7 – 9', SMA: 'Kelas 10 – 12' };
+const JCOL = { 'Pra TK': 'coral', TK: 'amber', SD: 'teal', SMP: 'sky', SMA: 'violet' };
+const JAM = []; for (let h = 8; h <= 20; h++) JAM.push(pad(h) + ':00');
+const HARI_ORD = [1, 2, 3, 4, 5, 6, 0];
+const HARI_S = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+const jBadge = j => `<span class="badge b-${JCOL[j] || 'gray'}">${esc(j)}</span>`;
+const addDays = (s, n) => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return d; };
+const bySesi = (a, b) => (a.tanggal + a.jam).localeCompare(b.tanggal + b.jam);
+const byId = (t, id) => D(t).find(x => x.id === id);
+const minStr = (a, b) => a < b ? a : b;
+
+const MATERI = {
+  'Matematika': ['Pecahan senilai & penyederhanaan', 'Perkalian & pembagian bersusun', 'Bilangan bulat & operasi hitung', 'Persamaan linear satu variabel', 'Bangun datar: luas & keliling', 'Statistika: mean, median, modus', 'Fungsi kuadrat', 'Trigonometri dasar', 'Barisan & deret aritmetika'],
+  'Bahasa Inggris': ['Simple present vs present continuous', 'Reading: narrative text', 'Vocabulary: daily activities', 'Speaking: introducing yourself', 'Past tense & irregular verbs', 'Writing: descriptive paragraph'],
+  'Bahasa Inggris Anak': ['Colors & shapes song', 'Animals vocabulary', 'Numbers 1–20', 'Family members', 'Greetings & feelings'],
+  'IPA': ['Sistem pencernaan manusia', 'Gaya & hukum Newton', 'Zat & perubahannya', 'Ekosistem & rantai makanan', 'Listrik statis'],
+  'IPAS': ['Siklus air', 'Bagian tumbuhan & fungsinya', 'Gaya dan gerak benda', 'Sumber energi', 'Keragaman budaya Indonesia'],
+  'Calistung': ['Mengenal huruf vokal', 'Membaca suku kata ba-bi-bu', 'Menulis huruf a–e', 'Berhitung 1–10 dengan benda', 'Menebalkan garis & huruf'],
+  'Mewarnai & Motorik': ['Mewarnai pola sederhana', 'Menggunting garis lurus', 'Meronce manik-manik', 'Menempel kertas warna'],
+  'Fisika': ['Gerak lurus beraturan', 'Hukum Newton & aplikasinya', 'Usaha dan energi', 'Momentum & impuls', 'Gelombang bunyi'],
+  'Biologi': ['Sel & organel', 'Sistem peredaran darah', 'Genetika Mendel', 'Ekologi & daur biogeokimia', 'Sistem saraf'],
+  'Kimia': ['Struktur atom & konfigurasi elektron', 'Ikatan kimia', 'Stoikiometri dasar', 'Laju reaksi', 'Larutan asam basa']
+};
+const CATATAN = ['Fokus dan aktif bertanya, pertahankan!', 'Sudah paham konsep, perlu latihan soal lebih banyak.', 'Masih perlu lebih teliti saat berhitung.', 'Ada peningkatan dibanding sesi sebelumnya 👏', 'Mohon didampingi mengulang materi di rumah 15 menit/hari.', 'Sangat antusias, cepat menangkap materi baru.'];
+const PRS = ['Kerjakan 5 soal latihan di worksheet', 'Baca ulang catatan hari ini', 'Hafalkan 10 kosakata baru', 'Latihan soal halaman 32–33', 'Tidak ada PR, istirahat yang cukup ya'];
+
+/* =========================================================
+   DATA DEMO (relatif terhadap tanggal hari ini)
+   ========================================================= */
+function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function genMeet(R = Math.random) { const L = 'abcdefghijkmnopqrstuvwxyz', p = n => Array.from({ length: n }, () => L[Math.floor(R() * L.length)]).join(''); return `https://meet.google.com/${p(3)}-${p(4)}-${p(3)}`; }
+function seed() {
+  const R = rng(20261129), pick = a => a[Math.floor(R() * a.length)], ri = (a, b) => a + Math.floor(R() * (b - a + 1));
+  const T = todayStr(), dAdd = n => dstr(addDays(T, n));
+  DB = { v: 1, seq: 0, settings: {}, tarif: [], tutor: [], siswa: [], sesi: [], laporan: [], tagihan: [], bayar: [], payout: [] };
+  DB.settings = { namaLembaga: 'Bimbel Online Cemerlang', tagline: 'Les privat online 1-on-1 · Pra TK – SMA', noWa: '081234567890', email: 'halo@cemerlang.id', rekening: 'BCA 1234567890 a.n. Bimbel Online Cemerlang', ewallet: 'GoPay / OVO / DANA 081234567890 a.n. Cemerlang', jatuhTempo: '5', durasi: '60', batalJam: '3' };
+  DB.tarif = [
+    { jenjang: 'Pra TK', harga: 60000, fee: 35000, mapel: ['Calistung', 'Bahasa Inggris Anak', 'Mewarnai & Motorik'] },
+    { jenjang: 'TK', harga: 65000, fee: 38000, mapel: ['Calistung', 'Bahasa Inggris Anak', 'Matematika Dasar'] },
+    { jenjang: 'SD', harga: 80000, fee: 45000, mapel: ['Matematika', 'Bahasa Indonesia', 'Bahasa Inggris', 'IPAS'] },
+    { jenjang: 'SMP', harga: 95000, fee: 55000, mapel: ['Matematika', 'IPA', 'Bahasa Inggris'] },
+    { jenjang: 'SMA', harga: 120000, fee: 70000, mapel: ['Matematika', 'Fisika', 'Kimia', 'Biologi', 'Bahasa Inggris'] }
+  ];
+  const H = (a, b) => JAM.filter(j => +j.slice(0, 2) >= a && +j.slice(0, 2) <= b);
+  const av = (...rules) => { const o = {}; rules.forEach(([days, hours]) => days.forEach(d => { o[d] = [...new Set([...(o[d] || []), ...hours])].sort(); })); return o; };
+  const WD = [1, 2, 3, 4, 5];
+  const TT = [
+    ['T01', 'Kak Nadia Putri', 'S1 PG-PAUD, Universitas Negeri Jakarta', 'Sabar & ceria, 5 tahun mengajar calistung anak usia dini.', ['Pra TK', 'TK'], ['Calistung', 'Bahasa Inggris Anak', 'Mewarnai & Motorik', 'Matematika Dasar'], av([WD, H(8, 11)], [WD, H(15, 16)]), 'Aktif'],
+    ['T02', 'Kak Rizky Ramadhan', 'S1 Pendidikan Matematika, UPI', 'Spesialis matematika SD–SMP, metode visual & soal cerita.', ['SD', 'SMP'], ['Matematika', 'Matematika Dasar'], av([WD, H(15, 20)], [[6], H(8, 12)]), 'Aktif'],
+    ['T03', 'Kak Sarah Wijaya', 'S1 Sastra Inggris, Universitas Indonesia', 'English tutor bersertifikat TEFL, fokus speaking & grammar.', ['TK', 'SD', 'SMP', 'SMA'], ['Bahasa Inggris', 'Bahasa Inggris Anak'], av([WD, H(9, 11)], [WD, H(15, 18)], [[6], H(9, 12)]), 'Aktif'],
+    ['T04', 'Kak Dimas Pratama', 'S1 Fisika, ITB', 'Bikin fisika & matematika SMA masuk akal. Persiapan UTBK.', ['SMP', 'SMA'], ['Matematika', 'Fisika', 'IPA'], av([WD, H(18, 20)], [[6], H(13, 17)]), 'Aktif'],
+    ['T05', 'Kak Anisa Rahma', 'S1 Pendidikan Biologi, UNY', 'Sains jadi menyenangkan lewat eksperimen sederhana di rumah.', ['SD', 'SMP', 'SMA'], ['IPAS', 'IPA', 'Biologi', 'Kimia', 'Bahasa Indonesia'], av([WD, H(15, 20)]), 'Aktif'],
+    ['T06', 'Kak Fajar Nugroho', 'S1 Kimia, Universitas Gadjah Mada', 'Fresh graduate, 2 tahun asisten laboratorium kimia.', ['SMA'], ['Kimia', 'Matematika'], av([WD, H(19, 20)]), 'Menunggu']
+  ];
+  DB.tutor = TT.map((t, i) => ({ id: t[0], nama: t[1], pendidikan: t[2], bio: t[3], jenjang: t[4], mapel: t[5], jadwal: t[6], status: t[7], wa: '08131111000' + (i + 1), email: t[1].split(' ')[1].toLowerCase() + '@demo.id', pin: String(i + 1).repeat(4), meet: genMeet(R), rekening: `BCA 555000${i + 1}${i + 1}${i + 1}${i + 1} a.n. ${t[1].replace('Kak ', '')}`, tglDaftar: dAdd(i === 5 ? -2 : -ri(200, 400)) }));
+  const SS = [
+    ['Alya Putri', 'SD', 'Kelas 4', 'SDN Menteng 01', 'Ibu Rina', 'sesi', [['Matematika', 'T02', 1, '16:00'], ['Bahasa Inggris', 'T03', 4, '16:00']]],
+    ['Bima Santoso', 'SMP', 'Kelas 8', 'SMPN 115 Jakarta', 'Bapak Hendra', 'bulanan', [['Matematika', 'T02', 2, '19:00'], ['IPA', 'T05', 5, '19:00']]],
+    ['Cheryl Tan', 'TK', 'TK B', 'TK Tunas Bangsa', 'Ibu Melinda', 'bulanan', [['Calistung', 'T01', 1, '09:00'], ['Bahasa Inggris Anak', 'T03', 3, '10:00']]],
+    ['Daffa Pratama', 'SMA', 'Kelas 11', 'SMAN 8 Jakarta', 'Bapak Yohan', 'sesi', [['Fisika', 'T04', 2, '19:00'], ['Matematika', 'T04', 4, '19:00']]],
+    ['Elena Kusuma', 'Pra TK', 'Pra TK (3–4 th)', 'Belum sekolah', 'Ibu Sari', 'bulanan', [['Mewarnai & Motorik', 'T01', 3, '09:00'], ['Calistung', 'T01', 5, '09:00']]],
+    ['Farrel Halim', 'SD', 'Kelas 6', 'SD Kristen Penabur', 'Ibu Wenny', 'sesi', [['Matematika', 'T02', 3, '16:00'], ['IPAS', 'T05', 1, '16:00']]],
+    ['Gita Maharani', 'SMA', 'Kelas 12', 'SMA Labschool', 'Bapak Rudi', 'bulanan', [['Biologi', 'T05', 2, '20:00'], ['Bahasa Inggris', 'T03', 6, '10:00']]],
+    ['Hana Lestari', 'SMP', 'Kelas 7', 'SMP Al-Azhar', 'Ibu Dewi', 'sesi', [['Bahasa Inggris', 'T03', 2, '16:00'], ['Matematika', 'T02', 4, '17:00']]],
+    ['Ivan Gunawan', 'SD', 'Kelas 2', 'SDN Cempaka 03', 'Ibu Lusi', 'bulanan', [['Matematika', 'T02', 6, '09:00']]],
+    ['Jasmine Aulia', 'SMA', 'Kelas 10', 'SMAN 70 Jakarta', 'Ibu Tika', 'sesi', [['Kimia', 'T05', 4, '19:00'], ['Fisika', 'T04', 6, '13:00']]]
+  ];
+  DB.siswa = SS.map((s, i) => ({ id: 'S' + pad3(i + 1), nama: s[0], jenjang: s[1], kelas: s[2], sekolah: s[3], namaWali: s[4], modeBayar: s[5], wa: '0812' + ri(10000000, 99999999), email: s[0].split(' ')[0].toLowerCase() + '@demo.id', pin: i === 0 ? '1234' : String(ri(1000, 9999)), tglDaftar: dAdd(i === 9 ? -20 : -ri(60, 200)), status: 'Aktif', base: ri(64, 84) }));
+  const now = new Date();
+  DB.siswa.forEach((s, si) => SS[si][6].forEach(([mapel, tid, dow, jam]) => {
+    const t = byId('tutor', tid);
+    t.jadwal[dow] = [...new Set([...(t.jadwal[dow] || []), jam])].sort();
+    for (let n = -42; n <= 14; n++) {
+      const tg = dAdd(n); if (addDays(T, n).getDay() !== dow || tg < s.tglDaftar) continue;
+      const tf = tarifJ(s.jenjang);
+      const x = { id: uid('SS'), siswaId: s.id, tutorId: tid, jenjang: s.jenjang, mapel, tanggal: tg, jam, status: 'terjadwal', hadir: false, meet: t.meet, harga: tf.harga, fee: tf.fee, dibuat: s.tglDaftar, oleh: 'siswa' };
+      if (sesiEnd(x) < now && !(n >= -3 && (tid === 'T02' || tid === 'T03'))) {
+        const r = R();
+        if (r < .05) { x.status = 'batal'; x.alasan = 'Izin sakit (dibatalkan siswa)'; }
+        else {
+          x.status = 'selesai'; x.hadir = r >= .08;
+          const l = { id: uid('L'), sesiId: x.id, siswaId: s.id, tutorId: tid, tanggal: tg, mapel, kehadiran: x.hadir ? 'Hadir' : 'Tidak hadir', materi: x.hadir ? pick(MATERI[mapel] || ['Review materi sekolah']) : '-', nilai: x.hadir ? Math.max(50, Math.min(100, Math.round(s.base + (42 + n) / 6 + ri(-6, 6)))) : 0, catatan: x.hadir ? pick(CATATAN) : 'Siswa tidak hadir tanpa kabar. Silakan hubungi admin bila ingin dijadwalkan ulang.', pr: x.hadir ? pick(PRS) : '', dibuat: tg };
+          DB.laporan.push(l); x.laporanId = l.id;
+        }
+      }
+      DB.sesi.push(x);
+    }
+  }));
+  DB.sesi.sort(bySesi);
+  const cur = thisMonth(), lim = dAdd(-12);
+  DB.siswa.forEach((s, si) => {
+    const done = DB.sesi.filter(x => x.siswaId === s.id && billable(x));
+    if (s.modeBayar === 'sesi') {
+      const mine = done.map(x => { const t = mkTagihanSesi(x); DB.tagihan.push(t); return t; });
+      const old = mine.filter(t => t.tanggal < lim), recent = mine.filter(t => t.tanggal >= lim);
+      old.forEach(t => mkBayar(s.id, [t.id], pick(['Transfer Bank', 'QRIS', 'E-Wallet']), 'bukti-' + t.id + '.jpg', 'lunas', minStr(dstr(addDays(t.tanggal, ri(0, 2))), T)));
+      if (s.id === 'S004' && recent.length) mkBayar(s.id, recent.map(t => t.id), 'QRIS', 'bukti-qris-daffa.jpg', 'menunggu', T);
+    } else {
+      const months = [...new Set(done.map(x => x.tanggal.slice(0, 7)))].filter(m => m < cur).sort();
+      months.forEach((m, k) => {
+        const t = mkTagihanBulan(s.id, m, done.filter(x => x.tanggal.startsWith(m))); t.tanggal = minStr(`${addMonths(m, 1)}-01`, T); DB.tagihan.push(t);
+        const last = k === months.length - 1;
+        if (last && s.id === 'S007') return;
+        if (last && s.id === 'S009') return mkBayar(s.id, [t.id], 'Transfer Bank', 'transfer-bca-ivan.jpg', 'menunggu', T);
+        mkBayar(s.id, [t.id], pick(['Transfer Bank', 'QRIS']), 'bukti-' + t.id + '.jpg', 'lunas', minStr(`${addMonths(m, 1)}-0${ri(1, 4)}`, T));
+      });
+    }
+  });
+  const prev = addMonths(cur, -1);
+  DB.tutor.forEach(t => { const ls = feeSesi(t.id, prev); if (ls.length) DB.payout.push({ id: uid('P'), tutorId: t.id, bulan: prev, sesi: ls.length, total: sum(ls, x => x.fee), tglBayar: minStr(`${cur}-02`, T) }); });
+  DB.siswa.forEach(s => delete s.base);
+  return DB;
+}
+function loadDB() { DB = store.get(KEY); if (!DB || DB.v !== 1) { DB = seed(); save(); } }
+
+/* =========================================================
+   DATA HELPER
+   ========================================================= */
+const D = t => DB[t] || (DB[t] = []);
+const siswaById = id => byId('siswa', id) || { id, nama: '(terhapus)', jenjang: '-', kelas: '-', wa: '' };
+const tutorById = id => byId('tutor', id) || { id, nama: '(terhapus)', jenjang: [], mapel: [], jadwal: {}, meet: '' };
+const tarifJ = j => D('tarif').find(x => x.jenjang === j) || { jenjang: j, harga: 0, fee: 0, mapel: [] };
+const allMapel = () => [...new Set(D('tarif').flatMap(t => t.mapel))];
+const durMin = () => Number(DB && DB.settings && DB.settings.durasi) || 60;
+const sesiStart = x => new Date(`${x.tanggal}T${x.jam}:00`);
+const sesiEnd = x => new Date(sesiStart(x).getTime() + durMin() * 60000);
+const isPast = x => sesiEnd(x) < new Date();
+function sState(x) {
+  if (x.status === 'batal') return 'batal';
+  if (x.status === 'selesai') return x.hadir ? 'selesai' : 'absen';
+  const n = new Date();
+  if (sesiEnd(x) < n) return 'laporan';
+  if (n >= new Date(sesiStart(x).getTime() - 15 * 60000)) return 'live';
+  return 'terjadwal';
+}
+const S_BADGE = { terjadwal: '<span class="badge b-sky">Terjadwal</span>', live: '<span class="badge b-green">● Berlangsung</span>', laporan: '<span class="badge b-amber">Menunggu laporan</span>', selesai: '<span class="badge b-teal">✓ Selesai</span>', absen: '<span class="badge b-red">Tidak hadir</span>', batal: '<span class="badge b-gray">Dibatalkan</span>' };
+const sBadge = x => S_BADGE[sState(x)];
+const upcoming = x => x.status === 'terjadwal' && !isPast(x);
+function meetBtn(x, sm = true) {
+  if (!upcoming(x) || !x.meet) return '';
+  const live = sState(x) === 'live';
+  return `<a class="btn meet ${sm ? 'sm' : 'lg'} ${live ? 'live' : ''}" href="${esc(x.meet)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${ic('video')} ${live ? 'Masuk Sekarang' : 'Masuk Kelas'}</a>`;
+}
+const relDay = t => t === todayStr() ? 'Hari ini' : t === dstr(addDays(todayStr(), 1)) ? 'Besok' : dayName(t);
+
+/* ---------- tagihan & pembayaran ---------- */
+const billable = x => x.status === 'selesai' && x.hadir;
+function tStatus(t) { const ps = D('bayar').filter(p => p.tagihanIds.includes(t.id)); if (ps.some(p => p.status === 'lunas')) return 'lunas'; if (ps.some(p => p.status === 'menunggu')) return 'menunggu'; return 'belum'; }
+function tBadge(t) { const s = tStatus(t); return s === 'lunas' ? '<span class="badge b-green">✓ Lunas</span>' : s === 'menunggu' ? '<span class="badge b-amber">⏳ Menunggu konfirmasi</span>' : todayStr() > t.jatuhTempo ? '<span class="badge b-red">● Lewat jatuh tempo</span>' : '<span class="badge b-coral">● Belum dibayar</span>'; }
+const pBadge = p => p.status === 'lunas' ? '<span class="badge b-green">✓ Dikonfirmasi</span>' : p.status === 'menunggu' ? '<span class="badge b-amber">⏳ Menunggu</span>' : '<span class="badge b-red">✕ Ditolak</span>';
+const billedSet = () => new Set(D('tagihan').flatMap(t => t.sesiIds));
+function unbilled(sid, bulan) { const b = billedSet(); return D('sesi').filter(x => x.siswaId === sid && billable(x) && !b.has(x.id) && (!bulan || x.tanggal.startsWith(bulan))).sort(bySesi); }
+function nextInv(bulan) { DB.seq = (DB.seq || 0) + 1; return `INV-${bulan.replace('-', '')}-${pad3(DB.seq)}`; }
+function mkTagihanSesi(x) { return { id: nextInv(x.tanggal.slice(0, 7)), siswaId: x.siswaId, jenis: 'sesi', bulan: x.tanggal.slice(0, 7), sesiIds: [x.id], nominal: x.harga, tanggal: x.tanggal, jatuhTempo: dstr(addDays(x.tanggal, 3)) }; }
+function mkTagihanBulan(sid, bulan, list) { return { id: nextInv(bulan), siswaId: sid, jenis: 'bulanan', bulan, sesiIds: list.map(x => x.id), nominal: sum(list, x => x.harga), tanggal: todayStr(), jatuhTempo: `${addMonths(bulan, 1)}-${pad(Math.min(28, Number(DB.settings.jatuhTempo) || 5))}` }; }
+function mkBayar(sid, ids, metode, bukti, status, tanggal) {
+  const nominal = sum(ids.map(id => byId('tagihan', id)), t => t ? t.nominal : 0);
+  const p = { id: 'PAY-' + Date.now().toString(36).slice(-5).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase(), siswaId: sid, tagihanIds: ids, nominal, metode, bukti, status, tanggal, tglKonfirmasi: status === 'lunas' ? tanggal : '' };
+  D('bayar').push(p); return p;
+}
+function tagihanDesc(t) {
+  if (t.jenis === 'sesi') { const x = byId('sesi', t.sesiIds[0]); return x ? `Sesi ${esc(x.mapel)} · ${fmtDate(x.tanggal)} ${x.jam}` : 'Sesi'; }
+  return `Akumulasi ${fmtMonth(t.bulan)} · ${t.sesiIds.length} sesi`;
+}
+
+/* ---------- fee tutor ---------- */
+const feeSesi = (tid, bulan) => D('sesi').filter(x => x.tutorId === tid && billable(x) && x.tanggal.startsWith(bulan)).sort(bySesi);
+const payoutOf = (tid, bulan) => D('payout').find(p => p.tutorId === tid && p.bulan === bulan);
+
+/* ---------- ketersediaan ---------- */
+const dowOf = t => new Date(t + 'T00:00:00').getDay();
+const tutorFree = (tid, tg, jam, ex) => !D('sesi').some(x => x.tutorId === tid && x.tanggal === tg && x.jam === jam && x.status !== 'batal' && x.id !== ex);
+const siswaBusy = (sid, tg, jam, ex) => D('sesi').some(x => x.siswaId === sid && x.tanggal === tg && x.jam === jam && x.status !== 'batal' && x.id !== ex);
+const slotPast = (tg, jam) => new Date(`${tg}T${jam}:00`) < new Date(Date.now() + 60 * 60000);
+const canTeach = (t, s, mapel) => t.jenjang.includes(s.jenjang) && t.mapel.includes(mapel);
+const opensAt = (t, tg, jam) => ((t.jadwal || {})[dowOf(tg)] || []).includes(jam);
+function tutorsFor(s, mapel, tg, jam, ex) { return D('tutor').filter(t => t.status === 'Aktif' && canTeach(t, s, mapel) && opensAt(t, tg, jam) && tutorFree(t.id, tg, jam, ex)); }
+const nSlots = jd => Object.values(jd || {}).reduce((a, v) => a + v.length, 0);
+function nextId(prefix, list, w = 3) { const n = list.reduce((m, x) => Math.max(m, parseInt(String(x.id).slice(prefix.length), 10) || 0), 0) + 1; return prefix + String(n).padStart(w, '0'); }
+function rerender() {
+  if (S.role === 'siswa') renderSiswa(false); else if (S.role === 'tutor') renderTutor(false); else if (S.role) renderPage(false);
+}
+
+/* =========================================================
+   LANDING (publik)
+   ========================================================= */
+function renderLanding() {
+  const st = DB.settings;
+  $('#app').innerHTML = `
+  <div class="land-top"><div class="in"><div class="pbrand">${LOGO}<div><b>${esc(st.namaLembaga)}</b><span>${esc(st.tagline)}</span></div></div><div class="spacer"></div>
+    <button class="btn ghost sm hide-m" onclick="$('#harga').scrollIntoView({behavior:'smooth'})">Harga</button>
+    <button class="btn ghost sm" onclick="renderLogin()">Masuk</button>
+    <button class="btn sm" onclick="formDaftarSiswa()">Daftar</button></div></div>
+  <div class="land fx">
+    <section class="land-hero"><div>
+      <span class="badge b-teal">${ic('video')} 100% online lewat Google Meet</span>
+      <h1 style="margin-top:12px">Les privat online <em>1-on-1</em> dari Pra TK sampai SMA</h1>
+      <p>Pilih mata pelajaran dan jam yang pas — sistem langsung menampilkan tutor yang tersedia. Laporan belajar terbit setiap selesai sesi, bayar per sesi atau sekaligus per bulan.</p>
+      <div class="row"><button class="btn lg" onclick="formDaftarSiswa()">${ic('user')} Daftar sebagai Siswa</button><button class="btn lg ghost" onclick="formDaftarTutor()">${ic('teacher')} Gabung jadi Tutor</button></div>
+    </div>
+    <div class="hero-art">
+      <div class="mini">${ic('calendar')}<div class="meta" style="flex:1"><b>Matematika · SD Kelas 4</b><span class="small muted">Hari ini 16:00 · Kak Rizky</span></div><span class="btn meet sm">${ic('video')} Masuk Kelas</span></div>
+      <div class="mini">${ic('report')}<div class="meta" style="flex:1"><b>Laporan baru — nilai 88</b><span class="small muted">Pecahan senilai & penyederhanaan</span></div><span class="badge b-green">Excellent</span></div>
+      <div class="mini">${ic('wallet')}<div class="meta" style="flex:1"><b>Tagihan bulan lalu</b><span class="small muted">Dibayar lewat QRIS</span></div><span class="badge b-green">✓ Lunas</span></div>
+      <div class="mini">${ic('shield')}<div class="meta" style="flex:1"><b>Tutor terverifikasi</b><span class="small muted">Diseleksi admin sebelum mengajar</span></div></div>
+    </div></section>
+
+    <h2 class="sec" id="harga">Harga per sesi</h2><p class="sec">Durasi ${esc(st.durasi)} menit per sesi · tanpa biaya pendaftaran · tanpa kontrak</p>
+    <div class="prices">${D('tarif').map(t => `<div class="pcard" style="--pc:var(--${JCOL[t.jenjang]}-d)"><h3>${esc(t.jenjang)}</h3><span class="small muted">${KELAS_TXT[t.jenjang] || ''}</span><div class="pr">${rp(t.harga)} <small>/ sesi</small></div><ul>${t.mapel.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>`).join('')}</div>
+
+    <h2 class="sec">Cara kerjanya</h2><p class="sec">Semua dikelola dari satu website</p>
+    <div class="steps">
+      <div class="stp"><div class="n">1</div><h3>Daftar akun</h3><p>Isi data siswa & wali, pilih cara bayar: per sesi atau akumulasi bulanan.</p></div>
+      <div class="stp"><div class="n">2</div><h3>Pilih kelas & jam</h3><p>Pilih mapel dan tanggal, lalu pilih jam — hanya tutor yang sedang kosong yang muncul.</p></div>
+      <div class="stp"><div class="n">3</div><h3>Belajar online</h3><p>Klik <b>Masuk Kelas</b> di website, langsung terhubung ke Google Meet tutor.</p></div>
+      <div class="stp"><div class="n">4</div><h3>Laporan & bayar</h3><p>Tutor mengisi laporan tiap sesi. Tagihan & pembayaran tercatat rapi di sistem.</p></div>
+    </div>
+
+    <div class="cta-band"><div style="flex:1;min-width:240px"><h2>Ingin mengajar bersama kami?</h2><p>Atur jam kerja sendiri, mengajar dari rumah, fee per sesi jelas sesuai jenjang.</p></div><button class="btn lg ghost" onclick="formDaftarTutor()">${ic('teacher')} Daftar jadi Tutor</button></div>
+    <div class="land-foot">${esc(st.namaLembaga)} · WhatsApp ${esc(st.noWa)} · ${esc(st.email)}<br><a href="#" onclick="event.preventDefault();renderLogin()">Masuk ke portal</a></div>
+  </div>`;
+  window.scrollTo(0, 0);
+}
+
+/* =========================================================
+   LOGIN
+   ========================================================= */
+function renderLogin(role) {
+  if (role) S.tab.login = role;
+  const st = DB.settings;
+  $('#app').innerHTML = `<div class="login-wrap"><div class="login-card fx" id="loginCard">
+    <div class="logo-lg">${LOGO}</div>
+    <h1>${esc(st.namaLembaga)}</h1>
+    <p class="muted small">${esc(st.tagline)}</p>
+    ${tabsHTML('login', [['siswa', 'Siswa'], ['tutor', 'Tutor'], ['admin', 'Admin'], ['owner', 'Owner']], 'siswa')}
+    <div id="tb-login" class="tab-body">${TABFN.login(S.tab.login)}</div>
+    <div class="demo-box"><b>Mode Demo</b> — semua data contoh.<br>Siswa: <b>S001</b> PIN <b>1234</b> · Tutor: <b>T02</b> PIN <b>2222</b><br>Admin: <b>admin</b> / <b>admin123</b> · Owner: <b>owner</b> / <b>owner123</b></div>
+    <p class="small" style="margin-top:14px">Belum punya akun? <a href="#" onclick="event.preventDefault();formDaftarSiswa()">Daftar siswa</a> · <a href="#" onclick="event.preventDefault();formDaftarTutor()">Daftar tutor</a></p>
+    <p class="small" style="margin-top:6px"><a href="#" onclick="event.preventDefault();renderLanding()">← Kembali ke beranda</a></p>
+  </div></div>`;
+  afterRender();
+}
+TABFN.login = role => {
+  const L = { siswa: ['ID Siswa / No. WhatsApp', 'PIN', 'contoh: S001'], tutor: ['ID Tutor / Email', 'PIN', 'contoh: T02'], admin: ['Username', 'Password', 'admin'], owner: ['Username', 'Password', 'owner'] }[role];
+  return `<form onsubmit="doLogin(event)">
+    <div class="field"><label>${L[0]}</label><input class="input" name="user" required autocomplete="username" placeholder="${L[2]}"></div>
+    <div class="field"><label>${L[1]}</label><input class="input" name="pass" type="password" required ${role === 'siswa' || role === 'tutor' ? 'inputmode="numeric"' : ''} autocomplete="current-password"></div>
+    <button class="btn block lg">Masuk ${ic('arrow')}</button>
+    <p class="login-hint">${{ siswa: 'Untuk siswa & orang tua/wali.', tutor: 'Akun tutor baru aktif setelah diverifikasi admin.', admin: 'Khusus admin operasional.', owner: 'Khusus pemilik lembaga.' }[role]}</p>
+  </form>`;
+};
+function doLogin(e) {
+  e.preventDefault();
+  const f = formData(e.target), role = S.tab.login, u = f.user.toLowerCase(), p = f.pass;
+  let ok = null;
+  if (role === 'admin' && u === 'admin' && p === 'admin123') ok = { role, id: 'admin' };
+  if (role === 'owner' && u === 'owner' && p === 'owner123') ok = { role, id: 'owner' };
+  if (role === 'siswa') { const s = D('siswa').find(x => (x.id.toLowerCase() === u || (waNum(u) && waNum(x.wa) === waNum(u))) && x.pin === p); if (s) { if (s.status !== 'Aktif') return toast('Akun siswa nonaktif, hubungi admin', true); ok = { role, id: s.id }; } }
+  if (role === 'tutor') { const t = D('tutor').find(x => (x.id.toLowerCase() === u || String(x.email).toLowerCase() === u) && x.pin === p); if (t) { if (t.status === 'Nonaktif') return toast('Akun tutor nonaktif, hubungi admin', true); ok = { role, id: t.id }; } }
+  if (!ok) { const c = $('#loginCard'); c.classList.remove('fx', 'shake'); void c.offsetWidth; c.classList.add('shake'); return toast('ID atau PIN/password salah', true); }
+  S.role = ok.role; S.uid = ok.id; store.set(SKEY, ok); startApp();
+}
+function startApp() {
+  closeModal(true);
+  if (S.role === 'admin' || S.role === 'owner') renderAdmin(); else if (S.role === 'tutor') renderTutor(); else renderSiswa();
+  if (!$('.mode-flag')) { const f = document.createElement('div'); f.className = 'mode-flag'; f.textContent = 'MODE DEMO'; document.body.appendChild(f); }
+  window.scrollTo(0, 0);
+}
+function logout() {
+  S.role = null; S.uid = null; S.page = 'dashboard'; S.f = {}; S.bk = {};
+  const lr = S.tab.login; S.tab = { login: lr };
+  store.del(SKEY); closeModal(true); renderLanding();
+}
+
+/* =========================================================
+   PENDAFTARAN
+   ========================================================= */
+const ckGroup = (name, list, sel = [], extra = '') => `<div class="ckgrp">${list.map(v => `<label class="ck"><input type="checkbox" name="${name}" value="${esc(v)}" ${sel.includes(v) ? 'checked' : ''} ${extra}><span>${esc(v)}</span></label>`).join('')}</div>`;
+const modeRadio = (val = 'sesi') => `<div class="radio-cards">
+  <label class="rc"><input type="radio" name="modeBayar" value="sesi" ${val === 'sesi' ? 'checked' : ''}><div><b>Per sesi</b><span>Tagihan muncul setiap 1 sesi selesai, bayar satu per satu (atau beberapa sekaligus).</span></div></label>
+  <label class="rc"><input type="radio" name="modeBayar" value="bulanan" ${val === 'bulanan' ? 'checked' : ''}><div><b>Akumulasi bulanan</b><span>Sesi sebulan dijumlah, dibayar sekali di awal bulan berikutnya.</span></div></label></div>`;
+const hargaBox = j => { const t = tarifJ(j); return `<div><div class="k">${esc(j)} · per sesi</div><div class="v">${rp(t.harga)}</div></div><div class="small muted" style="flex:1;min-width:160px">Mapel: ${t.mapel.map(esc).join(', ')}</div>`; };
+function dsJenjang(j) { $('#dsKelas').innerHTML = opts(KELAS[j]); $('#dsHarga').innerHTML = hargaBox(j); }
+const pinOk = (a, b) => /^\d{4,6}$/.test(a) ? (a === b ? '' : 'Konfirmasi PIN tidak sama') : 'PIN harus 4–6 angka';
+
+function formDaftarSiswa() {
+  const j = 'SD';
+  modal('Pendaftaran Siswa', `<form id="fDS" class="form-grid" onsubmit="event.preventDefault();daftarSiswa()">
+    ${fld('Nama lengkap siswa', 'nama', '', 'full', true)}
+    <div class="field"><label>Jenjang</label><select class="input" name="jenjang" onchange="dsJenjang(this.value)">${opts(JENJANG, j)}</select></div>
+    <div class="field"><label>Kelas</label><select class="input" name="kelas" id="dsKelas">${opts(KELAS[j])}</select></div>
+    ${fld('Asal sekolah', 'sekolah')}
+    ${fld('Nama orang tua / wali', 'namaWali', '', '', true)}
+    ${fld('No. WhatsApp wali', 'wa', '', '', true, 'tel')}
+    ${fld('Email', 'email', '', '', false, 'email')}
+    <div class="field full"><label>Harga per sesi untuk jenjang ini</label><div class="sumbox" id="dsHarga">${hargaBox(j)}</div></div>
+    <div class="field full"><label>Cara pembayaran</label>${modeRadio('sesi')}</div>
+    ${fld('Buat PIN login (4–6 angka)', 'pin', '', '', true, 'password')}
+    ${fld('Ulangi PIN', 'pin2', '', '', true, 'password')}
+  </form>`, `<button class="btn ghost" onclick="closeModal()">Batal</button><button class="btn" onclick="$('#fDS').requestSubmit()">${ic('ok')} Daftar sekarang</button>`, true);
+}
+function daftarSiswa() {
+  const f = formData($('#fDS')), e = pinOk(f.pin, f.pin2);
+  if (e) return toast(e, true);
+  if (D('siswa').some(x => waNum(x.wa) === waNum(f.wa) && x.nama.toLowerCase() === f.nama.toLowerCase())) return toast('Siswa dengan nama & nomor ini sudah terdaftar', true);
+  const s = { id: nextId('S', D('siswa')), nama: f.nama, jenjang: f.jenjang, kelas: f.kelas, sekolah: f.sekolah, namaWali: f.namaWali, wa: f.wa, email: f.email, modeBayar: f.modeBayar || 'sesi', pin: f.pin, tglDaftar: todayStr(), status: 'Aktif' };
+  D('siswa').push(s); save();
+  S.role = 'siswa'; S.uid = s.id; store.set(SKEY, { role: 'siswa', id: s.id }); S.tab.sw = 'pesan'; S.bk = {};
+  startApp();
+  modal('Pendaftaran berhasil 🎉', `<div class="sumbox"><div><div class="k">ID Siswa</div><div class="v">${s.id}</div></div><div><div class="k">Login</div><div class="v" style="font-size:15px">ID / No. WA + PIN</div></div></div>
+    <p style="margin-top:12px">Simpan ID ini untuk login. Sekarang pilih kelas pertama: pilih mapel, tanggal, lalu jam yang tutornya tersedia.</p>`, `<button class="btn" onclick="closeModal()">Pilih kelas ${ic('arrow')}</button>`);
+}
+
+function feeTableHtml(sel = []) {
+  return `<div class="table-wrap"><table class="t"><thead><tr><th>Jenjang</th><th class="r">Fee tutor / sesi</th><th></th></tr></thead><tbody>
+    ${D('tarif').map(t => `<tr style="${sel.length && !sel.includes(t.jenjang) ? 'opacity:.45' : ''}"><td>${jBadge(t.jenjang)}</td><td class="r num"><b>${rp(t.fee)}</b></td><td class="small muted">${sel.includes(t.jenjang) ? 'Anda mengajar jenjang ini' : ''}</td></tr>`).join('')}
+  </tbody></table></div><p class="small muted" style="margin-top:6px">Fee dihitung per sesi yang selesai (siswa hadir & laporan terisi), dicairkan tiap awal bulan.</p>`;
+}
+function formDaftarTutor() {
+  modal('Pendaftaran Tutor', `<form id="fDT" class="form-grid" onsubmit="event.preventDefault();daftarTutor()">
+    ${fld('Nama lengkap (contoh: Kak Budi Santoso)', 'nama', '', 'full', true)}
+    ${fld('No. WhatsApp', 'wa', '', '', true, 'tel')}
+    ${fld('Email', 'email', '', '', true, 'email')}
+    ${fld('Pendidikan terakhir & kampus', 'pendidikan', '', 'full', true)}
+    <div class="field full"><label>Jenjang yang bisa diajar</label>${ckGroup('jenjang', JENJANG, [])}</div>
+    <div class="field full"><label>Mata pelajaran</label>${ckGroup('mapel', allMapel())}</div>
+    <div class="note full">${ic('lock')} Rincian <b>fee per sesi sesuai jenjang</b> langsung tampil setelah Anda mendaftar (di menu <b>Fee Saya</b> portal tutor). Informasi fee bersifat privat antara tutor & lembaga.</div>
+    ${area('Perkenalan singkat (tampil ke siswa)', 'bio', '', 'full')}
+    ${fld('Link Google Meet pribadi (boleh dikosongkan, dibuatkan otomatis)', 'meet', '', 'full', false, 'url')}
+    ${fld('Rekening pencairan fee', 'rekening', '', 'full')}
+    ${fld('Buat PIN login (4–6 angka)', 'pin', '', '', true, 'password')}
+    ${fld('Ulangi PIN', 'pin2', '', '', true, 'password')}
+    <p class="small muted full">Akun akan diverifikasi admin terlebih dahulu. Sambil menunggu, Anda sudah bisa login dan mengatur jam kerja.</p>
+  </form>`, `<button class="btn ghost" onclick="closeModal()">Batal</button><button class="btn" onclick="$('#fDT').requestSubmit()">${ic('ok')} Kirim pendaftaran</button>`, true);
+}
+function daftarTutor() {
+  const form = $('#fDT'), f = formData(form), fd = new FormData(form), jen = fd.getAll('jenjang'), map = fd.getAll('mapel'), e = pinOk(f.pin, f.pin2);
+  if (!jen.length) return toast('Pilih minimal 1 jenjang', true);
+  if (!map.length) return toast('Pilih minimal 1 mata pelajaran', true);
+  if (e) return toast(e, true);
+  if (D('tutor').some(x => String(x.email).toLowerCase() === f.email.toLowerCase())) return toast('Email ini sudah terdaftar', true);
+  const t = { id: nextId('T', D('tutor'), 2), nama: f.nama, wa: f.wa, email: f.email, pendidikan: f.pendidikan, bio: f.bio, jenjang: jen, mapel: map, meet: f.meet || genMeet(), rekening: f.rekening, pin: f.pin, jadwal: {}, status: 'Menunggu', tglDaftar: todayStr() };
+  D('tutor').push(t); save();
+  S.role = 'tutor'; S.uid = t.id; store.set(SKEY, { role: 'tutor', id: t.id }); S.tab.tt = 'jamkerja';
+  startApp();
+  modal('Pendaftaran terkirim 🎉', `<div class="sumbox"><div><div class="k">ID Tutor</div><div class="v">${t.id}</div></div><div><div class="k">Status</div><div class="v" style="font-size:15px">Menunggu verifikasi admin</div></div></div>
+    <div class="sec-title" style="margin-top:14px">Fee yang Anda terima per sesi</div>${feeTableHtml(t.jenjang)}
+    <p style="margin-top:12px">Silakan atur <b>jam kerja</b> Anda sekarang. Setelah admin memverifikasi, siswa bisa langsung memesan kelas di jam tersebut.</p>`, `<button class="btn" onclick="closeModal()">Atur jam kerja ${ic('arrow')}</button>`);
+}
+function nilaiInfo(n) { n = Number(n); return n >= 85 ? ['Excellent', 'b-green', 'var(--green)'] : n >= 70 ? ['Sangat Baik', 'b-teal', 'var(--teal)'] : n >= 55 ? ['Cukup', 'b-amber', 'var(--amber)'] : ['Perlu Perhatian', 'b-red', 'var(--red)']; }
+const scoreBar = n => `<div class="score"><div class="bar"><i style="width:${Math.min(100, n)}%;background:${nilaiInfo(n)[2]}"></i></div><b class="num">${n}</b></div>`;
+
+/* =========================================================
+   KOMPONEN BERSAMA
+   ========================================================= */
+// role: 'siswa' | 'tutor' | 'admin'  → menentukan nama yang tampil (tanpa harga / fee)
+const jamEnd = x => { const d = sesiEnd(x); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+function sesiLi(x, role, actions = '') {
+  const s = siswaById(x.siswaId), t = tutorById(x.tutorId);
+  const mb = meetBtn(x);
+  const who = role === 'siswa' ? t.nama : role === 'tutor' ? `${s.nama} · ${s.jenjang} ${s.kelas}` : `${s.nama} → ${t.nama}`;
+  return `<div class="li"><div class="avatar" style="background:var(--sky-50);color:var(--sky-d);font-size:11.5px;width:46px;border-radius:12px">${x.jam}</div>
+    <div class="meta"><b>${esc(x.mapel)}</b><span class="small muted">${esc(who)} · ${relDay(x.tanggal)}, ${fmtDate(x.tanggal)} · ${x.jam}–${jamEnd(x)}</span></div>
+    ${mb && sState(x) !== 'live' ? '' : sBadge(x)}${mb}${actions}</div>`;
+}
+function nextCard(x, role) {
+  const other = role === 'siswa' ? tutorById(x.tutorId).nama : siswaById(x.siswaId).nama;
+  return `<div class="next"><div class="when"><span>${relDay(x.tanggal)}</span><b>${x.jam}</b><span>${fmtDate(x.tanggal)}</span></div>
+    <div class="info"><div class="sec-title" style="margin:0 0 2px">Kelas berikutnya</div><h3>${esc(x.mapel)} ${jBadge(x.jenjang)}</h3>
+      <p class="small muted">${role === 'siswa' ? 'Tutor' : 'Siswa'}: <b style="color:var(--ink)">${esc(other)}</b> · ${durMin()} menit · Google Meet</p>
+      <div class="meet-url">${esc(x.meet)}</div></div>
+    <div class="row">${meetBtn(x, false)}</div></div>`;
+}
+function lapAcc(l, role, open) {
+  const s = siswaById(l.siswaId), t = tutorById(l.tutorId), hadir = l.kehadiran === 'Hadir', inf = nilaiInfo(l.nilai);
+  const sub = role === 'siswa' ? t.nama : role === 'tutor' ? s.nama : `${s.nama} · ${t.nama}`;
+  return `<div class="acc ${open ? 'open' : ''}"><button type="button" class="acc-h" onclick="this.parentElement.classList.toggle('open')">
+      <div class="avatar" style="background:var(--${hadir ? 'teal' : 'red'}-50);color:var(--${hadir ? 'teal' : 'red'}-d)">${esc(l.mapel.slice(0, 2))}</div>
+      <div class="meta" style="flex:1;min-width:0"><b>${esc(l.mapel)} · ${esc(sub)}</b><span class="small muted">${dayName(l.tanggal)}, ${fmtDate(l.tanggal)} · ${hadir ? esc(l.materi) : 'Tidak hadir'}</span></div>
+      ${hadir ? `<span class="badge ${inf[1]}">${l.nilai}</span>` : '<span class="badge b-red">Absen</span>'}${ic('chev', 'chev')}</button>
+    <div class="acc-b"><div><div class="acc-in">${lapBody(l)}</div></div></div></div>`;
+}
+function lapBody(l) {
+  const hadir = l.kehadiran === 'Hadir';
+  return `${hadir ? `<div class="row"><span class="badge ${nilaiInfo(l.nilai)[1]}">${nilaiInfo(l.nilai)[0]}</span><div style="flex:1">${scoreBar(l.nilai)}</div></div>` : ''}
+    <div class="note"><div class="k">Kehadiran</div>${esc(l.kehadiran)}</div>
+    ${hadir ? `<div class="note"><div class="k">Materi yang dipelajari</div>${esc(l.materi)}</div>` : ''}
+    <div class="note warm"><div class="k">Catatan tutor</div>${esc(l.catatan || '-')}</div>
+    ${l.pr ? `<div class="note"><div class="k">PR / tugas</div>${esc(l.pr)}</div>` : ''}`;
+}
+function viewLaporan(id) {
+  const l = byId('laporan', id); if (!l) return toast('Laporan tidak ditemukan', true);
+  const s = siswaById(l.siswaId), t = tutorById(l.tutorId);
+  modal('Laporan Belajar', `<div class="li" style="padding-top:0"><div class="avatar">${initials(s.nama)}</div><div class="meta"><b>${esc(s.nama)} · ${esc(s.jenjang)} ${esc(s.kelas)}</b><span class="small muted">${esc(l.mapel)} · ${dayName(l.tanggal)}, ${fmtDateLong(l.tanggal)} · ${esc(t.nama)}</span></div></div><div class="acc-in" style="padding:6px 0 0">${lapBody(l)}</div>`);
+}
+const sesiLap = x => x.laporanId ? `<button class="icon-btn" title="Lihat laporan" onclick="viewLaporan('${x.laporanId}')">${ic('report')}</button>` : '';
+
+/* =========================================================
+   PESAN KELAS (booking) — dipakai siswa & admin
+   ========================================================= */
+function bookingInner(ctx, sid) {
+  const s = siswaById(sid), tf = tarifJ(s.jenjang);
+  if (S.bk.sid !== sid || S.bk.ctx !== ctx) S.bk = { sid, ctx, mapel: tf.mapel[0], tanggal: null, jam: null, tutorId: null, ulang: 1 };
+  const b = S.bk;
+  if (!tf.mapel.includes(b.mapel)) b.mapel = tf.mapel[0];
+  const days = []; for (let i = 0; i < 14; i++) days.push(dstr(addDays(todayStr(), i)));
+  if (!b.tanggal || !days.includes(b.tanggal)) b.tanggal = days.find(d => JAM.some(j => !slotPast(d, j))) || days[1];
+  const slots = JAM.map(j => { const past = slotPast(b.tanggal, j), busy = siswaBusy(sid, b.tanggal, j), n = past || busy ? 0 : tutorsFor(s, b.mapel, b.tanggal, j).length; return { j, past, busy, n }; });
+  if (b.jam && !(slots.find(x => x.j === b.jam) || {}).n) { b.jam = null; b.tutorId = null; }
+  const avail = b.jam ? tutorsFor(s, b.mapel, b.tanggal, b.jam) : [];
+  if (b.jam && !avail.some(t => t.id === b.tutorId)) b.tutorId = avail[0] ? avail[0].id : null;
+  const t = b.tutorId ? tutorById(b.tutorId) : null, anyOpen = slots.some(x => x.n);
+  return `
+  <div class="card"><div class="step-h"><span class="step-n">1</span><h3>Pilih mata pelajaran</h3><div class="spacer"></div>${jBadge(s.jenjang)}<span class="small muted">${esc(s.kelas)}</span></div>
+    <div class="chips">${tf.mapel.map(m => `<button class="chip ${m === b.mapel ? 'on' : ''}" onclick="bkSet('mapel','${esc(m)}')">${esc(m)}</button>`).join('')}</div></div>
+  <div class="card"><div class="step-h"><span class="step-n">2</span><h3>Pilih tanggal</h3></div>
+    <div class="dates">${days.map(d => { const dt = addDays(d, 0); return `<button class="dchip ${d === b.tanggal ? 'on' : ''}" onclick="bkSet('tanggal','${d}')"><span>${HARI_S[dt.getDay()]}</span><b>${dt.getDate()}</b><i>${BULAN[dt.getMonth()].slice(0, 3)}</i></button>`; }).join('')}</div></div>
+  <div class="card"><div class="step-h"><span class="step-n">3</span><h3>Pilih jam</h3><div class="spacer"></div><span class="small muted">${dayName(b.tanggal)}, ${fmtDateLong(b.tanggal)}</span></div>
+    ${anyOpen ? '' : `<div class="note warm" style="margin-bottom:10px">Belum ada tutor ${esc(b.mapel)} yang kosong di tanggal ini. Coba tanggal lain.</div>`}
+    <div class="slots">${slots.map(x => `<button class="slot ${x.j === b.jam ? 'on' : ''}" ${x.n ? '' : 'disabled'} onclick="bkSet('jam','${x.j}')"><b>${x.j}</b><span>${x.past ? 'lewat' : x.busy ? 'ada kelas' : x.n ? x.n + ' tutor' : 'penuh'}</span></button>`).join('')}</div></div>
+  ${b.jam ? `<div class="card fx"><div class="step-h"><span class="step-n">4</span><h3>Pilih tutor yang tersedia</h3><div class="spacer"></div><span class="small muted">${b.jam} · ${durMin()} menit</span></div>
+    <div class="tcards">${avail.map(x => `<button class="tcard ${x.id === b.tutorId ? 'on' : ''}" onclick="bkSet('tutorId','${x.id}')"><div class="avatar" style="background:var(--violet-50);color:var(--violet-d)">${initials(x.nama)}</div><div class="meta"><b>${esc(x.nama)}</b><span class="small muted">${esc(x.pendidikan)}</span><p>${esc(x.bio || '')}</p></div></button>`).join('')}</div></div>
+  <div class="card fx"><div class="sumbox">
+      <div><div class="k">Kelas</div><div class="v" style="font-size:16px">${esc(b.mapel)} · ${esc(t ? t.nama : '-')}</div></div>
+      <div><div class="k">Jadwal</div><div class="v" style="font-size:16px">${dayName(b.tanggal)} ${fmtDate(b.tanggal)}, ${b.jam}</div></div>
+      <div><div class="k">Harga / sesi</div><div class="v" style="font-size:16px">${rp(tf.harga)}</div></div>
+      ${ctx === 'admin' ? `<div><div class="k">Fee tutor / sesi</div><div class="v" style="font-size:16px">${rp(tf.fee)}</div></div>` : ''}
+    </div>
+    <div class="row" style="margin-top:12px"><div class="field" style="min-width:200px"><label>Ulangi tiap minggu</label><select class="input" onchange="S.bk.ulang=+this.value">${opts([[1, 'Sekali saja'], [4, '4 minggu (1 bulan)'], [8, '8 minggu'], [12, '12 minggu']], b.ulang)}</select></div><div class="spacer"></div>
+      <button class="btn lg" onclick="bkConfirm()">${ic('calendar')} Pesan kelas</button></div>
+    <p class="small muted" style="margin-top:8px">${ctx === 'siswa' ? `Pembayaran ${siswaById(sid).modeBayar === 'sesi' ? 'per sesi — tagihan terbit setelah sesi selesai' : 'akumulasi bulanan — ditagihkan awal bulan berikutnya'}. Link Google Meet otomatis muncul di menu Jadwal.` : 'Jadwal langsung masuk ke portal siswa & tutor beserta link Google Meet.'}</p>
+  </div>` : `<div class="empty">Pilih jam untuk melihat tutor yang tersedia.</div>`}`;
+}
+function bkSet(k, v) {
+  S.bk[k] = v;
+  if (k === 'mapel' || k === 'tanggal') { S.bk.jam = null; S.bk.tutorId = null; }
+  if (k === 'jam') S.bk.tutorId = null;
+  bkRefresh();
+}
+function bkRefresh() { const a = $('#bkArea'); if (a) { a.innerHTML = bookingInner(S.bk.ctx, S.bk.sid); afterRender(); } }
+function bkConfirm() {
+  const b = S.bk, s = siswaById(b.sid), t = tutorById(b.tutorId);
+  if (!b.mapel || !b.tanggal || !b.jam || !b.tutorId) return toast('Lengkapi pilihan kelas dulu', true);
+  const made = [], skip = [], tf = tarifJ(s.jenjang);
+  for (let i = 0; i < b.ulang; i++) {
+    const tg = dstr(addDays(b.tanggal, i * 7));
+    const ok = !slotPast(tg, b.jam) && !siswaBusy(s.id, tg, b.jam) && tutorsFor(s, b.mapel, tg, b.jam).some(x => x.id === t.id);
+    if (!ok) { skip.push(tg); continue; }
+    const x = { id: uid('SS'), siswaId: s.id, tutorId: t.id, jenjang: s.jenjang, mapel: b.mapel, tanggal: tg, jam: b.jam, status: 'terjadwal', hadir: false, meet: t.meet, harga: tf.harga, fee: tf.fee, dibuat: todayStr(), oleh: S.role };
+    D('sesi').push(x); made.push(x);
+  }
+  if (!made.length) return toast('Slot ini sudah tidak tersedia, pilih jam lain', true);
+  save();
+  const ctx = b.ctx; S.bk = { sid: b.sid, ctx, mapel: b.mapel, tanggal: b.tanggal, jam: null, tutorId: null, ulang: 1 };
+  const body = `<p>${made.length} kelas <b>${esc(made[0].mapel)}</b> bersama <b>${esc(t.nama)}</b> berhasil dipesan${ctx === 'admin' ? ` untuk <b>${esc(s.nama)}</b>` : ''}:</p>
+    <div style="margin:10px 0">${made.map(x => `<div class="li"><div class="meta"><b>${dayName(x.tanggal)}, ${fmtDateLong(x.tanggal)} · ${x.jam}</b></div><span class="badge b-sky">Terjadwal</span></div>`).join('')}</div>
+    ${skip.length ? `<div class="note warm"><div class="k">Dilewati (tutor/siswa tidak tersedia)</div>${skip.map(fmtDate).join(', ')}</div>` : ''}
+    <div class="note" style="margin-top:8px"><div class="k">Link kelas (Google Meet)</div><span class="meet-url">${esc(t.meet)}</span><br><span class="small muted">Tombol “Masuk Kelas” aktif di menu Jadwal.</span></div>`;
+  if (ctx === 'admin') { closeModal(true); renderPage(false); modal('Jadwal dibuat ✓', body, `<button class="btn" onclick="closeModal()">OK</button>`); }
+  else { S.tab.sw = 'jadwal'; S.f.swJ = 'up'; renderSiswa(false); modal('Kelas berhasil dipesan 🎉', body, `<button class="btn" onclick="closeModal()">Lihat jadwal</button>`); }
+}
+
+/* =========================================================
+   PORTAL SISWA / WALI
+   ========================================================= */
+function ptop(sub, nm, extra = '') {
+  return `<div class="ptop"><div class="pbrand">${LOGO}<div><b>${esc(DB.settings.namaLembaga)}</b><span>${sub}</span></div></div><div class="spacer"></div>${extra}
+    <div class="user-pill"><span class="nm">${esc(nm)}</span><div class="avatar">${initials(nm)}</div></div><button class="icon-btn" title="Keluar" onclick="logout()">${ic('logout')}</button></div>`;
+}
+function renderSiswa(anim = true) {
+  const s = siswaById(S.uid);
+  const nBelum = D('tagihan').filter(t => t.siswaId === s.id && tStatus(t) === 'belum').length;
+  $('#app').innerHTML = `${ptop('Portal Siswa & Wali', s.nama)}<div class="pwrap ${anim ? 'fx' : ''}">
+    <div class="row">${tabsHTML('sw', [['beranda', 'Beranda'], ['pesan', 'Pesan Kelas'], ['jadwal', 'Jadwal'], ['laporan', 'Laporan'], ['tagihan', `Tagihan${nBelum ? '<span class="dot"></span>' : ''}`], ['profil', 'Profil']], 'beranda')}</div>
+    <div id="tb-sw" class="tab-body">${TABFN.sw(S.tab.sw)}</div></div>`;
+  afterRender();
+}
+TABFN.sw = k => ({ beranda: swBeranda, pesan: swPesan, jadwal: swJadwal, laporan: swLaporan, tagihan: swTagihan, profil: swProfil })[k]();
+const mySesi = sid => D('sesi').filter(x => x.siswaId === sid);
+
+function swBeranda() {
+  const s = siswaById(S.uid), m = thisMonth();
+  const up = mySesi(s.id).filter(upcoming).sort(bySesi), nx = up[0];
+  const done = mySesi(s.id).filter(x => billable(x) && x.tanggal.startsWith(m));
+  const belum = D('tagihan').filter(x => x.siswaId === s.id && tStatus(x) === 'belum');
+  const lap = D('laporan').filter(l => l.siswaId === s.id).sort(byDateDesc);
+  return `<div class="hero"><div class="avatar xl">${initials(s.nama)}</div><div style="min-width:0"><h2>Halo, ${esc(s.nama.split(' ')[0])} 👋</h2><p>${s.id} · ${esc(s.jenjang)} ${esc(s.kelas)}${s.sekolah ? ' · ' + esc(s.sekolah) : ''}</p></div></div>
+  ${nx ? nextCard(nx, 'siswa') : `<div class="card"><div class="empty">Belum ada kelas terjadwal.<br><br><button class="btn" onclick="goTab('sw','pesan')">${ic('plus')} Pesan kelas sekarang</button></div></div>`}
+  <div class="grid g3 keep">
+    <div class="stat bg-teal click" onclick="goTab('sw','jadwal')"><span class="lbl">Kelas mendatang</span><span class="val num">${up.length}</span><span class="sub">terjadwal</span></div>
+    <div class="stat bg-sky click" onclick="goTab('sw','laporan')"><span class="lbl">Sesi ${BULAN[+m.slice(5) - 1]}</span><span class="val num">${done.length}</span><span class="sub">selesai</span></div>
+    <div class="stat bg-coral click" onclick="goTab('sw','tagihan')"><span class="lbl">Belum dibayar</span><span class="val num" style="font-size:20px">${rp(sum(belum, x => x.nominal))}</span><span class="sub">${belum.length} tagihan</span></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><div class="card-head"><h3>Jadwal berikutnya</h3><div class="spacer"></div><button class="btn sm ghost" onclick="goTab('sw','jadwal')">Semua</button></div>${up.slice(1, 5).map(x => sesiLi(x, 'siswa')).join('') || '<div class="empty">Tidak ada jadwal lain</div>'}</div>
+    <div class="card"><div class="card-head"><h3>Laporan terbaru</h3><div class="spacer"></div><button class="btn sm ghost" onclick="goTab('sw','laporan')">Semua</button></div>
+      ${lap.slice(0, 4).map(l => `<div class="li click" onclick="viewLaporan('${l.id}')"><div class="avatar">${esc(l.mapel.slice(0, 2))}</div><div class="meta"><b>${esc(l.mapel)}</b><span class="small muted">${fmtDate(l.tanggal)} · ${esc(tutorById(l.tutorId).nama)}</span></div>${l.kehadiran === 'Hadir' ? `<span class="badge ${nilaiInfo(l.nilai)[1]}">${l.nilai}</span>` : '<span class="badge b-red">Absen</span>'}</div>`).join('') || '<div class="empty">Belum ada laporan</div>'}</div>
+  </div>
+  <div class="card"><div class="card-head"><h3>Harga per sesi</h3><div class="spacer"></div><span class="badge b-teal">${esc(s.jenjang)}: ${rp(tarifJ(s.jenjang).harga)} / sesi</span></div>
+    <p class="small muted">Cara bayar Anda: <b>${s.modeBayar === 'sesi' ? 'per sesi' : 'akumulasi bulanan'}</b> — bisa diubah di menu Profil.</p></div>`;
+}
+const swPesan = () => `<div class="hero"><div class="hero-ic">${LOGO}</div><div><h2>Pesan kelas</h2><p>Pilih mapel → tanggal → jam. Hanya tutor yang sedang kosong di jam tersebut yang ditampilkan.</p></div></div><div id="bkArea" class="tab-body">${bookingInner('siswa', S.uid)}</div>`;
+
+function swJadwal() {
+  const s = siswaById(S.uid), f = S.f.swJ || 'up', all = mySesi(s.id);
+  const list = f === 'up' ? all.filter(upcoming).sort(bySesi) : f === 'riwayat' ? all.filter(x => x.status === 'selesai' || sState(x) === 'laporan').sort(bySesi).reverse() : all.filter(x => x.status === 'batal').sort(bySesi).reverse();
+  const bj = Number(DB.settings.batalJam) || 3;
+  return `<div class="card"><div class="card-head"><div class="chips">${[['up', 'Mendatang'], ['riwayat', 'Riwayat'], ['batal', 'Dibatalkan']].map(([k, l]) => `<button class="chip ${f === k ? 'on' : ''}" onclick="S.f.swJ='${k}';refreshTab('sw')">${l}</button>`).join('')}</div><div class="spacer"></div><button class="btn sm" onclick="goTab('sw','pesan')">${ic('plus')} Pesan kelas</button></div>
+    ${list.map(x => sesiLi(x, 'siswa', `${sesiLap(x)}${upcoming(x) ? `<button class="icon-btn danger" title="Batalkan" onclick="swBatal('${x.id}')">${ic('x')}</button>` : ''}`)).join('') || '<div class="empty">Tidak ada jadwal</div>'}
+    ${f === 'up' ? `<p class="legend" style="margin-top:10px">Pembatalan paling lambat ${bj} jam sebelum kelas. Tombol “Masuk Kelas” membuka Google Meet tutor.</p>` : ''}</div>`;
+}
+function swBatal(id) {
+  const x = byId('sesi', id), bj = Number(DB.settings.batalJam) || 3;
+  if (sesiStart(x) - new Date() < bj * 3600000) return toast(`Pembatalan maksimal ${bj} jam sebelum kelas. Hubungi admin.`, true);
+  confirmBox(`Batalkan kelas <b>${esc(x.mapel)}</b> ${dayName(x.tanggal)}, ${fmtDate(x.tanggal)} jam ${x.jam}?`, () => { x.status = 'batal'; x.alasan = 'Dibatalkan siswa'; save(); toast('Kelas dibatalkan'); renderSiswa(false); }, 'Ya, batalkan');
+}
+function swLaporan() {
+  const ls = D('laporan').filter(l => l.siswaId === S.uid).sort(byDateDesc), m = S.f.swLM || 'all';
+  const months = [...new Set(ls.map(l => l.tanggal.slice(0, 7)))];
+  const list = m === 'all' ? ls : ls.filter(l => l.tanggal.startsWith(m)), h = list.filter(l => l.kehadiran === 'Hadir');
+  return `<div class="grid g3 keep"><div class="stat bg-teal"><span class="lbl">Laporan</span><span class="val num">${list.length}</span></div><div class="stat bg-sky"><span class="lbl">Rata-rata nilai</span><span class="val num">${avg(h, l => l.nilai) || '-'}</span></div><div class="stat bg-green"><span class="lbl">Kehadiran</span><span class="val num">${list.length ? Math.round(h.length / list.length * 100) : 0}%</span></div></div>
+  <div class="card"><div class="card-head"><h3>Laporan dari tutor</h3><div class="spacer"></div><select class="input" style="max-width:200px" onchange="S.f.swLM=this.value;refreshTab('sw')">${opts([['all', 'Semua bulan'], ...months.map(x => [x, fmtMonth(x)])], m)}</select></div>
+    ${list.map((l, i) => lapAcc(l, 'siswa', i === 0)).join('') || '<div class="empty">Belum ada laporan</div>'}</div>`;
+}
+
+/* ---------- tagihan siswa ---------- */
+function swTagihan() {
+  const s = siswaById(S.uid), mine = D('tagihan').filter(t => t.siswaId === s.id).sort((a, b) => b.tanggal.localeCompare(a.tanggal) || b.id.localeCompare(a.id));
+  const belum = mine.filter(t => tStatus(t) === 'belum');
+  if (!S.f.pick || S.f.pickFor !== s.id) { S.f.pick = belum.map(t => t.id); S.f.pickFor = s.id; }
+  S.f.pick = S.f.pick.filter(id => belum.some(t => t.id === id));
+  const pick = S.f.pick, tot = sum(belum.filter(t => pick.includes(t.id)), t => t.nominal);
+  const acc = unbilled(s.id), accM = [...new Set(acc.map(x => x.tanggal.slice(0, 7)))];
+  const pays = D('bayar').filter(p => p.siswaId === s.id).sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+  return `
+  ${acc.length ? `<div class="card"><div class="card-head"><h3>Akumulasi berjalan</h3><div class="spacer"></div><span class="badge b-sky">Belum ditagihkan</span></div>
+    ${accM.map(m => { const l = acc.filter(x => x.tanggal.startsWith(m)); return `<div class="li"><div class="avatar" style="background:var(--sky-50);color:var(--sky-d)">${ic('calendar')}</div><div class="meta"><b>${fmtMonth(m)} — ${l.length} sesi selesai</b><span class="small muted">Ditagihkan sekitar tgl ${esc(DB.settings.jatuhTempo)} ${fmtMonth(addMonths(m, 1))}</span></div><b class="num">${rp(sum(l, x => x.harga))}</b></div>`; }).join('')}</div>` : ''}
+  <div class="card"><div class="card-head"><h3>Tagihan belum dibayar</h3>${belum.length ? `<span class="badge b-coral">${belum.length}</span>` : ''}<div class="spacer"></div><span class="small muted">Mode: <b>${s.modeBayar === 'sesi' ? 'per sesi' : 'bulanan'}</b></span></div>
+    ${belum.length ? `${belum.map(t => `<div class="li"><label class="check"><input type="checkbox" ${pick.includes(t.id) ? 'checked' : ''} onchange="swPick('${t.id}',this.checked)"></label><div class="meta"><b>${tagihanDesc(t)}</b><span class="small muted">${t.id} · jatuh tempo ${fmtDate(t.jatuhTempo)}</span></div>${tBadge(t)}<b class="num nowrap">${rp(t.nominal)}</b><button class="icon-btn" title="Rincian" onclick="rincianTagihan('${t.id}')">${ic('eye')}</button></div>`).join('')}
+      <div class="sumbox" style="margin-top:12px"><div><div class="k">Dipilih (${pick.length})</div><div class="v">${rp(tot)}</div></div><div class="spacer"></div><button class="btn lg" ${pick.length ? '' : 'disabled'} onclick="formBayar()">${ic('wallet')} Bayar sekarang</button></div>`
+      : '<div class="empty">✨ Tidak ada tagihan yang perlu dibayar</div>'}</div>
+  <div class="card"><div class="card-head"><h3>Riwayat pembayaran</h3></div>
+    ${pays.slice(0, 12).map(p => `<div class="li"><div class="avatar" style="background:var(--green-50);color:var(--green-d)">${ic('wallet')}</div><div class="meta"><b>${rp(p.nominal)} · ${esc(p.metode)}</b><span class="small muted">${fmtDate(p.tanggal)} · ${p.tagihanIds.length} tagihan</span></div>${pBadge(p)}</div>`).join('') || '<div class="empty">Belum ada pembayaran</div>'}</div>`;
+}
+function swPick(id, on) { S.f.pick = on ? [...new Set([...S.f.pick, id])] : S.f.pick.filter(x => x !== id); refreshTab('sw'); }
+function rincianTagihan(id) {
+  const t = byId('tagihan', id), s = siswaById(t.siswaId), list = t.sesiIds.map(i => byId('sesi', i)).filter(Boolean);
+  const adm = S.role === 'admin' || S.role === 'owner';
+  modal(`Rincian ${t.id}`, `<p class="small muted" style="margin-bottom:8px">${esc(s.nama)} · ${tagihanDesc(t)} · ${tBadge(t)}</p>
+    <div class="table-wrap"><table class="t"><thead><tr><th>Tanggal</th><th>Mapel</th><th>Tutor</th><th class="r">Biaya</th></tr></thead><tbody>
+    ${list.map(x => `<tr><td class="nowrap">${fmtDate(x.tanggal)} ${x.jam}</td><td>${esc(x.mapel)}</td><td>${esc(tutorById(x.tutorId).nama)}</td><td class="r num">${rp(x.harga)}</td></tr>`).join('')}
+    <tr><td colspan="3"><b>Total</b></td><td class="r num"><b>${rp(t.nominal)}</b></td></tr></tbody></table></div>`,
+    adm ? `<button class="btn ghost" onclick="closeModal(true);showInvoice('${t.id}')">${ic('file')} Lihat invoice</button>` : '');
+}
+function qrMock() { const R = rng(77); let h = ''; for (let i = 0; i < 144; i++) { const r = Math.floor(i / 12), c = i % 12, corner = (r < 3 && c < 3) || (r < 3 && c > 8) || (r > 8 && c < 3); h += `<i class="${corner ? '' : R() < .5 ? 'o' : ''}"></i>`; } return `<div class="qr">${h}</div>`; }
+function payInfo(m, tot) {
+  const st = DB.settings;
+  if (m === 'qris') return `<div class="paybox" style="text-align:center">${qrMock()}<p style="margin-top:8px">Scan QRIS ${esc(st.namaLembaga)}<br><b>${rp(tot)}</b></p><p class="small muted">(QR contoh — mode demo)</p></div>`;
+  if (m === 'ewallet') return `<div class="paybox">Kirim <b>${rp(tot)}</b> ke:<br><b>${esc(st.ewallet)}</b></div>`;
+  return `<div class="paybox">Transfer <b>${rp(tot)}</b> ke rekening:<br><b>${esc(st.rekening)}</b></div>`;
+}
+function formBayar() {
+  const ids = S.f.pick || []; if (!ids.length) return toast('Pilih tagihan yang mau dibayar', true);
+  const tot = sum(ids.map(i => byId('tagihan', i)), t => t.nominal); S.f.payM = 'transfer';
+  modal('Pembayaran', `<div class="sumbox" style="margin-bottom:12px"><div><div class="k">Total dibayar</div><div class="v">${rp(tot)}</div></div><div class="small muted">${ids.length} tagihan</div></div>
+    <div class="sec-title">Metode pembayaran</div>
+    <div class="radio-cards c3">${[['transfer', 'Transfer Bank', 'BCA'], ['qris', 'QRIS', 'Semua e-wallet & m-banking'], ['ewallet', 'E-Wallet', 'GoPay / OVO / DANA']].map(([k, l, d]) => `<label class="rc"><input type="radio" name="payM" value="${k}" ${k === 'transfer' ? 'checked' : ''} onchange="S.f.payM=this.value;$('#payInfo').innerHTML=payInfo(this.value,${tot})"><div><b>${l}</b><span>${d}</span></div></label>`).join('')}</div>
+    <div id="payInfo" style="margin:12px 0">${payInfo('transfer', tot)}</div>
+    <label class="drop">${ic('upload')}<b id="dropTxt">Upload bukti pembayaran</b><span class="small muted">JPG / PNG, maks. 5 MB</span><img id="bPrev" alt=""><input type="file" accept="image/*" id="bFile" onchange="prevBukti(this)"></label>`,
+    `<button class="btn ghost" onclick="closeModal()">Batal</button><button class="btn" onclick="kirimBayar()">${ic('upload')} Kirim pembayaran</button>`);
+}
+function prevBukti(inp) {
+  const f = inp.files[0]; if (!f) return;
+  if (f.size > 5 * 1024 * 1024) { inp.value = ''; return toast('Ukuran file maksimal 5 MB', true); }
+  const r = new FileReader(); r.onload = e => { const im = $('#bPrev'); im.src = e.target.result; im.style.display = 'block'; $('#dropTxt').textContent = f.name; }; r.readAsDataURL(f);
+}
+function kirimBayar() {
+  const inp = $('#bFile'); if (!inp.files[0]) return toast('Upload bukti pembayaran dulu', true);
+  const M = { transfer: 'Transfer Bank', qris: 'QRIS', ewallet: 'E-Wallet' };
+  const p = mkBayar(S.uid, S.f.pick.slice(), M[S.f.payM] || 'Transfer Bank', inp.files[0].name, 'menunggu', todayStr());
+  S.buktiPrev[p.id] = $('#bPrev').src; S.f.pick = []; save();
+  closeModal(); toast('Pembayaran terkirim — menunggu konfirmasi admin'); renderSiswa(false);
+}
+function swProfil() {
+  const s = siswaById(S.uid);
+  return `<div class="card"><h3>Data siswa & wali</h3><form id="fSP" class="form-grid" onsubmit="event.preventDefault();swSave()">
+    ${fld('Nama siswa', 'nama', s.nama, 'full', true)}
+    <div class="field"><label>Jenjang</label><select class="input" name="jenjang" onchange="$('#spKelas').innerHTML=opts(KELAS[this.value])">${opts(JENJANG, s.jenjang)}</select></div>
+    <div class="field"><label>Kelas</label><select class="input" name="kelas" id="spKelas">${opts(KELAS[s.jenjang] || [], s.kelas)}</select></div>
+    ${fld('Sekolah', 'sekolah', s.sekolah)}${fld('Nama wali', 'namaWali', s.namaWali, '', true)}
+    ${fld('No. WhatsApp', 'wa', s.wa, '', true, 'tel')}${fld('Email', 'email', s.email, '', false, 'email')}
+    <div class="field full"><label>Cara pembayaran</label>${modeRadio(s.modeBayar)}<span class="small muted">Perubahan berlaku untuk sesi yang selesai berikutnya.</span></div>
+    ${fld('PIN baru (kosongkan jika tetap)', 'pin', '', '', false, 'password')}${fld('Ulangi PIN baru', 'pin2', '', '', false, 'password')}
+    <div class="full row"><div class="spacer"></div><button class="btn">${ic('ok')} Simpan</button></div></form></div>
+  <div class="card"><div class="card-head"><h3>Daftar harga per sesi</h3><div class="spacer"></div><span class="small muted">${durMin()} menit / sesi</span></div>
+    <div class="table-wrap"><table class="t"><thead><tr><th>Jenjang</th><th>Mata pelajaran</th><th class="r">Harga / sesi</th></tr></thead><tbody>
+    ${D('tarif').map(t => `<tr style="${t.jenjang === s.jenjang ? 'background:var(--teal-50)' : ''}"><td>${jBadge(t.jenjang)}</td><td class="small">${t.mapel.map(esc).join(', ')}</td><td class="r num"><b>${rp(t.harga)}</b></td></tr>`).join('')}</tbody></table></div></div>`;
+}
+function swSave() {
+  const s = siswaById(S.uid), f = formData($('#fSP'));
+  if (f.pin) { const e = pinOk(f.pin, f.pin2); if (e) return toast(e, true); s.pin = f.pin; }
+  Object.assign(s, { nama: f.nama, jenjang: f.jenjang, kelas: f.kelas, sekolah: f.sekolah, namaWali: f.namaWali, wa: f.wa, email: f.email, modeBayar: f.modeBayar });
+  save(); toast('Profil tersimpan'); renderSiswa(false);
+}
+
+/* =========================================================
+   PORTAL TUTOR  (tidak pernah menampilkan harga / pembayaran siswa)
+   ========================================================= */
+const tSesi = tid => D('sesi').filter(x => x.tutorId === tid);
+function renderTutor(anim = true) {
+  const t = tutorById(S.uid), nLap = tSesi(t.id).filter(x => sState(x) === 'laporan').length;
+  $('#app').innerHTML = `${ptop('Portal Tutor', t.nama)}<div class="pwrap ${anim ? 'fx' : ''}">
+    ${t.status === 'Menunggu' ? `<div class="pbanner">${ic('info')}<span>Akun Anda sedang diverifikasi admin. Lengkapi jam kerja & profil — setelah aktif, siswa bisa langsung memesan kelas Anda.</span></div>` : ''}
+    <div class="row">${tabsHTML('tt', [['beranda', 'Beranda'], ['jadwal', `Jadwal${nLap ? '<span class="dot"></span>' : ''}`], ['jamkerja', 'Jam Kerja'], ['laporan', 'Laporan'], ['fee', 'Fee Saya'], ['profil', 'Profil']], 'beranda')}</div>
+    <div id="tb-tt" class="tab-body">${TABFN.tt(S.tab.tt)}</div></div>`;
+  afterRender();
+}
+TABFN.tt = k => ({ beranda: ttBeranda, jadwal: ttJadwal, jamkerja: ttJamKerja, laporan: ttLaporan, fee: ttFee, profil: ttProfil })[k]();
+const lapBtn = x => sState(x) === 'laporan' ? `<button class="btn sm amber" onclick="formLaporan('${x.id}')">${ic('edit')} Isi laporan</button>` : '';
+const meetEditBtn = x => upcoming(x) ? `<button class="icon-btn" title="Ubah link meet" onclick="formMeet('${x.id}')">${ic('link')}</button>` : '';
+
+function ttBeranda() {
+  const t = tutorById(S.uid), m = thisMonth(), today = todayStr(), all = tSesi(t.id);
+  const up = all.filter(upcoming).sort(bySesi), nx = up[0], pend = all.filter(x => sState(x) === 'laporan').sort(bySesi);
+  const tod = all.filter(x => x.tanggal === today && x.status !== 'batal').sort(bySesi), fs = feeSesi(t.id, m);
+  return `<div class="hero"><div class="avatar xl">${initials(t.nama)}</div><div style="min-width:0"><h2>Halo, ${esc(t.nama)} 👋</h2><p>${t.id} · ${t.jenjang.map(esc).join(', ')} · ${t.mapel.map(esc).join(', ')}</p></div></div>
+  ${nx ? nextCard(nx, 'tutor') : ''}
+  <div class="grid g3 keep">
+    <div class="stat bg-teal click" onclick="S.f.ttJ='up';goTab('tt','jadwal')"><span class="lbl">Kelas hari ini</span><span class="val num">${tod.length}</span><span class="sub">${up.length} mendatang</span></div>
+    <div class="stat bg-amber click" onclick="S.f.ttJ='lap';goTab('tt','jadwal')"><span class="lbl">Perlu laporan</span><span class="val num" style="color:var(--amber-d)">${pend.length}</span><span class="sub">sesi</span></div>
+    <div class="stat bg-violet click" onclick="goTab('tt','fee')"><span class="lbl">Fee ${BULAN[+m.slice(5) - 1]}</span><span class="val num" style="font-size:20px">${rp(sum(fs, x => x.fee))}</span><span class="sub">${fs.length} sesi selesai</span></div>
+  </div>
+  ${pend.length ? `<div class="card"><div class="card-head"><h3>Belum diisi laporannya</h3><span class="badge b-amber">${pend.length}</span></div>${pend.map(x => sesiLi(x, 'tutor', lapBtn(x))).join('')}</div>` : ''}
+  <div class="card"><div class="card-head"><h3>Jadwal hari ini</h3><div class="spacer"></div><span class="small muted">${dayName(today)}, ${fmtDateLong(today)}</span></div>${tod.map(x => sesiLi(x, 'tutor', lapBtn(x) + sesiLap(x))).join('') || '<div class="empty">Tidak ada kelas hari ini</div>'}</div>
+  <div class="card"><div class="card-head"><h3>Mendatang</h3><div class="spacer"></div><button class="btn sm ghost" onclick="S.f.ttJ='up';goTab('tt','jadwal')">Semua</button></div>${up.filter(x => x.tanggal !== today).slice(0, 5).map(x => sesiLi(x, 'tutor', meetEditBtn(x))).join('') || '<div class="empty">Belum ada jadwal</div>'}</div>`;
+}
+function ttJadwal() {
+  const t = tutorById(S.uid), f = S.f.ttJ || 'up', all = tSesi(t.id);
+  const list = f === 'up' ? all.filter(upcoming).sort(bySesi) : f === 'lap' ? all.filter(x => sState(x) === 'laporan').sort(bySesi) : f === 'done' ? all.filter(x => x.status === 'selesai').sort(bySesi).reverse() : all.filter(x => x.status === 'batal').sort(bySesi).reverse();
+  return `<div class="card"><div class="card-head"><div class="chips">${[['up', 'Mendatang'], ['lap', 'Perlu laporan'], ['done', 'Selesai'], ['batal', 'Dibatalkan']].map(([k, l]) => `<button class="chip ${f === k ? 'on' : ''}" onclick="S.f.ttJ='${k}';refreshTab('tt')">${l}</button>`).join('')}</div></div>
+    ${list.slice(0, 60).map(x => sesiLi(x, 'tutor', lapBtn(x) + sesiLap(x) + meetEditBtn(x))).join('') || '<div class="empty">Tidak ada jadwal</div>'}</div>`;
+}
+
+/* ---------- laporan sesi ---------- */
+function formLaporan(id) {
+  const x = byId('sesi', id), s = siswaById(x.siswaId);
+  modal('Laporan Sesi', `<div class="li" style="padding-top:0"><div class="avatar">${initials(s.nama)}</div><div class="meta"><b>${esc(s.nama)} · ${esc(s.jenjang)} ${esc(s.kelas)}</b><span class="small muted">${esc(x.mapel)} · ${dayName(x.tanggal)}, ${fmtDate(x.tanggal)} ${x.jam}</span></div></div>
+  <form id="fLap" class="form-grid" style="margin-top:10px" onsubmit="event.preventDefault();saveLaporan('${x.id}')">
+    <div class="field full"><label>Kehadiran siswa</label><div class="radio-cards">
+      <label class="rc"><input type="radio" name="kehadiran" value="Hadir" checked onchange="$('#lapH').classList.remove('hidden')"><div><b>Hadir</b><span>Sesi berjalan normal</span></div></label>
+      <label class="rc"><input type="radio" name="kehadiran" value="Tidak hadir" onchange="$('#lapH').classList.add('hidden')"><div><b>Tidak hadir</b><span>Siswa tidak masuk kelas</span></div></label></div></div>
+    <div id="lapH" class="full form-grid" style="grid-column:1/-1">
+      ${fld('Materi yang dipelajari', 'materi', '', 'full')}
+      <div class="field full"><label>Nilai / pemahaman <span class="nval" id="nv">80</span></label><input class="range" type="range" name="nilai" min="0" max="100" value="80" oninput="rangeFill(this);$('#nv').textContent=this.value"></div>
+      ${fld('PR / tugas (opsional)', 'pr', '', 'full')}
+    </div>
+    ${area('Catatan untuk siswa & wali', 'catatan', '', 'full', true)}
+  </form>`, `<button class="btn ghost" onclick="closeModal()">Batal</button><button class="btn" onclick="$('#fLap').requestSubmit()">${ic('ok')} Kirim laporan</button>`);
+  afterRender();
+}
+function saveLaporan(id) {
+  const x = byId('sesi', id), f = formData($('#fLap')), hadir = f.kehadiran === 'Hadir';
+  if (hadir && !f.materi) return toast('Isi materi yang dipelajari', true);
+  const l = { id: uid('L'), sesiId: x.id, siswaId: x.siswaId, tutorId: x.tutorId, tanggal: x.tanggal, mapel: x.mapel, kehadiran: f.kehadiran, materi: hadir ? f.materi : '-', nilai: hadir ? Number(f.nilai) : 0, catatan: f.catatan, pr: hadir ? f.pr : '', dibuat: todayStr() };
+  D('laporan').push(l); x.status = 'selesai'; x.hadir = hadir; x.laporanId = l.id;
+  if (hadir && siswaById(x.siswaId).modeBayar === 'sesi') D('tagihan').push(mkTagihanSesi(x));
+  save(); closeModal(); toast('Laporan terkirim — langsung tampil di portal siswa & wali'); rerender();
+}
+function formMeet(id) {
+  const x = byId('sesi', id);
+  modal('Link kelas online', `<p class="small muted" style="margin-bottom:10px">${esc(x.mapel)} · ${esc(siswaById(x.siswaId).nama)} · ${dayName(x.tanggal)}, ${fmtDate(x.tanggal)} ${x.jam}</p>
+    <form id="fMeet" onsubmit="event.preventDefault();saveMeet('${id}')">${fld('Link Google Meet / Zoom', 'meet', x.meet, '', true, 'url')}</form>`,
+    `<button class="btn ghost" onclick="closeModal()">Batal</button><button class="btn" onclick="$('#fMeet').requestSubmit()">${ic('ok')} Simpan</button>`);
+}
+function saveMeet(id) { byId('sesi', id).meet = formData($('#fMeet')).meet; save(); closeModal(); toast('Link kelas diperbarui'); rerender(); }
+
+/* ---------- jam kerja ---------- */
+function bookedSlots(tid) { const o = new Set(); tSesi(tid).filter(upcoming).forEach(x => o.add(dowOf(x.tanggal) + '|' + x.jam)); return o; }
+function availGrid(jd, booked, editable) {
+  return `<div class="avail-wrap"><table class="avail ${editable ? '' : 'ro'}"><thead><tr><th></th>${HARI_ORD.map(d => `<th>${HARI_S[d]}</th>`).join('')}</tr></thead><tbody>
+    ${JAM.map(j => `<tr><th class="h">${j}</th>${HARI_ORD.map(d => { const bk = booked.has(d + '|' + j), on = (jd[d] || []).includes(j); return `<td><button type="button" class="${bk ? 'booked' : on ? 'on' : ''}" ${editable && !bk ? `onclick="jkToggle(${d},'${j}',this)"` : ''} title="${HARI[d]} ${j}">${bk ? 'kelas' : on ? '✓' : ''}</button></td>`; }).join('')}</tr>`).join('')}
+  </tbody></table></div>`;
+}
+function ttJamKerja() {
+  const t = tutorById(S.uid);
+  if (!S.f.jk || S.f.jkFor !== t.id) { S.f.jk = JSON.parse(JSON.stringify(t.jadwal || {})); S.f.jkFor = t.id; }
+  return `<div class="card"><div class="card-head"><h3>Jam kerja mingguan</h3><div class="spacer"></div><span class="badge b-teal" id="jkCount">${nSlots(S.f.jk)} jam / minggu</span></div>
+    <p class="small muted" style="margin-bottom:10px">Klik kotak untuk membuka / menutup jam. Siswa hanya bisa memesan di jam yang Anda buka. Kotak ungu sudah dipesan siswa (tidak bisa ditutup — hubungi admin bila perlu).</p>
+    <div class="legend-row" style="margin-bottom:8px"><span><i style="background:var(--teal)"></i>Tersedia</span><span><i style="background:var(--violet)"></i>Sudah dipesan</span><span><i style="background:#f1f5f7;border:1px solid var(--line)"></i>Tutup</span></div>
+    ${availGrid(S.f.jk, bookedSlots(t.id), true)}
+    <div class="row" style="margin-top:12px"><button class="btn ghost sm" onclick="jkPreset('sore')">Isi Sen–Jum 15:00–20:00</button><button class="btn ghost sm" onclick="jkPreset('pagi')">Isi Sen–Jum 08:00–12:00</button><button class="btn ghost sm" onclick="jkPreset('clear')">Kosongkan</button><div class="spacer"></div><button class="btn" onclick="jkSave()">${ic('ok')} Simpan jam kerja</button></div></div>`;
+}
+function jkToggle(d, j, btn) {
+  const a = S.f.jk[d] = S.f.jk[d] || [], i = a.indexOf(j);
+  if (i >= 0) a.splice(i, 1); else { a.push(j); a.sort(); }
+  btn.classList.toggle('on', i < 0); btn.textContent = i < 0 ? '✓' : '';
+  $('#jkCount').textContent = nSlots(S.f.jk) + ' jam / minggu';
+}
+function jkPreset(k) {
+  if (k === 'clear') S.f.jk = {};
+  else { const hs = k === 'sore' ? JAM.filter(j => j >= '15:00') : JAM.filter(j => j <= '12:00'); [1, 2, 3, 4, 5].forEach(d => { S.f.jk[d] = [...new Set([...(S.f.jk[d] || []), ...hs])].sort(); }); }
+  refreshTab('tt');
+}
+function jkSave() {
+  const t = tutorById(S.uid), jd = JSON.parse(JSON.stringify(S.f.jk));
+  bookedSlots(t.id).forEach(k => { const [d, j] = k.split('|'); jd[d] = [...new Set([...(jd[d] || []), j])].sort(); });
+  Object.keys(jd).forEach(d => { if (!jd[d].length) delete jd[d]; });
+  t.jadwal = jd; S.f.jk = JSON.parse(JSON.stringify(jd)); save(); toast(`Jam kerja tersimpan · ${nSlots(jd)} jam / minggu`); refreshTab('tt');
+}
+
+/* ---------- laporan & fee tutor ---------- */
+function ttLaporan() {
+  const t = tutorById(S.uid), m = S.f.ttLM || thisMonth(), ls = D('laporan').filter(l => l.tutorId === t.id && l.tanggal.startsWith(m)).sort(byDateDesc);
+  const pend = tSesi(t.id).filter(x => sState(x) === 'laporan');
+  return `${pend.length ? `<div class="pbanner">${ic('bell')}<span>${pend.length} sesi belum diisi laporannya.</span><div class="spacer"></div><button class="btn sm amber" onclick="S.f.ttJ='lap';goTab('tt','jadwal')">Isi sekarang</button></div>` : ''}
+  <div class="card"><div class="card-head"><h3>Laporan yang sudah dikirim</h3><div class="spacer"></div><select class="input" style="max-width:190px" onchange="S.f.ttLM=this.value;refreshTab('tt')">${monthOptions(m, 3)}</select></div>
+    ${ls.map(l => lapAcc(l, 'tutor')).join('') || '<div class="empty">Belum ada laporan di bulan ini</div>'}</div>`;
+}
+function ttFee() {
+  const t = tutorById(S.uid), m = S.f.tfM || thisMonth(), list = feeSesi(t.id, m), total = sum(list, x => x.fee), po = payoutOf(t.id, m);
+  return `<div class="card"><div class="card-head"><h3>Fee per sesi</h3><div class="spacer"></div><span class="lock">${ic('lock')} Hanya terlihat oleh Anda, admin & owner</span></div>${feeTableHtml(t.jenjang)}</div>
+  <div class="card"><div class="card-head"><h3>Rekap fee</h3><select class="input" style="max-width:190px" onchange="S.f.tfM=this.value;refreshTab('tt')">${monthOptions(m, 5)}</select><div class="spacer"></div>${po ? `<span class="badge b-green">✓ Dicairkan ${fmtDate(po.tglBayar)}</span>` : list.length ? '<span class="badge b-amber">Belum dicairkan</span>' : ''}</div>
+    <div class="grid g3 keep" style="margin-bottom:12px"><div class="stat bg-teal"><span class="lbl">Sesi selesai</span><span class="val num">${list.length}</span></div><div class="stat bg-violet"><span class="lbl">Total fee</span><span class="val num" style="font-size:20px">${rp(total)}</span></div><div class="stat bg-sky"><span class="lbl">Siswa diajar</span><span class="val num">${new Set(list.map(x => x.siswaId)).size}</span></div></div>
+    <div class="table-wrap"><table class="t"><thead><tr><th>Tanggal</th><th>Siswa</th><th>Jenjang</th><th>Mapel</th><th class="r">Fee</th></tr></thead><tbody>
+    ${list.map(x => `<tr><td class="nowrap">${fmtDate(x.tanggal)} ${x.jam}</td><td>${esc(siswaById(x.siswaId).nama)}</td><td>${jBadge(x.jenjang)}</td><td>${esc(x.mapel)}</td><td class="r num">${rp(x.fee)}</td></tr>`).join('') || '<tr><td colspan="5"><div class="empty">Belum ada sesi selesai</div></td></tr>'}
+    </tbody></table></div><p class="small muted" style="margin-top:8px">Dicairkan ke: ${esc(t.rekening || '-')}</p></div>`;
+}
+function ttProfil() {
+  const t = tutorById(S.uid);
+  return `<div class="card"><h3>Profil tutor</h3><form id="fTP" class="form-grid" onsubmit="event.preventDefault();ttSave()">
+    ${fld('Nama', 'nama', t.nama, 'full', true)}${fld('No. WhatsApp', 'wa', t.wa, '', true, 'tel')}${fld('Email', 'email', t.email, '', true, 'email')}
+    ${fld('Pendidikan', 'pendidikan', t.pendidikan, 'full')}
+    <div class="field full"><label>Jenjang</label>${ckGroup('jenjang', JENJANG, t.jenjang)}</div>
+    <div class="field full"><label>Mata pelajaran</label>${ckGroup('mapel', allMapel(), t.mapel)}</div>
+    ${area('Perkenalan singkat (tampil ke siswa saat memesan)', 'bio', t.bio, 'full')}
+    ${fld('Link Google Meet pribadi', 'meet', t.meet, 'full', true, 'url')}
+    <label class="check full"><input type="checkbox" name="meetAll" value="1" checked> Terapkan link ini ke semua kelas mendatang</label>
+    ${fld('Rekening pencairan fee', 'rekening', t.rekening, 'full')}
+    ${fld('PIN baru (kosongkan jika tetap)', 'pin', '', '', false, 'password')}${fld('Ulangi PIN baru', 'pin2', '', '', false, 'password')}
+    <div class="full row"><span class="small muted">Status: ${t.status === 'Aktif' ? '<span class="badge b-green">Aktif</span>' : `<span class="badge b-amber">${esc(t.status)}</span>`}</span><div class="spacer"></div><button class="btn">${ic('ok')} Simpan</button></div></form></div>`;
+}
+function ttSave() {
+  const t = tutorById(S.uid), form = $('#fTP'), f = formData(form), fd = new FormData(form), jen = fd.getAll('jenjang'), map = fd.getAll('mapel');
+  if (!jen.length || !map.length) return toast('Pilih minimal 1 jenjang & 1 mapel', true);
+  if (f.pin) { const e = pinOk(f.pin, f.pin2); if (e) return toast(e, true); t.pin = f.pin; }
+  if (f.meetAll && f.meet !== t.meet) tSesi(t.id).filter(upcoming).forEach(x => x.meet = f.meet);
+  Object.assign(t, { nama: f.nama, wa: f.wa, email: f.email, pendidikan: f.pendidikan, jenjang: jen, mapel: map, bio: f.bio, meet: f.meet, rekening: f.rekening });
+  save(); toast('Profil tersimpan'); renderTutor(false);
+}
+
+/* =========================================================
+   PORTAL ADMIN & OWNER
+   ========================================================= */
+const NAV_ALL = [
+  ['dashboard', 'Dashboard', 'grid', 'bg-teal'],
+  ['keuangan', 'Keuangan', 'chart', 'bg-green', 'owner'],
+  ['sesi', 'Jadwal Kelas', 'calendar', 'bg-sky'],
+  ['siswa', 'Data Siswa', 'users', 'bg-teal'],
+  ['tutor', 'Data Tutor', 'teacher', 'bg-violet'],
+  ['laporan', 'Laporan Belajar', 'report', 'bg-amber'],
+  ['bayar', 'Pembayaran Siswa', 'wallet', 'bg-coral'],
+  ['fee', 'Fee Tutor', 'cash', 'bg-violet'],
+  ['tarif', 'Harga & Fee', 'tag', 'bg-sky'],
+  ['pengaturan', 'Pengaturan', 'settings', 'bg-teal']
+];
+const NAV = () => NAV_ALL.filter(n => !n[4] || n[4] === S.role);
+const isOwner = () => S.role === 'owner';
+function renderAdmin() {
+  const st = DB.settings, nm = isOwner() ? 'Owner' : 'Administrator';
+  if (!NAV().some(n => n[0] === S.page)) S.page = 'dashboard';
+  $('#app').innerHTML = `<div class="shell">
+    <aside class="side" id="side">
+      <div class="brand">${LOGO}<div><b>${esc(st.namaLembaga)}</b><span>Portal ${nm}</span></div></div>
+      <div class="nav-label">Menu</div>
+      ${NAV().map(([k, l, i]) => `<button class="nav-item ${S.page === k ? 'on' : ''}" data-page="${k}" onclick="go('${k}')">${ic(i)}<span>${l}</span><span class="cnt hidden" data-cnt="${k}"></span></button>`).join('')}
+      <div class="spacer"></div>
+      <button class="nav-item" onclick="logout()">${ic('logout')}<span>Keluar</span></button>
+    </aside>
+    <div id="scrim" class="scrim hidden" onclick="toggleSide(false)"></div>
+    <div class="main">
+      <div class="topbar">
+        <button class="icon-btn menu-btn" onclick="toggleSide(true)">${ic('menu')}</button>
+        <h2 id="pageTitle"></h2><div class="spacer"></div>
+        <div class="user-pill"><span class="nm">${nm}</span><div class="avatar" style="${isOwner() ? 'background:var(--violet-50);color:var(--violet-d)' : ''}">${isOwner() ? 'OW' : 'AD'}</div></div>
+      </div>
+      <div class="content" id="page"></div>
+    </div></div>`;
+  renderPage(true);
+}
+function toggleSide(on) { $('#side').classList.toggle('open', on); $('#scrim').classList.toggle('hidden', !on); }
+function go(p) {
+  if (S.page === p) return toggleSide(false);
+  S.page = p;
+  $$('.nav-item[data-page]').forEach(b => b.classList.toggle('on', b.dataset.page === p));
+  toggleSide(false); renderPage(true);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+const PAGES = {};
+function renderPage(anim = true) {
+  const nav = NAV().find(n => n[0] === S.page) || NAV()[0];
+  const t = $('#pageTitle'); if (!t) return; t.textContent = nav[1]; if (anim) fx(t);
+  const el = $('#page'); el.classList.remove('fx');
+  el.innerHTML = PAGES[nav[0]]();
+  if (anim) fx(el);
+  updateCounts(); afterRender();
+}
+function updateCounts() {
+  const set = (k, n) => { const c = $(`[data-cnt="${k}"]`); if (c) { c.textContent = n; c.classList.toggle('hidden', !n); } };
+  set('bayar', D('bayar').filter(p => p.status === 'menunggu').length);
+  set('tutor', D('tutor').filter(t => t.status === 'Menunggu').length);
+  set('sesi', D('sesi').filter(x => sState(x) === 'laporan').length);
+}
+const av = (nm, c = 'teal') => `<div class="avatar" style="background:var(--${c}-50);color:var(--${c}-d)">${initials(nm)}</div>`;
+const mChips = (key, list, cur, fn) => `<div class="chips">${list.map(([k, l]) => `<button class="chip ${cur === k ? 'on' : ''}" onclick="S.f.${key}='${k}';${fn}">${l}</button>`).join('')}</div>`;
+
+/* ---------- keuangan helper ---------- */
+function finMonth(m) {
+  const done = D('sesi').filter(x => billable(x) && x.tanggal.startsWith(m));
+  const omzet = sum(done, x => x.harga), fee = sum(done, x => x.fee);
+  const kas = sum(D('bayar').filter(p => p.status === 'lunas' && (p.tglKonfirmasi || p.tanggal).startsWith(m)), p => p.nominal);
+  return { done, omzet, fee, margin: omzet - fee, kas };
+}
+function piutang() {
+  const b = billedSet(), open = D('tagihan').filter(t => tStatus(t) !== 'lunas');
+  return { tagihan: sum(open, t => t.nominal), n: open.length, unbilled: sum(D('sesi').filter(x => billable(x) && !b.has(x.id)), x => x.harga) };
+}
+
+/* ---------- DASHBOARD ---------- */
+PAGES.dashboard = () => {
+  const m = thisMonth(), t = todayStr(), fm = finMonth(m), pu = piutang();
+  const today = D('sesi').filter(x => x.tanggal === t && x.status !== 'batal').sort(bySesi);
+  const pend = D('bayar').filter(p => p.status === 'menunggu'), tw = D('tutor').filter(x => x.status === 'Menunggu');
+  const lap = D('sesi').filter(x => sState(x) === 'laporan').sort(bySesi);
+  return `
+  <div class="hero"><div class="hero-ic">${LOGO}</div><div><h2>Selamat datang, ${isOwner() ? 'Owner' : 'Admin'} 👋</h2><p>${dayName(t)}, ${fmtDateLong(t)} · ${esc(DB.settings.namaLembaga)}</p></div></div>
+  <div class="tiles desktop-hide">${NAV().slice(1).map(([k, l, i, bg]) => `<button class="tile ${bg}" onclick="go('${k}')">${ic(i)}${l}</button>`).join('')}</div>
+  ${isOwner() ? `<div class="grid g4">
+    <div class="stat bg-green click" onclick="go('keuangan')"><span class="lbl">Omzet ${BULAN[+m.slice(5) - 1]}</span><span class="val num" style="font-size:21px">${rp(fm.omzet)}</span><span class="sub">${fm.done.length} sesi selesai</span></div>
+    <div class="stat bg-violet click" onclick="go('fee')"><span class="lbl">Fee tutor</span><span class="val num" style="font-size:21px">${rp(fm.fee)}</span><span class="sub">bulan ini</span></div>
+    <div class="stat bg-teal click" onclick="go('keuangan')"><span class="lbl">Margin kotor</span><span class="val num" style="font-size:21px">${rp(fm.margin)}</span><span class="sub">${fm.omzet ? Math.round(fm.margin / fm.omzet * 100) : 0}% dari omzet</span></div>
+    <div class="stat bg-coral click" onclick="S.tab.by='tagihan';go('bayar')"><span class="lbl">Piutang</span><span class="val num" style="font-size:21px;color:var(--coral-d)">${rp(pu.tagihan + pu.unbilled)}</span><span class="sub">${pu.n} tagihan + belum ditagih</span></div>
+  </div>` : ''}
+  <div class="grid g4">
+    <div class="stat bg-teal click" onclick="go('siswa')"><span class="lbl">Siswa aktif</span><span class="val num">${D('siswa').filter(s => s.status === 'Aktif').length}</span><span class="sub">dari ${D('siswa').length} terdaftar</span></div>
+    <div class="stat bg-violet click" onclick="S.f.tst='Aktif';go('tutor')"><span class="lbl">Tutor aktif</span><span class="val num">${D('tutor').filter(x => x.status === 'Aktif').length}</span><span class="sub">${tw.length ? tw.length + ' menunggu verifikasi' : 'semua terverifikasi'}</span></div>
+    <div class="stat bg-sky click" onclick="S.f.sf='today';go('sesi')"><span class="lbl">Kelas hari ini</span><span class="val num">${today.length}</span><span class="sub">${lap.length} menunggu laporan</span></div>
+    <div class="stat bg-amber click" onclick="S.tab.by='konfirmasi';go('bayar')"><span class="lbl">Bayar menunggu</span><span class="val num" style="color:var(--amber-d)">${pend.length}</span><span class="sub">${rp(sum(pend, p => p.nominal))}</span></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><div class="card-head"><h3>Kelas hari ini</h3><div class="spacer"></div><button class="btn sm ghost" onclick="S.f.sf='today';go('sesi')">Jadwal</button></div>
+      ${today.map(x => sesiLi(x, 'admin')).join('') || '<div class="empty">Tidak ada kelas hari ini</div>'}</div>
+    <div class="card"><div class="card-head"><h3>Pembayaran masuk</h3>${pend.length ? `<span class="badge b-amber">${pend.length}</span>` : ''}<div class="spacer"></div><button class="btn sm ghost" onclick="S.tab.by='konfirmasi';go('bayar')">Semua</button></div>
+      ${pend.map(p => payLi(p)).join('') || '<div class="empty">✨ Tidak ada pembayaran yang menunggu</div>'}</div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><div class="card-head"><h3>Pendaftar tutor baru</h3><div class="spacer"></div><button class="btn sm ghost" onclick="S.f.tst='Menunggu';go('tutor')">Data tutor</button></div>
+      ${tw.map(x => `<div class="li">${av(x.nama, 'violet')}<div class="meta"><b>${esc(x.nama)}</b><span class="small muted">${x.jenjang.join(', ')} · ${x.mapel.join(', ')}</span></div><button class="btn sm green" onclick="approveTutor('${x.id}')">${ic('ok')} Verifikasi</button></div>`).join('') || '<div class="empty">Tidak ada pendaftar baru</div>'}</div>
+    <div class="card"><div class="card-head"><h3>Belum ada laporan tutor</h3><div class="spacer"></div><button class="btn sm ghost" onclick="S.f.sf='laporan';go('sesi')">Lihat</button></div>
+      ${lap.slice(0, 6).map(x => sesiLi(x, 'admin')).join('') || '<div class="empty">Semua sesi sudah dilaporkan 👍</div>'}</div>
+  </div>`;
+};
+const payLi = p => { const s = siswaById(p.siswaId); return `<div class="li">${av(s.nama, 'amber')}<div class="meta"><b>${esc(s.nama)}</b><span class="small muted">${fmtDate(p.tanggal)} · ${esc(p.metode)} · ${p.tagihanIds.length} tagihan · <b>${rp(p.nominal)}</b></span></div><button class="icon-btn" title="Lihat bukti" onclick="showBukti('${p.id}')">${ic('eye')}</button><button class="btn sm green" onclick="confirmBayar('${p.id}')">${ic('ok')} Konfirmasi</button></div>`; };
+
+/* ---------- JADWAL KELAS ---------- */
+PAGES.sesi = () => {
+  const f = S.f.sf || 'today';
+  return `<div class="card"><div class="card-head">
+      <div class="search">${ic('search')}<input class="input" placeholder="Cari siswa / tutor / mapel…" value="${esc(S.f.sq || '')}" oninput="S.f.sq=this.value;$('#sesiList').innerHTML=sesiTable()"></div>
+      <div class="spacer"></div><button class="btn" onclick="formBookAdmin()">${ic('plus')} Buat jadwal</button></div>
+    ${mChips('sf', [['today', 'Hari ini'], ['up', 'Mendatang'], ['laporan', 'Menunggu laporan'], ['done', 'Selesai'], ['batal', 'Dibatalkan'], ['all', 'Semua']], f, 'renderPage(false)')}
+    <div class="table-wrap" id="sesiList" style="margin-top:12px">${sesiTable()}</div></div>`;
+};
+function sesiTable() {
+  const f = S.f.sf || 'today', q = (S.f.sq || '').toLowerCase(), t = todayStr();
+  let list = D('sesi').filter(x => f === 'today' ? x.tanggal === t : f === 'up' ? upcoming(x) : f === 'laporan' ? sState(x) === 'laporan' : f === 'done' ? x.status === 'selesai' : f === 'batal' ? x.status === 'batal' : true);
+  if (q) list = list.filter(x => (siswaById(x.siswaId).nama + tutorById(x.tutorId).nama + x.mapel).toLowerCase().includes(q));
+  list.sort(bySesi); if (f !== 'up' && f !== 'today' && f !== 'laporan') list.reverse();
+  const more = list.length > 80; list = list.slice(0, 80);
+  if (!list.length) return '<div class="empty">Tidak ada jadwal</div>';
+  return `<table class="t"><thead><tr><th>Waktu</th><th>Siswa</th><th>Mapel</th><th>Tutor</th><th>Status</th><th>Kelas online</th><th></th></tr></thead><tbody>
+  ${list.map(x => { const s = siswaById(x.siswaId), tu = tutorById(x.tutorId); return `<tr><td class="nowrap"><b>${relDay(x.tanggal)}</b><br><span class="small muted">${fmtDate(x.tanggal)} · ${x.jam}</span></td>
+    <td><div class="who">${av(s.nama)}<div><b>${esc(s.nama)}</b><br><span class="small muted">${esc(s.jenjang)} ${esc(s.kelas)}</span></div></div></td>
+    <td>${esc(x.mapel)}</td><td>${esc(tu.nama)}</td><td>${sBadge(x)}</td><td>${meetBtn(x) || '<span class="muted small">-</span>'}</td>
+    <td class="nowrap">${sState(x) === 'laporan' ? `<button class="btn sm amber" onclick="formLaporan('${x.id}')">Isi laporan</button>` : ''}${sesiLap(x)}${x.status !== 'selesai' ? `<button class="icon-btn" title="Ubah" onclick="formSesi('${x.id}')">${ic('edit')}</button>` : ''}${upcoming(x) ? `<button class="icon-btn danger" title="Batalkan" onclick="batalSesi('${x.id}')">${ic('x')}</button>` : ''}</td></tr>`; }).join('')}
+  </tbody></table>${more ? '<p class="legend" style="margin-top:8px">Menampilkan 80 jadwal teratas — gunakan pencarian untuk mempersempit.</p>' : ''}`;
+}
+function formBookAdmin(sid) {
+  const akt = D('siswa').filter(s => s.status === 'Aktif').sort((a, b) => a.nama.localeCompare(b.nama));
+  sid = sid || (S.bk.ctx === 'admin' && S.bk.sid) || akt[0].id; S.bk = {};
+  modal('Buat jadwal kelas', `<div class="field" style="margin-bottom:12px"><label>Siswa</label><select class="input" onchange="S.bk={};$('#bkArea').innerHTML=bookingInner('admin',this.value);afterRender()">${opts(akt.map(s => [s.id, `${s.nama} — ${s.jenjang} ${s.kelas}`]), sid)}</select></div>
+    <div id="bkArea" class="tab-body">${bookingInner('admin', sid)}</div>`, '', true);
+}
+function formSesi(id) {
+  const x = byId('sesi', id), s = siswaById(x.siswaId);
+  const cand = D('tutor').filter(t => t.status === 'Aktif' && canTeach(t, s, x.mapel));
+  const lbl = t => `${t.nama}${opensAt(t, x.tanggal, x.jam) && tutorFree(t.id, x.tanggal, x.jam, x.id) ? ' ✓ tersedia' : ' (di luar jam kerja / bentrok)'}`;
+  modal('Ubah jadwal', `<p class="small muted" style="margin-bottom:10px">${esc(s.nama)} · ${esc(s.jenjang)} ${esc(s.kelas)} · ${esc(x.mapel)}</p>
+    <form id="fSesi" class="form-grid" onsubmit="event.preventDefault();saveSesi('${id}')">
+    ${fld('Tanggal', 'tanggal', x.tanggal, '', true, 'date')}${sel('Jam', 'jam', JAM, x.jam)}
+    ${sel('Tutor', 'tutorId', cand.map(t => [t.id, lbl(t)]), x.tutorId, 'full')}
+    ${fld('Link kelas (Google Meet)', 'meet', x.meet, 'full', true, 'url')}
+    <label class="check full"><input type="checkbox" name="meetTutor" value="1"> Pakai link Meet pribadi tutor yang dipilih</label>
+    </form>`, `<button class="btn ghost" onclick="closeModal()">Batal</button><button class="btn" onclick="$('#fSesi').requestSubmit()">${ic('ok')} Simpan</button>`);
+}
+function saveSesi(id) {
+  const x = byId('sesi', id), f = formData($('#fSesi')), t = tutorById(f.tutorId);
+  if (siswaBusy(x.siswaId, f.tanggal, f.jam, x.id)) return toast('Siswa sudah punya kelas lain di jam itu', true);
+  if (!tutorFree(t.id, f.tanggal, f.jam, x.id)) return toast(`${t.nama} sudah ada kelas di jam itu`, true);
+  const out = !opensAt(t, f.tanggal, f.jam);
+  Object.assign(x, { tanggal: f.tanggal, jam: f.jam, tutorId: t.id, meet: f.meetTutor ? t.meet : f.meet });
+  save(); closeModal(); toast(out ? 'Tersimpan — catatan: di luar jam kerja tutor' : 'Jadwal diperbarui'); renderPage(false);
+}
+function batalSesi(id) { const x = byId('sesi', id); confirmBox(`Batalkan kelas <b>${esc(x.mapel)}</b> — ${esc(siswaById(x.siswaId).nama)}, ${fmtDate(x.tanggal)} ${x.jam}?`, () => { x.status = 'batal'; x.alasan = 'Dibatalkan admin'; save(); toast('Kelas dibatalkan'); renderPage(false); }, 'Ya, batalkan'); }
+
+/* ---------- DATA SISWA ---------- */
+PAGES.siswa = () => {
+  const f = S.f.sst || 'Aktif';
+  return `<div class="card"><div class="card-head">
+      <div class="search">${ic('search')}<input class="input" placeholder="Cari nama / ID / wali…" value="${esc(S.f.q || '')}" oninput="S.f.q=this.value;$('#siswaList').innerHTML=siswaTable()"></div>
+      ${mChips('sst', [['Aktif', 'Aktif'], ['Nonaktif', 'Nonaktif'], ['Semua', 'Semua']], f, 'renderPage(false)')}
+      <div class="spacer"></div><button class="btn" onclick="formSiswa()">${ic('plus')} Tambah siswa</button></div>
+    <div class="table-wrap" id="siswaList">${siswaTable()}</div></div>`;
+};
+function siswaTable() {
+  const f = S.f.sst || 'Aktif', q = (S.f.q || '').toLowerCase(), m = thisMonth();
+  const list = D('siswa').filter(s => (f === 'Semua' || s.status === f) && (s.nama + s.id + s.namaWali).toLowerCase().includes(q)).sort((a, b) => a.id.localeCompare(b.id));
+  if (!list.length) return '<div class="empty">Tidak ada siswa</div>';
+  return `<table class="t"><thead><tr><th>Siswa</th><th>Jenjang</th><th>Wali</th><th>Bayar</th><th class="c">Sesi bln ini</th><th class="r">Belum dibayar</th><th>Status</th><th></th></tr></thead><tbody>
+  ${list.map(s => { const open = D('tagihan').filter(t => t.siswaId === s.id && tStatus(t) !== 'lunas'); return `<tr>
+    <td><div class="who">${av(s.nama)}<div><b>${esc(s.nama)}</b><br><span class="small muted">${s.id}</span></div></div></td>
+    <td>${jBadge(s.jenjang)} <span class="small">${esc(s.kelas)}</span></td><td>${esc(s.namaWali)}<br><span class="small muted">${esc(s.wa)}</span></td>
+    <td><span class="badge ${s.modeBayar === 'sesi' ? 'b-sky' : 'b-violet'}">${s.modeBayar === 'sesi' ? 'Per sesi' : 'Bulanan'}</span></td>
+    <td class="c num">${D('sesi').filter(x => x.siswaId === s.id && billable(x) && x.tanggal.startsWith(m)).length}</td>
+    <td class="r num">${open.length ? `<b style="color:var(--coral-d)">${rp(sum(open, t => t.nominal))}</b>` : '<span class="muted">-</span>'}</td>
+    <td>${stBadge(s.status)}</td>
+    <td class="nowrap"><button class="icon-btn" title="Detail" onclick="detailSiswa('${s.id}')">${ic('eye')}</button><button class="icon-btn" title="Ubah" onclick="formSiswa('${s.id}')">${ic('edit')}</button><button class="icon-btn danger" title="Hapus" onclick="delSiswa('${s.id}')">${ic('trash')}</button></td></tr>`; }).join('')}
+  </tbody></table>`;
+}
+const stBadge = s => `<span class="badge ${s === 'Aktif' ? 'b-green' : s === 'Menunggu' ? 'b-amber' : 'b-gray'}">${esc(s)}</span>`;
+function formSiswa(id) {
+  const s = id ? siswaById(id) : { jenjang: 'SD', kelas: 'Kelas 1', modeBayar: 'sesi', status: 'Aktif', pin: rand4() };
+  modal(id ? 'Ubah data siswa' : 'Tambah siswa', `<form id="fS" class="form-grid" onsubmit="event.preventDefault();saveSiswa('${id || ''}')">
+    ${fld('Nama siswa', 'nama', s.nama, 'full', true)}
+    <div class="field"><label>Jenjang</label><select class="input" name="jenjang" onchange="$('#fsKelas').innerHTML=opts(KELAS[this.value])">${opts(JENJANG, s.jenjang)}</select></div>
+    <div class="field"><label>Kelas</label><select class="input" name="kelas" id="fsKelas">${opts(KELAS[s.jenjang] || [], s.kelas)}</select></div>
+    ${fld('Sekolah', 'sekolah', s.sekolah)}${fld('Nama wali', 'namaWali', s.namaWali, '', true)}
+    ${fld('No. WhatsApp', 'wa', s.wa, '', true, 'tel')}${fld('Email', 'email', s.email, '', false, 'email')}
+    ${sel('Cara bayar', 'modeBayar', [['sesi', 'Per sesi'], ['bulanan', 'Akumulasi bulanan']], s.modeBayar)}${sel('Status', 'status', ['Aktif', 'Nonaktif'], s.status)}
+    ${fld('PIN login', 'pin', s.pin, '', true)}
+  </form>`, `<button class="btn ghost" onclick="closeModal()">Batal</button><button class="btn" onclick="$('#fS').requestSubmit()">${ic('ok')} Simpan</button>`, true);
+}
+function saveSiswa(id) {
+  const f = formData($('#fS'));
+  if (!/^\d{4,6}$/.test(f.pin)) return toast('PIN harus 4–6 angka', true);
+  if (id) Object.assign(siswaById(id), f);
+  else D('siswa').push({ id: nextId('S', D('siswa')), ...f, tglDaftar: todayStr() });
+  save(); closeModal(); toast('Data siswa tersimpan'); renderPage(false);
+}
+function delSiswa(id) { confirmBox(`Hapus siswa <b>${esc(siswaById(id).nama)}</b>? Jadwal mendatang ikut dibatalkan. Riwayat laporan & tagihan tetap tersimpan.`, () => { D('sesi').filter(x => x.siswaId === id && upcoming(x)).forEach(x => { x.status = 'batal'; x.alasan = 'Siswa dihapus'; }); DB.siswa = D('siswa').filter(s => s.id !== id); save(); toast('Siswa dihapus'); renderPage(false); }); }
+function detailSiswa(id) {
+  const s = siswaById(id), up = D('sesi').filter(x => x.siswaId === id && upcoming(x)).sort(bySesi), open = D('tagihan').filter(t => t.siswaId === id && tStatus(t) !== 'lunas');
+  const lap = D('laporan').filter(l => l.siswaId === id && l.kehadiran === 'Hadir');
+  modal(esc(s.nama), `<div class="grid g3 keep" style="margin-bottom:12px"><div class="stat bg-teal"><span class="lbl">Jenjang</span><span class="val" style="font-size:18px">${esc(s.jenjang)} ${esc(s.kelas)}</span></div><div class="stat bg-sky"><span class="lbl">Rata-rata nilai</span><span class="val num">${avg(lap, l => l.nilai) || '-'}</span></div><div class="stat bg-coral"><span class="lbl">Belum lunas</span><span class="val num" style="font-size:18px">${rp(sum(open, t => t.nominal))}</span></div></div>
+    <div class="note"><div class="k">Wali & kontak</div>${esc(s.namaWali)} · ${esc(s.wa)} · ${esc(s.email || '-')}<br>Sekolah: ${esc(s.sekolah || '-')} · Bayar: <b>${s.modeBayar === 'sesi' ? 'per sesi' : 'akumulasi bulanan'}</b> · Daftar ${fmtDate(s.tglDaftar)}</div>
+    <div class="note" style="margin-top:8px"><div class="k">Akses login portal</div>ID <b>${s.id}</b> · PIN <b>${esc(s.pin)}</b></div>
+    <div class="sec-title" style="margin-top:14px">Jadwal mendatang (${up.length})</div>${up.slice(0, 6).map(x => sesiLi(x, 'siswa')).join('') || '<div class="empty">Tidak ada</div>'}`,
+    `<button class="btn wa" onclick="openWa('${esc(s.wa)}', aksesText('${s.id}'))">${ic('wa')} Kirim akses</button><div class="spacer"></div><button class="btn" onclick="closeModal(true);formBookAdmin('${s.id}')">${ic('plus')} Buat jadwal</button>`, true);
+}
+function aksesText(id) { const s = siswaById(id), st = DB.settings; return `Halo ${s.namaWali} 👋\n\nAkun portal ${s.nama} di ${st.namaLembaga}:\n🆔 ID: *${s.id}*\n🔑 PIN: *${s.pin}*\n\nLewat portal Anda bisa memesan kelas, masuk Google Meet, melihat laporan tutor & membayar tagihan.\n_${st.namaLembaga}_`; }
+
+/* ---------- DATA TUTOR ---------- */
+PAGES.tutor = () => {
+  const f = S.f.tst || 'Aktif', list = D('tutor').filter(t => f === 'Semua' || t.status === f), m = thisMonth();
+  return `<div class="card"><div class="card-head">${mChips('tst', [['Aktif', 'Aktif'], ['Menunggu', `Menunggu verifikasi (${D('tutor').filter(t => t.status === 'Menunggu').length})`], ['Nonaktif', 'Nonaktif'], ['Semua', 'Semua']], f, 'renderPage(false)')}<div class="spacer"></div><button class="btn" onclick="formTutor()">${ic('plus')} Tambah tutor</button></div>
+    <div class="table-wrap">${list.length ? `<table class="t"><thead><tr><th>Tutor</th><th>Jenjang</th><th>Mapel</th><th class="c">Jam kerja</th><th class="c">Sesi bln ini</th><th>Status</th><th></th></tr></thead><tbody>
+    ${list.map(t => `<tr><td><div class="who">${av(t.nama, 'violet')}<div><b>${esc(t.nama)}</b><br><span class="small muted">${t.id} · ${esc(t.pendidikan || '')}</span></div></div></td>
+      <td>${t.jenjang.map(jBadge).join(' ')}</td><td class="small">${t.mapel.map(esc).join(', ')}</td>
+      <td class="c"><button class="btn sm ghost" onclick="lihatJam('${t.id}')">${ic('calendar')} ${nSlots(t.jadwal)} jam</button></td>
+      <td class="c num">${feeSesi(t.id, m).length}</td><td>${stBadge(t.status)}</td>
+      <td class="nowrap">${t.status === 'Menunggu' ? `<button class="btn sm green" onclick="approveTutor('${t.id}')">${ic('ok')} Verifikasi</button>` : ''}<button class="icon-btn" title="Ubah" onclick="formTutor('${t.id}')">${ic('edit')}</button><button class="icon-btn danger" title="Hapus" onclick="delTutor('${t.id}')">${ic('trash')}</button></td></tr>`).join('')}
+    </tbody></table>` : '<div class="empty">Tidak ada tutor</div>'}</div></div>`;
+};
+function approveTutor(id) { const t = tutorById(id); t.status = 'Aktif'; save(); toast(`${t.nama} terverifikasi — sudah bisa dipesan siswa`); renderPage(false); }
+function lihatJam(id) { const t = tutorById(id); modal(`Jam kerja — ${esc(t.nama)}`, `<div class="legend-row" style="margin-bottom:8px"><span><i style="background:var(--teal)"></i>Tersedia</span><span><i style="background:var(--violet)"></i>Sudah dipesan</span></div>${availGrid(t.jadwal || {}, bookedSlots(id), false)}<p class="small muted" style="margin-top:8px">${nSlots(t.jadwal)} jam / minggu · Meet: ${esc(t.meet)}</p>`, '', true); }
+function formTutor(id) {
+  const t = id ? tutorById(id) : { jenjang: [], mapel: [], status: 'Aktif', pin: rand4(), meet: genMeet() };
+  modal(id ? 'Ubah data tutor' : 'Tambah tutor', `<form id="fT" class="form-grid" onsubmit="event.preventDefault();saveTutor('${id || ''}')">
+    ${fld('Nama', 'nama', t.nama, 'full', true)}${fld('No. WhatsApp', 'wa', t.wa, '', true, 'tel')}${fld('Email', 'email', t.email, '', true, 'email')}
+    ${fld('Pendidikan', 'pendidikan', t.pendidikan, 'full')}
+    <div class="field full"><label>Jenjang</label>${ckGroup('jenjang', JENJANG, t.jenjang)}</div>
+    <div class="field full"><label>Mata pelajaran</label>${ckGroup('mapel', allMapel(), t.mapel)}</div>
+    ${area('Perkenalan', 'bio', t.bio, 'full')}${fld('Link Google Meet', 'meet', t.meet, 'full', true, 'url')}
+    ${fld('Rekening', 'rekening', t.rekening, 'full')}${fld('PIN login', 'pin', t.pin, '', true)}${sel('Status', 'status', ['Aktif', 'Menunggu', 'Nonaktif'], t.status)}
+  </form>`, `<button class="btn ghost" onclick="closeModal()">Batal</button><button class="btn" onclick="$('#fT').requestSubmit()">${ic('ok')} Simpan</button>`, true);
+}
+function saveTutor(id) {
+  const form = $('#fT'), f = formData(form), fd = new FormData(form); f.jenjang = fd.getAll('jenjang'); f.mapel = fd.getAll('mapel');
+  if (!f.jenjang.length || !f.mapel.length) return toast('Pilih minimal 1 jenjang & 1 mapel', true);
+  if (id) Object.assign(tutorById(id), f); else D('tutor').push({ id: nextId('T', D('tutor'), 2), ...f, jadwal: {}, tglDaftar: todayStr() });
+  save(); closeModal(); toast('Data tutor tersimpan'); renderPage(false);
+}
+function delTutor(id) { const n = D('sesi').filter(x => x.tutorId === id && upcoming(x)).length; confirmBox(`Hapus tutor <b>${esc(tutorById(id).nama)}</b>?${n ? ` <br><b>${n} kelas mendatang</b> perlu dialihkan ke tutor lain lewat menu Jadwal Kelas.` : ''}`, () => { DB.tutor = D('tutor').filter(t => t.id !== id); save(); toast('Tutor dihapus'); renderPage(false); }); }
+
+/* ---------- LAPORAN ---------- */
+PAGES.laporan = () => {
+  const m = S.f.lm || thisMonth(), g = S.f.lg || '', q = (S.f.lq || '').toLowerCase();
+  const list = D('laporan').filter(l => l.tanggal.startsWith(m) && (!g || l.tutorId === g) && siswaById(l.siswaId).nama.toLowerCase().includes(q)).sort(byDateDesc);
+  const h = list.filter(l => l.kehadiran === 'Hadir');
+  return `<div class="grid g3 keep"><div class="stat bg-teal"><span class="lbl">Laporan</span><span class="val num">${list.length}</span></div><div class="stat bg-sky"><span class="lbl">Rata-rata nilai</span><span class="val num">${avg(h, l => l.nilai) || '-'}</span></div><div class="stat bg-coral"><span class="lbl">Tidak hadir</span><span class="val num">${list.length - h.length}</span></div></div>
+  <div class="card"><div class="card-head"><select class="input" style="max-width:180px" onchange="S.f.lm=this.value;renderPage(false)">${monthOptions(m, 5)}</select><select class="input" style="max-width:200px" onchange="S.f.lg=this.value;renderPage(false)">${opts([['', 'Semua tutor'], ...D('tutor').map(t => [t.id, t.nama])], g)}</select>
+    <div class="search">${ic('search')}<input class="input" placeholder="Cari siswa…" value="${esc(S.f.lq || '')}" onchange="S.f.lq=this.value;renderPage(false)"></div></div>
+    <div class="table-wrap">${list.length ? `<table class="t"><thead><tr><th>Tanggal</th><th>Siswa</th><th>Mapel</th><th>Tutor</th><th>Materi</th><th>Nilai</th></tr></thead><tbody>
+    ${list.map(l => `<tr style="cursor:pointer" onclick="viewLaporan('${l.id}')"><td class="nowrap">${fmtDate(l.tanggal)}</td><td><b>${esc(siswaById(l.siswaId).nama)}</b></td><td>${esc(l.mapel)}</td><td>${esc(tutorById(l.tutorId).nama)}</td><td class="small">${esc(l.materi)}</td><td>${l.kehadiran === 'Hadir' ? scoreBar(l.nilai) : '<span class="badge b-red">Absen</span>'}</td></tr>`).join('')}
+    </tbody></table>` : '<div class="empty">Belum ada laporan</div>'}</div></div>`;
+};
+
+/* ---------- PEMBAYARAN SISWA (khusus admin & owner) ---------- */
+PAGES.bayar = () => {
+  const n = D('bayar').filter(p => p.status === 'menunggu').length;
+  return `<div class="row"><span class="lock">${ic('lock')} Data pembayaran hanya bisa diakses Admin & Owner — tidak tampil di portal tutor</span></div>
+  <div class="row">${tabsHTML('by', [['konfirmasi', `Konfirmasi${n ? ` (${n})` : ''}`], ['tagihan', 'Tagihan & Invoice'], ['akumulasi', 'Akumulasi Bulanan'], ['riwayat', 'Riwayat Pembayaran']], 'konfirmasi')}</div>
+  <div id="tb-by" class="tab-body">${TABFN.by(S.tab.by)}</div>`;
+};
+TABFN.by = k => ({ konfirmasi: byKonfirmasi, tagihan: byTagihan, akumulasi: byAkumulasi, riwayat: byRiwayat })[k]();
+function byKonfirmasi() {
+  const list = D('bayar').filter(p => p.status === 'menunggu').sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+  return `<div class="card"><div class="card-head"><h3>Pembayaran menunggu konfirmasi</h3></div>
+    ${list.map(p => { const s = siswaById(p.siswaId); return `<div class="li">${av(s.nama, 'amber')}<div class="meta"><b>${esc(s.nama)} · ${rp(p.nominal)}</b><span class="small muted">${p.id} · ${fmtDate(p.tanggal)} · ${esc(p.metode)} · ${p.tagihanIds.join(', ')}</span></div>
+      <button class="btn sm ghost" onclick="showBukti('${p.id}')">${ic('eye')} Bukti</button><button class="btn sm ghost" onclick="tolakBayar('${p.id}')">Tolak</button><button class="btn sm green" onclick="confirmBayar('${p.id}')">${ic('ok')} Konfirmasi</button></div>`; }).join('') || '<div class="empty">✨ Tidak ada pembayaran yang menunggu</div>'}</div>`;
+}
+function byTagihan() {
+  const f = S.f.tf || 'open', m = S.f.tm || 'all', q = (S.f.tq || '').toLowerCase();
+  const list = D('tagihan').filter(t => { const st = tStatus(t); return (f === 'all' || (f === 'open' ? st !== 'lunas' : st === f)) && (m === 'all' || t.bulan === m) && siswaById(t.siswaId).nama.toLowerCase().includes(q); }).sort((a, b) => b.tanggal.localeCompare(a.tanggal) || b.id.localeCompare(a.id));
+  const months = [...new Set(D('tagihan').map(t => t.bulan))].sort().reverse();
+  return `<div class="card"><div class="card-head">${mChips('tf', [['open', 'Belum lunas'], ['menunggu', 'Menunggu'], ['lunas', 'Lunas'], ['all', 'Semua']], f, "refreshTab('by')")}
+      <select class="input" style="max-width:170px" onchange="S.f.tm=this.value;refreshTab('by')">${opts([['all', 'Semua bulan'], ...months.map(x => [x, fmtMonth(x)])], m)}</select>
+      <div class="search">${ic('search')}<input class="input" placeholder="Cari siswa…" value="${esc(S.f.tq || '')}" onchange="S.f.tq=this.value;refreshTab('by')"></div>
+      <div class="spacer"></div><button class="btn sm ghost" onclick="reminderAll()">${ic('wa')} Pengingat massal</button></div>
+    <div class="table-wrap">${list.length ? `<table class="t"><thead><tr><th>No. Invoice</th><th>Siswa</th><th>Keterangan</th><th>Jatuh tempo</th><th class="r">Nominal</th><th>Status</th><th></th></tr></thead><tbody>
+    ${list.slice(0, 120).map(t => { const s = siswaById(t.siswaId), st = tStatus(t); return `<tr class="${st === 'belum' && todayStr() > t.jatuhTempo ? 'unpaid' : ''}"><td class="nowrap small"><b>${t.id}</b></td><td><b>${esc(s.nama)}</b><br><span class="small muted">${esc(s.jenjang)}</span></td><td class="small">${tagihanDesc(t)}</td><td class="nowrap small">${fmtDate(t.jatuhTempo)}</td><td class="r num"><b>${rp(t.nominal)}</b></td><td>${tBadge(t)}</td>
+      <td class="nowrap"><button class="icon-btn" title="Invoice" onclick="showInvoice('${t.id}')">${ic('file')}</button>${st === 'belum' ? `<button class="icon-btn" title="Kirim pengingat WA" onclick="invWa('${t.id}')">${ic('wa')}</button><button class="icon-btn danger" title="Hapus" onclick="delTagihan('${t.id}')">${ic('trash')}</button>` : ''}</td></tr>`; }).join('')}
+    </tbody></table>` : '<div class="empty">Tidak ada tagihan</div>'}</div>
+    <p class="legend" style="margin-top:8px">Siswa “per sesi” otomatis mendapat tagihan setiap tutor mengirim laporan (siswa hadir). Siswa “bulanan” ditagih lewat tab Akumulasi Bulanan.</p></div>`;
+}
+function byAkumulasi() {
+  const m = S.f.am || thisMonth(), b = billedSet();
+  const rows = D('siswa').map(s => {
+    const done = D('sesi').filter(x => x.siswaId === s.id && billable(x) && x.tanggal.startsWith(m));
+    const ts = D('tagihan').filter(t => t.siswaId === s.id && t.bulan === m);
+    const by = st => sum(ts.filter(t => tStatus(t) === st), t => t.nominal);
+    const unb = done.filter(x => !b.has(x.id));
+    return { s, n: done.length, total: sum(done, x => x.harga), lunas: by('lunas'), tunggu: by('menunggu'), belum: by('belum'), unb: sum(unb, x => x.harga), nUnb: unb.length };
+  }).filter(r => r.n || r.lunas || r.belum || r.tunggu);
+  const T = k => sum(rows, r => r[k]), nb = rows.filter(r => r.s.modeBayar === 'bulanan' && r.nUnb).length;
+  return `<div class="grid g4"><div class="stat bg-teal"><span class="lbl">Total biaya sesi</span><span class="val num" style="font-size:20px">${rp(T('total'))}</span><span class="sub">${T('n')} sesi selesai</span></div><div class="stat bg-green"><span class="lbl">Lunas</span><span class="val num" style="font-size:20px">${rp(T('lunas'))}</span></div><div class="stat bg-coral"><span class="lbl">Ditagih, belum lunas</span><span class="val num" style="font-size:20px">${rp(T('belum') + T('tunggu'))}</span></div><div class="stat bg-sky"><span class="lbl">Belum ditagihkan</span><span class="val num" style="font-size:20px">${rp(T('unb'))}</span></div></div>
+  <div class="card"><div class="card-head"><h3>Akumulasi per siswa</h3><select class="input" style="max-width:180px" onchange="S.f.am=this.value;refreshTab('by')">${monthOptions(m, 5)}</select><div class="spacer"></div><button class="btn" ${nb ? '' : 'disabled'} onclick="genBulanan('${m}')">${ic('file')} Buat tagihan bulanan (${nb})</button></div>
+    <div class="table-wrap">${rows.length ? `<table class="t"><thead><tr><th>Siswa</th><th>Bayar</th><th class="c">Sesi</th><th class="r">Total</th><th class="r">Lunas</th><th class="r">Menunggu</th><th class="r">Belum lunas</th><th class="r">Belum ditagih</th><th></th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td><b>${esc(r.s.nama)}</b><br><span class="small muted">${r.s.id} · ${esc(r.s.jenjang)}</span></td><td><span class="badge ${r.s.modeBayar === 'sesi' ? 'b-sky' : 'b-violet'}">${r.s.modeBayar === 'sesi' ? 'Per sesi' : 'Bulanan'}</span></td><td class="c num">${r.n}</td><td class="r num"><b>${rp(r.total)}</b></td><td class="r num" style="color:var(--green-d)">${r.lunas ? rp(r.lunas) : '-'}</td><td class="r num" style="color:var(--amber-d)">${r.tunggu ? rp(r.tunggu) : '-'}</td><td class="r num" style="color:var(--coral-d)">${r.belum ? rp(r.belum) : '-'}</td><td class="r num">${r.unb ? rp(r.unb) : '-'}</td>
+      <td>${r.nUnb ? `<button class="btn sm ghost" onclick="buatTagihan('${r.s.id}','${m}')">Tagihkan</button>` : ''}</td></tr>`).join('')}
+      <tr><td colspan="2"><b>Total</b></td><td class="c num"><b>${T('n')}</b></td><td class="r num"><b>${rp(T('total'))}</b></td><td class="r num"><b>${rp(T('lunas'))}</b></td><td class="r num"><b>${rp(T('tunggu'))}</b></td><td class="r num"><b>${rp(T('belum'))}</b></td><td class="r num"><b>${rp(T('unb'))}</b></td><td></td></tr>
+    </tbody></table>` : '<div class="empty">Belum ada sesi selesai di bulan ini</div>'}</div></div>`;
+}
+function buatTagihan(sid, m) { const l = unbilled(sid, m); if (!l.length) return; const t = mkTagihanBulan(sid, m, l); D('tagihan').push(t); save(); toast(`Tagihan ${t.id} dibuat · ${rp(t.nominal)}`); refreshTab('by'); }
+function genBulanan(m) {
+  const list = D('siswa').filter(s => s.modeBayar === 'bulanan').map(s => [s, unbilled(s.id, m)]).filter(x => x[1].length);
+  confirmBox(`Buat <b>${list.length} tagihan bulanan</b> ${fmtMonth(m)} senilai <b>${rp(sum(list, x => sum(x[1], y => y.harga)))}</b>?${m === thisMonth() ? '<br><span class="small muted">Bulan ini belum selesai — sesi setelah hari ini akan masuk tagihan susulan.</span>' : ''}`, () => {
+    list.forEach(([s, l]) => D('tagihan').push(mkTagihanBulan(s.id, m, l))); save(); toast(`${list.length} tagihan bulanan dibuat`); refreshTab('by');
+  }, 'Ya, buat tagihan', 'green');
+}
+function byRiwayat() {
+  const list = D('bayar').filter(p => p.status !== 'menunggu').sort((a, b) => b.tanggal.localeCompare(a.tanggal)).slice(0, 150);
+  return `<div class="card"><div class="table-wrap">${list.length ? `<table class="t"><thead><tr><th>Tanggal</th><th>ID</th><th>Siswa</th><th>Metode</th><th class="c">Tagihan</th><th class="r">Nominal</th><th>Status</th><th></th></tr></thead><tbody>
+    ${list.map(p => `<tr><td class="nowrap">${fmtDate(p.tanggal)}</td><td class="small">${p.id}</td><td><b>${esc(siswaById(p.siswaId).nama)}</b></td><td>${esc(p.metode)}</td><td class="c num">${p.tagihanIds.length}</td><td class="r num"><b>${rp(p.nominal)}</b></td><td>${pBadge(p)}</td><td><button class="icon-btn" title="Bukti" onclick="showBukti('${p.id}')">${ic('eye')}</button></td></tr>`).join('')}
+  </tbody></table>` : '<div class="empty">Belum ada riwayat</div>'}</div></div>`;
+}
+function confirmBayar(id) { const p = byId('bayar', id); p.status = 'lunas'; p.tglKonfirmasi = todayStr(); save(); closeModal(true); toast(`Pembayaran ${siswaById(p.siswaId).nama} dikonfirmasi ✓`); renderPage(false); }
+function tolakBayar(id) { confirmBox('Tolak pembayaran ini? Tagihan kembali berstatus belum dibayar.', () => { byId('bayar', id).status = 'ditolak'; save(); toast('Pembayaran ditolak'); renderPage(false); }, 'Ya, tolak'); }
+function showBukti(id) {
+  const p = byId('bayar', id), s = siswaById(p.siswaId), img = S.buktiPrev[id];
+  modal('Bukti pembayaran', `${img ? `<img src="${img}" style="max-width:100%;border-radius:12px">` : `<div class="mock-proof"><b>${esc(p.metode)} berhasil</b><span>Dari: ${esc(s.namaWali || s.nama)}</span><span>Ke: ${esc(DB.settings.namaLembaga)}</span><span>Nominal: <b>${rp(p.nominal)}</b></span><span>Tanggal: ${fmtDateLong(p.tanggal)}</span><span class="small muted">File: ${esc(p.bukti)} (contoh demo)</span></div>`}
+    <p class="small muted" style="margin-top:10px">${p.id} · ${esc(s.nama)} · ${p.tagihanIds.join(', ')}</p>`,
+    p.status === 'menunggu' ? `<button class="btn ghost" onclick="closeModal(true);tolakBayar('${id}')">Tolak</button><button class="btn green" onclick="confirmBayar('${id}')">${ic('ok')} Konfirmasi lunas</button>` : pBadge(p));
+}
+function delTagihan(id) { confirmBox(`Hapus tagihan <b>${id}</b>? Sesinya akan kembali ke status “belum ditagih”.`, () => { DB.tagihan = D('tagihan').filter(t => t.id !== id); save(); toast('Tagihan dihapus'); refreshTab('by'); }); }
+function invWaText(t) { const s = siswaById(t.siswaId), st = DB.settings; return `Halo ${s.namaWali} 👋\n\nTagihan les ${s.nama}:\n🧾 ${t.id}\n📚 ${tagihanDesc(t).replace(/&amp;/g, '&')}\n💰 *${rp(t.nominal)}*\n📅 Jatuh tempo ${fmtDateLong(t.jatuhTempo)}\n\nPembayaran bisa langsung di portal (menu Tagihan) atau transfer ke ${st.rekening}.\nTerima kasih 🙏\n_${st.namaLembaga}_`; }
+function invWa(id) { const t = byId('tagihan', id); openWa(siswaById(t.siswaId).wa, invWaText(t)); }
+function reminderAll() {
+  const list = D('tagihan').filter(t => tStatus(t) === 'belum');
+  if (!list.length) return toast('Tidak ada tagihan yang belum dibayar');
+  modal('Pengingat tagihan', `<p class="small muted" style="margin-bottom:8px">Klik untuk membuka WhatsApp per wali:</p>${list.map(t => { const s = siswaById(t.siswaId); return `<div class="li"><div class="meta"><b>${esc(s.nama)}</b><span class="small muted">${tagihanDesc(t)} · ${rp(t.nominal)}</span></div><button class="btn sm wa" onclick="invWa('${t.id}')">${ic('wa')} Kirim</button></div>`; }).join('')}`);
+}
+function invoiceHtml(t) {
+  const s = siswaById(t.siswaId), st = DB.settings, stt = tStatus(t), list = t.sesiIds.map(i => byId('sesi', i)).filter(Boolean);
+  return `<div class="inv"><div class="inv-h">${LOGO}<div style="flex:1"><h2>${esc(st.namaLembaga)}</h2><div class="small muted">${esc(st.tagline)} · WA ${esc(st.noWa)}</div></div><div style="text-align:right"><b>${stt === 'lunas' ? 'KWITANSI' : 'INVOICE'}</b><div class="small muted">${t.id}</div></div></div>
+    <span class="stamp ${stt === 'lunas' ? 'paid' : stt === 'menunggu' ? 'wait' : 'unpaid'}">${stt === 'lunas' ? 'LUNAS' : stt === 'menunggu' ? 'DIPROSES' : 'BELUM BAYAR'}</span>
+    <table><tr><td style="width:50%"><span class="small muted">Ditagihkan kepada</span><br><b>${esc(s.namaWali)}</b><br>${esc(s.nama)} · ${esc(s.jenjang)} ${esc(s.kelas)}</td><td><span class="small muted">Periode</span><br><b>${t.jenis === 'sesi' ? 'Per sesi' : fmtMonth(t.bulan)}</b><br><span class="small muted">Jatuh tempo ${fmtDateLong(t.jatuhTempo)}</span></td></tr></table>
+    <table style="margin-top:14px"><tr><td class="small muted">Tanggal</td><td class="small muted">Kelas</td><td class="small muted">Tutor</td><td class="small muted" style="text-align:right">Biaya</td></tr>
+    ${list.map(x => `<tr class="line"><td>${fmtDate(x.tanggal)} ${x.jam}</td><td>${esc(x.mapel)}</td><td>${esc(tutorById(x.tutorId).nama)}</td><td style="text-align:right">${rp(x.harga)}</td></tr>`).join('')}
+    <tr class="line"><td colspan="3"><b>Total</b></td><td style="text-align:right" class="tot">${rp(t.nominal)}</td></tr></table>
+    <p class="small muted" style="margin-top:14px">Pembayaran: portal siswa (Transfer / QRIS / E-Wallet) · ${esc(st.rekening)}</p></div>`;
+}
+function showInvoice(id) { const t = byId('tagihan', id); modal('Invoice', invoiceHtml(t), `<button class="btn ghost" onclick="printHtml($('#modal .inv').outerHTML,'${t.id}')">${ic('print')} Cetak / PDF</button>${tStatus(t) === 'belum' ? `<button class="btn wa" onclick="invWa('${t.id}')">${ic('wa')} Kirim ke WA</button>` : ''}`, true); }
+
+/* ---------- FEE TUTOR ---------- */
+PAGES.fee = () => {
+  const m = S.f.fm || addMonths(thisMonth(), -1);
+  const rows = D('tutor').map(t => { const ls = feeSesi(t.id, m); return { t, ls, total: sum(ls, x => x.fee), po: payoutOf(t.id, m) }; }).filter(r => r.ls.length || r.po);
+  const tot = sum(rows, r => r.total), paid = sum(rows.filter(r => r.po), r => r.po.total);
+  return `<div class="row"><span class="lock">${ic('lock')} Fee tutor hanya terlihat oleh tutor ybs, Admin & Owner — tidak tampil di portal siswa</span></div>
+  <div class="grid g3 keep"><div class="stat bg-violet"><span class="lbl">Total fee ${fmtMonth(m)}</span><span class="val num" style="font-size:20px">${rp(tot)}</span><span class="sub">${sum(rows, r => r.ls.length)} sesi</span></div><div class="stat bg-green"><span class="lbl">Sudah dicairkan</span><span class="val num" style="font-size:20px">${rp(paid)}</span></div><div class="stat bg-coral"><span class="lbl">Belum dicairkan</span><span class="val num" style="font-size:20px">${rp(tot - paid)}</span></div></div>
+  <div class="card"><div class="card-head"><h3>Fee per tutor</h3><select class="input" style="max-width:180px" onchange="S.f.fm=this.value;renderPage(false)">${monthOptions(m, 5)}</select></div>
+    <div class="table-wrap">${rows.length ? `<table class="t"><thead><tr><th>Tutor</th><th class="c">Sesi</th><th class="r">Total fee</th><th>Rekening</th><th>Status</th><th></th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td><div class="who">${av(r.t.nama, 'violet')}<b>${esc(r.t.nama)}</b></div></td><td class="c num">${r.ls.length}</td><td class="r num"><b>${rp(r.total)}</b></td><td class="small">${esc(r.t.rekening || '-')}</td>
+      <td>${r.po ? `<span class="badge b-green">✓ Dibayar ${fmtDate(r.po.tglBayar)}</span>` : '<span class="badge b-amber">Belum</span>'}</td>
+      <td class="nowrap"><button class="icon-btn" title="Rincian" onclick="rincianFee('${r.t.id}','${m}')">${ic('eye')}</button>${r.po ? `<button class="icon-btn" title="Slip WA" onclick="slipWa('${r.po.id}')">${ic('wa')}</button><button class="icon-btn danger" title="Batalkan" onclick="undoFee('${r.po.id}')">${ic('x')}</button>` : `<button class="btn sm green" onclick="payFee('${r.t.id}','${m}')">${ic('ok')} Tandai dibayar</button>`}</td></tr>`).join('')}
+    </tbody></table>` : '<div class="empty">Belum ada sesi selesai di bulan ini</div>'}</div></div>`;
+};
+function rincianFee(tid, m) { const t = tutorById(tid), ls = feeSesi(tid, m); modal(`Rincian fee — ${esc(t.nama)}`, `<p class="small muted" style="margin-bottom:8px">${fmtMonth(m)} · ${ls.length} sesi</p><div class="table-wrap"><table class="t"><thead><tr><th>Tanggal</th><th>Siswa</th><th>Jenjang</th><th>Mapel</th><th class="r">Fee</th></tr></thead><tbody>${ls.map(x => `<tr><td class="nowrap">${fmtDate(x.tanggal)} ${x.jam}</td><td>${esc(siswaById(x.siswaId).nama)}</td><td>${jBadge(x.jenjang)}</td><td>${esc(x.mapel)}</td><td class="r num">${rp(x.fee)}</td></tr>`).join('')}<tr><td colspan="4"><b>Total</b></td><td class="r num"><b>${rp(sum(ls, x => x.fee))}</b></td></tr></tbody></table></div>`, '', true); }
+function payFee(tid, m) { const ls = feeSesi(tid, m), t = tutorById(tid); confirmBox(`Tandai fee <b>${esc(t.nama)}</b> ${fmtMonth(m)} sebesar <b>${rp(sum(ls, x => x.fee))}</b> sudah dibayar?`, () => { D('payout').push({ id: uid('P'), tutorId: tid, bulan: m, sesi: ls.length, total: sum(ls, x => x.fee), tglBayar: todayStr() }); save(); toast('Fee tercatat dibayar'); renderPage(false); }, 'Ya, sudah dibayar', 'green'); }
+function undoFee(id) { confirmBox('Batalkan catatan pencairan fee ini?', () => { DB.payout = D('payout').filter(p => p.id !== id); save(); toast('Pencairan dibatalkan'); renderPage(false); }, 'Ya, batalkan'); }
+function slipWa(id) { const p = byId('payout', id), t = tutorById(p.tutorId); openWa(t.wa, `Halo ${t.nama} 👋\n\nSlip fee mengajar ${fmtMonth(p.bulan)}:\n📚 ${p.sesi} sesi\n💰 Total: *${rp(p.total)}*\n✅ Dicairkan ${fmtDateLong(p.tglBayar)} ke ${t.rekening || '-'}\n\nTerima kasih atas dedikasinya 🙏\n_${DB.settings.namaLembaga}_`); }
+
+/* ---------- HARGA & FEE ---------- */
+PAGES.tarif = () => `<div class="card"><div class="card-head"><h3>Harga siswa & fee tutor per sesi</h3><div class="spacer"></div>${isOwner() ? '' : `<span class="lock">${ic('lock')} Hanya Owner yang bisa mengubah</span>`}</div>
+  <div class="table-wrap"><table class="t"><thead><tr><th>Jenjang</th><th class="r">Harga siswa</th><th class="r">Fee tutor</th><th class="r">Margin</th><th>Mata pelajaran</th><th></th></tr></thead><tbody>
+  ${D('tarif').map(t => `<tr><td>${jBadge(t.jenjang)}</td><td class="r num"><b>${rp(t.harga)}</b></td><td class="r num">${rp(t.fee)}</td><td class="r num">${rp(t.harga - t.fee)} <span class="small muted">(${t.harga ? Math.round((t.harga - t.fee) / t.harga * 100) : 0}%)</span></td><td class="small">${t.mapel.map(esc).join(', ')}</td><td>${isOwner() ? `<button class="icon-btn" onclick="formTarif('${t.jenjang}')">${ic('edit')}</button>` : ''}</td></tr>`).join('')}
+  </tbody></table></div>
+  <div class="grid g2" style="margin-top:14px"><div class="note"><div class="k">Yang dilihat siswa</div>Hanya kolom <b>harga siswa</b> (di beranda publik, saat daftar & memesan kelas).</div><div class="note"><div class="k">Yang dilihat tutor</div>Hanya kolom <b>fee tutor</b> (saat daftar & di menu Fee Saya).</div></div>
+  <p class="legend" style="margin-top:10px">Perubahan harga/fee berlaku untuk kelas yang dipesan setelahnya — kelas yang sudah terjadwal tetap memakai harga lama.</p></div>`;
+function formTarif(j) {
+  const t = tarifJ(j);
+  modal(`Tarif ${esc(j)}`, `<form id="fTr" class="form-grid" onsubmit="event.preventDefault();saveTarif('${j}')">${fld('Harga siswa / sesi', 'harga', t.harga, '', true, 'number')}${fld('Fee tutor / sesi', 'fee', t.fee, '', true, 'number')}${fld('Mata pelajaran (pisahkan dengan koma)', 'mapel', t.mapel.join(', '), 'full', true)}</form>`,
+    `<button class="btn ghost" onclick="closeModal()">Batal</button><button class="btn" onclick="$('#fTr').requestSubmit()">${ic('ok')} Simpan</button>`);
+}
+function saveTarif(j) { const t = tarifJ(j), f = formData($('#fTr')); t.harga = Number(f.harga) || 0; t.fee = Number(f.fee) || 0; t.mapel = f.mapel.split(',').map(x => x.trim()).filter(Boolean); save(); closeModal(); toast('Tarif tersimpan'); renderPage(false); }
+
+/* ---------- KEUANGAN (owner) ---------- */
+PAGES.keuangan = () => {
+  const m = S.f.km || thisMonth(), fm = finMonth(m), pu = piutang();
+  const ms = []; for (let i = 5; i >= 0; i--) ms.push(addMonths(thisMonth(), -i));
+  const F = ms.map(x => ({ m: x, ...finMonth(x) })), mx = Math.max(1, ...F.map(f => f.omzet));
+  const byJ = JENJANG.map(j => { const l = fm.done.filter(x => x.jenjang === j); return { j, n: l.length, omzet: sum(l, x => x.harga), fee: sum(l, x => x.fee) }; });
+  const byT = D('tutor').map(t => { const l = fm.done.filter(x => x.tutorId === t.id); return { t, n: l.length, omzet: sum(l, x => x.harga), fee: sum(l, x => x.fee) }; }).filter(r => r.n).sort((a, b) => b.omzet - a.omzet);
+  return `<div class="card-head" style="margin:0"><select class="input" style="max-width:200px" onchange="S.f.km=this.value;renderPage(false)">${monthOptions(m, 5)}</select><div class="spacer"></div><span class="lock">${ic('lock')} Khusus Owner</span></div>
+  <div class="grid g4">
+    <div class="stat bg-green"><span class="lbl">Omzet (sesi selesai)</span><span class="val num" style="font-size:21px">${rp(fm.omzet)}</span><span class="sub">${fm.done.length} sesi</span></div>
+    <div class="stat bg-teal"><span class="lbl">Kas masuk</span><span class="val num" style="font-size:21px">${rp(fm.kas)}</span><span class="sub">pembayaran dikonfirmasi</span></div>
+    <div class="stat bg-violet"><span class="lbl">Fee tutor</span><span class="val num" style="font-size:21px">${rp(fm.fee)}</span><span class="sub">${fm.omzet ? Math.round(fm.fee / fm.omzet * 100) : 0}% dari omzet</span></div>
+    <div class="stat bg-sky"><span class="lbl">Margin kotor</span><span class="val num" style="font-size:21px">${rp(fm.margin)}</span><span class="sub">${fm.omzet ? Math.round(fm.margin / fm.omzet * 100) : 0}%</span></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><div class="card-head"><h3>6 bulan terakhir</h3><div class="spacer"></div><div class="legend-row"><span><i style="background:var(--teal)"></i>Omzet</span><span><i style="background:var(--violet)"></i>Fee tutor</span></div></div>
+      <div class="bars">${F.map(f => `<div class="bc"><div class="pair"><i title="Omzet ${rp(f.omzet)}" style="height:${f.omzet / mx * 100}%;background:var(--teal)"></i><i title="Fee ${rp(f.fee)}" style="height:${f.fee / mx * 100}%;background:var(--violet)"></i></div></div>`).join('')}</div>
+      <div class="bars-x">${F.map(f => `<span>${BULAN[+f.m.slice(5) - 1].slice(0, 3)}</span>`).join('')}</div></div>
+    <div class="card"><div class="card-head"><h3>Piutang & tagihan</h3></div>
+      <div class="li"><div class="meta"><b>Tagihan belum lunas</b><span class="small muted">${pu.n} tagihan (termasuk menunggu konfirmasi)</span></div><b class="num" style="color:var(--coral-d)">${rp(pu.tagihan)}</b></div>
+      <div class="li"><div class="meta"><b>Sesi selesai belum ditagihkan</b><span class="small muted">siswa mode bulanan, menunggu tagihan akhir bulan</span></div><b class="num">${rp(pu.unbilled)}</b></div>
+      <div class="li"><div class="meta"><b>Fee tutor belum dicairkan</b><span class="small muted">${fmtMonth(addMonths(thisMonth(), -1))}</span></div><b class="num" style="color:var(--violet-d)">${rp(sum(D('tutor'), t => payoutOf(t.id, addMonths(thisMonth(), -1)) ? 0 : sum(feeSesi(t.id, addMonths(thisMonth(), -1)), x => x.fee)))}</b></div>
+      <div class="row" style="margin-top:10px"><button class="btn sm ghost" onclick="S.tab.by='akumulasi';go('bayar')">Akumulasi bulanan</button><button class="btn sm ghost" onclick="go('fee')">Fee tutor</button></div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><div class="card-head"><h3>Per jenjang — ${fmtMonth(m)}</h3></div><div class="table-wrap"><table class="t"><thead><tr><th>Jenjang</th><th class="c">Sesi</th><th class="r">Omzet</th><th class="r">Fee</th><th class="r">Margin</th></tr></thead><tbody>
+      ${byJ.map(r => `<tr><td>${jBadge(r.j)}</td><td class="c num">${r.n}</td><td class="r num">${rp(r.omzet)}</td><td class="r num">${rp(r.fee)}</td><td class="r num"><b>${rp(r.omzet - r.fee)}</b></td></tr>`).join('')}</tbody></table></div></div>
+    <div class="card"><div class="card-head"><h3>Per tutor — ${fmtMonth(m)}</h3></div><div class="table-wrap"><table class="t"><thead><tr><th>Tutor</th><th class="c">Sesi</th><th class="r">Omzet</th><th class="r">Fee</th><th class="r">Margin</th></tr></thead><tbody>
+      ${byT.map(r => `<tr><td>${esc(r.t.nama)}</td><td class="c num">${r.n}</td><td class="r num">${rp(r.omzet)}</td><td class="r num">${rp(r.fee)}</td><td class="r num"><b>${rp(r.omzet - r.fee)}</b></td></tr>`).join('') || '<tr><td colspan="5"><div class="empty">Belum ada sesi</div></td></tr>'}</tbody></table></div></div>
+  </div>`;
+};
+
+/* ---------- PENGATURAN ---------- */
+PAGES.pengaturan = () => {
+  const s = DB.settings;
+  return `<div class="card"><h3>Identitas & pembayaran</h3><form id="fSet" class="form-grid" onsubmit="event.preventDefault();saveSettings()">
+    ${fld('Nama lembaga', 'namaLembaga', s.namaLembaga, 'full', true)}${fld('Tagline', 'tagline', s.tagline, 'full')}
+    ${fld('No. WhatsApp admin', 'noWa', s.noWa)}${fld('Email', 'email', s.email)}
+    ${fld('Rekening transfer', 'rekening', s.rekening, 'full')}${fld('E-Wallet', 'ewallet', s.ewallet, 'full')}
+    ${fld('Tanggal jatuh tempo tagihan bulanan', 'jatuhTempo', s.jatuhTempo, '', false, 'number')}${fld('Durasi 1 sesi (menit)', 'durasi', s.durasi, '', false, 'number')}
+    ${fld('Batas pembatalan oleh siswa (jam sebelum kelas)', 'batalJam', s.batalJam, '', false, 'number')}
+    <div class="full row"><div class="spacer"></div><button class="btn">${ic('ok')} Simpan pengaturan</button></div></form></div>
+  <div class="card"><h3>Hak akses</h3><div class="table-wrap"><table class="t"><thead><tr><th>Data</th><th class="c">Siswa/Wali</th><th class="c">Tutor</th><th class="c">Admin</th><th class="c">Owner</th></tr></thead><tbody>
+    ${[['Harga per sesi', '✓', '–', '✓', '✓ ubah'], ['Fee tutor per sesi', '–', '✓ miliknya', '✓', '✓ ubah'], ['Jadwal & link Meet', '✓ miliknya', '✓ miliknya', '✓', '✓'], ['Laporan belajar', '✓ miliknya', '✓ isi', '✓', '✓'], ['Tagihan sendiri & bayar', '✓', '–', '✓', '✓'], ['Rekap pembayaran, akumulasi & invoice', '–', '–', '✓', '✓'], ['Keuangan (omzet, margin)', '–', '–', '–', '✓']].map(r => `<tr><td><b>${r[0]}</b></td>${r.slice(1).map(c => `<td class="c">${c}</td>`).join('')}</tr>`).join('')}
+  </tbody></table></div></div>
+  <div class="card"><h3>Data demo</h3><p class="small muted" style="margin-bottom:10px">Semua data tersimpan di browser ini saja (localStorage). Reset untuk mengembalikan contoh awal.</p><button class="btn coral" onclick="resetDemo()">${ic('refresh')} Reset data demo</button></div>`;
+};
+function saveSettings() { Object.assign(DB.settings, formData($('#fSet'))); save(); toast('Pengaturan tersimpan'); renderAdmin(); }
+function resetDemo() { confirmBox('Kembalikan semua data ke contoh awal? Perubahan Anda akan hilang.', () => { store.del(KEY); S.buktiPrev = {}; S.f = {}; S.bk = {}; loadDB(); toast('Data demo direset'); renderAdmin(); }, 'Ya, reset', 'coral'); }
+
+/* =========================================================
+   START
+   ========================================================= */
+function init() {
+  loadDB();
+  const s = store.get(SKEY);
+  const valid = s && s.role && ((s.role === 'admin' || s.role === 'owner') || (s.role === 'tutor' ? D('tutor') : D('siswa')).some(x => x.id === s.id));
+  if (valid) { S.role = s.role; S.uid = s.id; startApp(); } else renderLanding();
+}
+init();
+</script>
+</body>
+</html>
