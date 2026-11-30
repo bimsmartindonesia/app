@@ -468,6 +468,9 @@ table.avail{border-collapse:separate;border-spacing:4px;width:100%;min-width:620
 .mp-chip svg{width:13px;height:13px}
 .slots{grid-template-columns:repeat(auto-fill,minmax(122px,1fr))}
 .land-top .logo-img{height:50px}
+
+.prog-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:8px 0;border-top:1px dashed var(--teal-100)}
+.prog-row:first-child{border-top:0;padding-top:0}
 </style>
 </head>
 <body>
@@ -960,8 +963,12 @@ const ckGroup = (name, list, sel = [], extra = '') => `<div class="ckgrp">${list
 const modeRadio = (val = 'sesi') => `<div class="radio-cards">
   <label class="rc"><input type="radio" name="modeBayar" value="sesi" ${val === 'sesi' ? 'checked' : ''}><div><b>Per sesi</b><span>Tagihan muncul setiap 1 sesi selesai, bayar satu per satu (atau beberapa sekaligus).</span></div></label>
   <label class="rc"><input type="radio" name="modeBayar" value="bulanan" ${val === 'bulanan' ? 'checked' : ''}><div><b>Akumulasi bulanan</b><span>Sesi sebulan dijumlah, dibayar sekali di awal bulan berikutnya.</span></div></label></div>`;
-const hargaBox = j => { const t = tarifJ(j); return `<div><div class="k">${esc(j)} · per sesi (${durJ(j)} menit)</div><div class="v">${rp(t.harga)}</div></div><div class="small muted" style="flex:1;min-width:160px">Mapel: ${t.mapel.map(esc).join(', ')}</div>`; };
-function dsJenjang(j) { $('#dsKelas').innerHTML = opts(KELAS[j]); $('#dsHarga').innerHTML = hargaBox(j); }
+const hargaBox = j => {
+  const t = tarifJ(j), pk = paketList().map(p => tarifP(p, j)).filter(x => x && Number(x.harga) > 0 && (x.mapel || []).length);
+  const row = (nama, x, dur) => `<div class="prog-row"><div><div class="k">${esc(nama)} · per sesi (${dur} menit)</div><div class="v">${rp(x.harga)}</div></div><div class="small muted" style="flex:1;min-width:160px">Mapel: ${(x.mapel || []).map(esc).join(', ')}</div></div>`;
+  return `<div style="flex:1;min-width:100%">${row(pk.length ? 'Reguler' : j, t, durJ(j))}${pk.map(x => row(x.paket, x, Number(x.durasi) || durJ(j))).join('')}${pk.length ? '<p class="small muted" style="margin-top:6px">Program dipilih saat memesan kelas.</p>' : ''}</div>`;
+};
+function dsJenjang(j) { $('#dsKelas').innerHTML = opts(KELAS[j]); const h = $('#dsHarga'); if (h) h.innerHTML = hargaBox(j); }
 const pinOk = (a, b) => /^\d{4,6}$/.test(a) ? (a === b ? '' : 'Konfirmasi PIN tidak sama') : 'PIN harus 4–6 angka';
 
 function formDaftarSiswa() {
@@ -974,7 +981,6 @@ function formDaftarSiswa() {
     ${fld('Nama orang tua / wali', 'namaWali', '', '', true)}
     ${fld('No. WhatsApp wali', 'wa', '', '', true, 'tel')}
     ${fld('Email', 'email', '', '', false, 'email')}
-    <div class="field full"><label>Harga per sesi untuk jenjang ini</label><div class="sumbox" id="dsHarga">${hargaBox(j)}</div></div>
     <div class="field full"><label>Cara pembayaran</label>${modeRadio('sesi')}</div>
     ${fld('Buat PIN login (4–6 angka)', 'pin', '', '', true, 'password')}
     ${fld('Ulangi PIN', 'pin2', '', '', true, 'password')}
@@ -1448,8 +1454,8 @@ function ttProfil() {
     <div class="field full"><label>Mata pelajaran</label>${ckGroup('mapel', allMapel(), t.mapel)}</div>
     ${paketList().length ? `<div class="field full"><label>Program khusus yang bisa diajar</label>${ckGroup('paket', paketList(), t.paket || [])}</div>` : ''}
     ${area('Perkenalan singkat (tampil ke siswa saat memesan)', 'bio', t.bio, 'full')}
-    ${fld('Link Google Meet pribadi', 'meet', t.meet, 'full', true, 'url')}
-    <label class="check full"><input type="checkbox" name="meetAll" value="1" checked> Terapkan link ini ke semua kelas mendatang</label>
+    <div class="field full"><label>Link Google Meet pribadi</label><input class="input" name="meet" type="url" required value="${esc(t.meet || '')}" oninput="$('#meetAllRow').classList.toggle('hidden', this.value.trim() === this.defaultValue.trim())"></div>
+    <label class="check full hidden" id="meetAllRow"><input type="checkbox" name="meetAll" value="1" checked> Ganti juga link di semua kelas mendatang yang sudah terjadwal</label>
     ${fld('Rekening pencairan fee', 'rekening', t.rekening, 'full')}
     ${fld('PIN baru (kosongkan jika tetap)', 'pin', '', '', false, 'password')}${fld('Ulangi PIN baru', 'pin2', '', '', false, 'password')}
     <div class="full row"><span class="small muted">Status: ${t.status === 'Aktif' ? '<span class="badge b-green">Aktif</span>' : `<span class="badge b-amber">${esc(t.status)}</span>`}</span><div class="spacer"></div><button class="btn">${ic('ok')} Simpan</button></div></form></div>`;
