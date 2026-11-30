@@ -788,12 +788,19 @@ function loadDB() { DB = store.get(KEY); if (!DB || DB.v !== 2) { DB = seed(); s
 const D = t => DB[t] || (DB[t] = []);
 const siswaById = id => byId('siswa', id) || { id, nama: '(terhapus)', jenjang: '-', kelas: '-', wa: '' };
 const tutorById = id => byId('tutor', id) || { id, nama: '(terhapus)', jenjang: [], mapel: [], jadwal: {}, meet: '' };
-const tarifJ = j => D('tarif').find(x => x.jenjang === j) || { jenjang: j, harga: 0, fee: 0, mapel: [] };
+const isReg = p => !p || p === 'Reguler';
+const tarifJ = j => D('tarif').find(x => !x.paket && x.jenjang === j) || { jenjang: j, harga: 0, fee: 0, mapel: [] };
+const tarifP = (p, j) => isReg(p) ? tarifJ(j) : (D('tarif').find(x => x.paket === p && x.jenjang === j) || null);
+const regTarif = () => D('tarif').filter(t => !t.paket);
+const paketList = () => [...new Set(D('tarif').filter(t => t.paket).map(t => t.paket))];
+const tKey = t => t.id || t.jenjang;
+const pBadgeP = p => isReg(p) ? '' : ` <span class="badge b-violet">${esc(p)}</span>`;
 const allMapel = () => [...new Set(D('tarif').flatMap(t => t.mapel))];
 const durMin = () => Number(DB && DB.settings && DB.settings.durasi) || 60;
 const sesiStart = x => new Date(`${x.tanggal}T${x.jam}:00`);
 const sesiEnd = x => new Date(sesiStart(x).getTime() + (Number(x.durasi) || durMin()) * 60000);
 const durJ = j => Number(tarifJ(j).durasi) || durMin();
+const durP = (p, j) => Number((tarifP(p, j) || {}).durasi) || durJ(j);
 const isPast = x => sesiEnd(x) < new Date();
 function sState(x) {
   if (x.status === 'batal') return 'batal';
@@ -829,7 +836,7 @@ function mkBayar(sid, ids, metode, bukti, status, tanggal) {
   D('bayar').push(p); return p;
 }
 function tagihanDesc(t) {
-  if (t.jenis === 'sesi') { const x = byId('sesi', t.sesiIds[0]); return x ? `Sesi ${esc(x.mapel)} · ${fmtDate(x.tanggal)} ${x.jam}` : 'Sesi'; }
+  if (t.jenis === 'sesi') { const x = byId('sesi', t.sesiIds[0]); return x ? `Sesi ${isReg(x.paket) ? '' : esc(x.paket) + ' '}${esc(x.mapel)} · ${fmtDate(x.tanggal)} ${x.jam}` : 'Sesi'; }
   return `Akumulasi ${fmtMonth(t.bulan)} · ${t.sesiIds.length} sesi`;
 }
 
@@ -843,9 +850,9 @@ const ovl = (x, tg, a, dur) => x.tanggal === tg && x.status !== 'batal' && toMin
 const tutorFree = (tid, tg, jam, dur, ex) => !D('sesi').some(x => x.tutorId === tid && x.id !== ex && ovl(x, tg, toMin(jam), dur));
 const siswaBusy = (sid, tg, jam, dur, ex) => D('sesi').some(x => x.siswaId === sid && x.id !== ex && ovl(x, tg, toMin(jam), dur));
 const slotPast = (tg, jam) => new Date(`${tg}T${jam}:00`) < new Date(Date.now() + 60 * 60000);
-const canTeach = (t, s, mapel) => t.jenjang.includes(s.jenjang) && t.mapel.includes(mapel);
+const canTeach = (t, s, mapel, p) => t.jenjang.includes(s.jenjang) && t.mapel.includes(mapel) && (isReg(p) || (t.paket || []).includes(p));
 const opensAt = (t, tg, jam, dur) => ((t.jadwal || {})[dowOf(tg)] || []).some(([a, b]) => toMin(a) <= toMin(jam) && toMin(jam) + dur <= toMin(b));
-function tutorsFor(s, mapel, tg, jam, ex, dur = durJ(s.jenjang)) { return D('tutor').filter(t => t.status === 'Aktif' && canTeach(t, s, mapel) && opensAt(t, tg, jam, dur) && tutorFree(t.id, tg, jam, dur, ex)); }
+function tutorsFor(s, mapel, tg, jam, ex, p = 'Reguler', dur = durP(p, s.jenjang)) { return D('tutor').filter(t => t.status === 'Aktif' && canTeach(t, s, mapel, p) && opensAt(t, tg, jam, dur) && tutorFree(t.id, tg, jam, dur, ex)); }
 const jamMinggu = jd => Object.values(jd || {}).reduce((h, rs) => h + rs.reduce((a, [x, y]) => a + Math.max(0, toMin(y) - toMin(x)), 0), 0) / 60;
 function nextId(prefix, list, w = 3) { const n = list.reduce((m, x) => Math.max(m, parseInt(String(x.id).slice(prefix.length), 10) || 0), 0) + 1; return prefix + String(n).padStart(w, '0'); }
 function rerender() {
@@ -859,7 +866,7 @@ function renderLanding() {
   const st = DB.settings;
   $('#app').innerHTML = `
   <div class="land-top"><div class="in"><div class="pbrand">${LOGO}<div class="hide-m"><span>${esc(st.tagline)}</span></div></div><div class="spacer"></div>
-    <button class="btn ghost sm hide-m" onclick="$('#harga').scrollIntoView({behavior:'smooth'})">Harga</button>
+    ${DB.settings.tampilHarga ? `<button class="btn ghost sm hide-m" onclick="$('#harga').scrollIntoView({behavior:'smooth'})">Harga</button>` : ''}
     <button class="btn ghost sm" onclick="renderLogin()">Masuk</button>
     <button class="btn sm" onclick="formDaftarSiswa()">Daftar</button></div></div>
   <div class="land fx">
@@ -876,8 +883,9 @@ function renderLanding() {
       <div class="mini">${ic('shield')}<div class="meta" style="flex:1"><b>Tutor terverifikasi</b><span class="small muted">Diseleksi admin sebelum mengajar</span></div></div>
     </div></section>
 
+    ${DB.settings.tampilHarga ? `
     <h2 class="sec" id="harga">${esc(landTxt('hargaJudul'))}</h2><p class="sec">${esc(landTxt('hargaSub'))}</p>
-    <div class="prices">${D('tarif').map(t => `<div class="pcard" style="--pc:var(--${JCOL[t.jenjang]}-d)"><h3>${esc(t.jenjang)}</h3><span class="small muted">${esc(ketJ(t))}</span><div class="pr">${rp(t.harga)} <small>/ sesi</small></div><span class="badge b-gray" style="align-self:flex-start">${ic('clock')} ${durJ(t.jenjang)} menit</span><ul>${t.mapel.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>`).join('')}</div>
+    <div class="prices">${regTarif().map(t => `<div class="pcard" style="--pc:var(--${JCOL[t.jenjang]}-d)"><h3>${esc(t.jenjang)}</h3><span class="small muted">${esc(ketJ(t))}</span><div class="pr">${rp(t.harga)} <small>/ sesi</small></div><span class="badge b-gray" style="align-self:flex-start">${ic('clock')} ${durJ(t.jenjang)} menit</span><ul>${t.mapel.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>`).join('')}</div>` : ''}
 
     <h2 class="sec">Cara kerjanya</h2><p class="sec">Semua dikelola dari satu website</p>
     <div class="steps">
@@ -987,9 +995,10 @@ function regSiswaDone(id) {
     <p style="margin-top:12px">Simpan ID ini untuk login. Sekarang pilih kelas pertama: pilih mapel, tanggal, lalu jam yang tutornya tersedia.</p>`, `<button class="btn" onclick="closeModal()">Pilih kelas ${ic('arrow')}</button>`);
 }
 
-function feeTableHtml(sel = []) {
-  return `<div class="table-wrap"><table class="t"><thead><tr><th>Jenjang</th><th class="c">Durasi</th><th class="r">Fee tutor / sesi</th><th></th></tr></thead><tbody>
-    ${D('tarif').map(t => `<tr style="${sel.length && !sel.includes(t.jenjang) ? 'opacity:.45' : ''}"><td>${jBadge(t.jenjang)}</td><td class="c">${durJ(t.jenjang)} mnt</td><td class="r num"><b>${rp(t.fee)}</b></td><td class="small muted">${sel.includes(t.jenjang) ? 'Anda mengajar jenjang ini' : ''}</td></tr>`).join('')}
+function feeTableHtml(sel = [], pk = []) {
+  const rows = D('tarif').filter(t => !t.paket || pk.includes(t.paket)).sort((a, b) => (a.paket || '').localeCompare(b.paket || '') || JENJANG.indexOf(a.jenjang) - JENJANG.indexOf(b.jenjang));
+  return `<div class="table-wrap"><table class="t"><thead><tr><th>Program / jenjang</th><th class="c">Durasi</th><th class="r">Fee tutor / sesi</th><th></th></tr></thead><tbody>
+    ${rows.map(t => `<tr style="${sel.length && !sel.includes(t.jenjang) ? 'opacity:.45' : ''}"><td>${t.paket ? `<b>${esc(t.paket)}</b> · ` : ''}${jBadge(t.jenjang)}</td><td class="c">${Number(t.durasi) || durJ(t.jenjang)} mnt</td><td class="r num"><b>${rp(t.fee)}</b></td><td class="small muted">${sel.includes(t.jenjang) ? 'Anda mengajar jenjang ini' : ''}</td></tr>`).join('')}
   </tbody></table></div><p class="small muted" style="margin-top:6px">Fee dihitung per sesi yang selesai (siswa hadir & laporan terisi), dicairkan tiap awal bulan.</p>`;
 }
 function formDaftarTutor() {
@@ -1000,6 +1009,7 @@ function formDaftarTutor() {
     ${fld('Pendidikan terakhir & kampus', 'pendidikan', '', 'full', true)}
     <div class="field full"><label>Jenjang yang bisa diajar</label>${ckGroup('jenjang', JENJANG, [])}</div>
     <div class="field full"><label>Mata pelajaran</label>${ckGroup('mapel', allMapel())}</div>
+    ${paketList().length ? `<div class="field full"><label>Program khusus yang bisa diajar (opsional)</label>${ckGroup('paket', paketList())}</div>` : ''}
     <div class="note full">${ic('lock')} Rincian <b>fee per sesi sesuai jenjang</b> langsung tampil setelah Anda mendaftar (di menu <b>Fee Saya</b> portal tutor). Informasi fee bersifat privat antara tutor & lembaga.</div>
     ${area('Perkenalan singkat (tampil ke siswa)', 'bio', '', 'full')}
     ${fld('Link Google Meet pribadi', 'meet', '', 'full', true, 'url')}<p class="small muted full" style="margin-top:-6px">Buat di meet.google.com → <b>Rapat baru</b> → <b>Buat rapat untuk nanti</b>, lalu salin link-nya. Link ini dipakai untuk semua kelas Anda.</p>
@@ -1015,7 +1025,7 @@ function daftarTutor() {
   if (!map.length) return toast('Pilih minimal 1 mata pelajaran', true);
   if (e) return toast(e, true);
   if (D('tutor').some(x => String(x.email).toLowerCase() === f.email.toLowerCase())) return toast('Email ini sudah terdaftar', true);
-  const t = { id: nextId('T', D('tutor'), 2), nama: f.nama, wa: f.wa, email: f.email, pendidikan: f.pendidikan, bio: f.bio, jenjang: jen, mapel: map, meet: f.meet, rekening: f.rekening, pin: f.pin, jadwal: {}, status: 'Menunggu', tglDaftar: todayStr() };
+  const t = { id: nextId('T', D('tutor'), 2), nama: f.nama, wa: f.wa, email: f.email, pendidikan: f.pendidikan, bio: f.bio, jenjang: jen, mapel: map, paket: fd.getAll('paket'), meet: f.meet, rekening: f.rekening, pin: f.pin, jadwal: {}, status: 'Menunggu', tglDaftar: todayStr() };
   if (CLOUD) return cloudRegister('tutor', t, r => { S.tab.tt = 'jamkerja'; startApp(); regTutorDone(tutorById(r.uid)); });
   D('tutor').push(t); save();
   S.role = 'tutor'; S.uid = t.id; store.set(SKEY, { role: 'tutor', id: t.id }); S.tab.tt = 'jamkerja';
@@ -1023,7 +1033,7 @@ function daftarTutor() {
 }
 function regTutorDone(t) {
   modal('Pendaftaran terkirim 🎉', `<div class="sumbox"><div><div class="k">ID Tutor</div><div class="v">${t.id}</div></div><div><div class="k">Status</div><div class="v" style="font-size:15px">Menunggu verifikasi admin</div></div></div>
-    <div class="sec-title" style="margin-top:14px">Fee yang Anda terima per sesi</div>${feeTableHtml(t.jenjang)}
+    <div class="sec-title" style="margin-top:14px">Fee yang Anda terima per sesi</div>${feeTableHtml(t.jenjang, t.paket || [])}
     <p style="margin-top:12px">Silakan atur <b>jam kerja</b> Anda sekarang. Setelah admin memverifikasi, siswa bisa langsung memesan kelas di jam tersebut.</p>`, `<button class="btn" onclick="closeModal()">Atur jam kerja ${ic('arrow')}</button>`);
 }
 function nilaiInfo(n) { n = Number(n); return n >= 85 ? ['Excellent', 'b-green', 'var(--green)'] : n >= 70 ? ['Sangat Baik', 'b-teal', 'var(--teal)'] : n >= 55 ? ['Cukup', 'b-amber', 'var(--amber)'] : ['Perlu Perhatian', 'b-red', 'var(--red)']; }
@@ -1040,13 +1050,13 @@ function sesiLi(x, role, actions = '') {
   const mb = meetBtn(x);
   const who = role === 'siswa' ? t.nama : role === 'tutor' ? `${s.nama} · ${s.jenjang} ${s.kelas}` : `${s.nama} → ${t.nama}`;
   return `<div class="li"><div class="avatar" style="background:var(--sky-50);color:var(--sky-d);font-size:11.5px;width:46px;border-radius:12px">${x.jam}</div>
-    <div class="meta"><b>${esc(x.mapel)}</b><span class="small muted">${esc(who)} · ${relDay(x.tanggal)}, ${fmtDate(x.tanggal)} · ${x.jam}–${jamEnd(x)}</span></div>
+    <div class="meta"><b>${esc(x.mapel)}${pBadgeP(x.paket)}</b><span class="small muted">${esc(who)} · ${relDay(x.tanggal)}, ${fmtDate(x.tanggal)} · ${x.jam}–${jamEnd(x)}</span></div>
     ${mb && sState(x) !== 'live' ? '' : sBadge(x)}${mb}${actions}</div>`;
 }
 function nextCard(x, role) {
   const other = role === 'siswa' ? tutorById(x.tutorId).nama : siswaById(x.siswaId).nama;
   return `<div class="next"><div class="when"><span>${relDay(x.tanggal)}</span><b>${x.jam}</b><span>${fmtDate(x.tanggal)}</span></div>
-    <div class="info"><div class="sec-title" style="margin:0 0 2px">Kelas berikutnya</div><h3>${esc(x.mapel)} ${jBadge(x.jenjang)}</h3>
+    <div class="info"><div class="sec-title" style="margin:0 0 2px">Kelas berikutnya</div><h3>${esc(x.mapel)} ${jBadge(x.jenjang)}${pBadgeP(x.paket)}</h3>
       <p class="small muted">${role === 'siswa' ? 'Tutor' : 'Siswa'}: <b style="color:var(--ink)">${esc(other)}</b> · ${Number(x.durasi) || durMin()} menit · Google Meet</p>
       <div class="meet-url">${esc(x.meet)}</div></div>
     <div class="row">${meetBtn(x, false)}</div></div>`;
@@ -1079,24 +1089,28 @@ const sesiLap = x => x.laporanId ? `<button class="icon-btn" title="Lihat lapora
    PESAN KELAS (booking) — dipakai siswa & admin
    ========================================================= */
 function bookingInner(ctx, sid) {
-  const s = siswaById(sid), tf = tarifJ(s.jenjang);
-  if (S.bk.sid !== sid || S.bk.ctx !== ctx) S.bk = { sid, ctx, mapel: tf.mapel[0], tanggal: null, jam: null, tutorId: null, ulang: 1 };
+  const s = siswaById(sid);
+  if (S.bk.sid !== sid || S.bk.ctx !== ctx) S.bk = { sid, ctx, paket: 'Reguler', mapel: null, tanggal: null, jam: null, tutorId: null, ulang: 1 };
   const b = S.bk;
+  const progs = ['Reguler', ...paketList().filter(p => { const t = tarifP(p, s.jenjang); return t && t.mapel && t.mapel.length && (ctx === 'admin' || Number(t.harga) > 0); })];
+  if (!progs.includes(b.paket)) b.paket = 'Reguler';
+  const tf = tarifP(b.paket, s.jenjang);
   if (!tf.mapel.includes(b.mapel)) b.mapel = tf.mapel[0];
-  const dur = durJ(s.jenjang), step = Number(DB.settings.langkah) || 30;
+  const dur = durP(b.paket, s.jenjang), step = Number(DB.settings.langkah) || 30;
   const days = []; for (let i = 0; i < 14; i++) days.push(dstr(addDays(todayStr(), i)));
-  const startsOn = tg => { const set = new Set(), dow = dowOf(tg); D('tutor').filter(t => t.status === 'Aktif' && canTeach(t, s, b.mapel)).forEach(t => ((t.jadwal || {})[dow] || []).forEach(([a, e]) => { for (let m = toMin(a); m + dur <= toMin(e); m += step) set.add(m); }));
-    return [...set].sort((x, y) => x - y).map(fromMin).filter(j => !slotPast(tg, j) && !siswaBusy(sid, tg, j, dur)).map(j => ({ j, n: tutorsFor(s, b.mapel, tg, j).length })).filter(x => x.n); };
+  const startsOn = tg => { const set = new Set(), dow = dowOf(tg); D('tutor').filter(t => t.status === 'Aktif' && canTeach(t, s, b.mapel, b.paket)).forEach(t => ((t.jadwal || {})[dow] || []).forEach(([a, e]) => { for (let m = toMin(a); m + dur <= toMin(e); m += step) set.add(m); }));
+    return [...set].sort((x, y) => x - y).map(fromMin).filter(j => !slotPast(tg, j) && !siswaBusy(sid, tg, j, dur)).map(j => ({ j, n: tutorsFor(s, b.mapel, tg, j, undefined, b.paket).length })).filter(x => x.n); };
   const cnt = {}; days.forEach(d => cnt[d] = startsOn(d));
   if (!b.tanggal || !days.includes(b.tanggal)) b.tanggal = days.find(d => cnt[d].length) || days[1];
   const sl = cnt[b.tanggal];
   if (b.jam && !sl.some(x => x.j === b.jam)) { b.jam = null; b.tutorId = null; }
-  const avail = b.jam ? tutorsFor(s, b.mapel, b.tanggal, b.jam) : [];
+  const avail = b.jam ? tutorsFor(s, b.mapel, b.tanggal, b.jam, undefined, b.paket) : [];
   if (b.jam && !avail.some(t => t.id === b.tutorId)) b.tutorId = avail[0] ? avail[0].id : null;
   const t = b.tutorId ? tutorById(b.tutorId) : null;
   const GRP = [['Pagi', 0, 720], ['Siang', 720, 900], ['Sore', 900, 1080], ['Malam', 1080, 1440]];
   return `
-  <div class="card"><div class="step-h"><span class="step-n">1</span><h3>Pilih mata pelajaran</h3><div class="spacer"></div>${jBadge(s.jenjang)}<span class="small muted">${esc(s.kelas)}</span></div>
+  <div class="card"><div class="step-h"><span class="step-n">1</span><h3>${progs.length > 1 ? 'Pilih program & mata pelajaran' : 'Pilih mata pelajaran'}</h3><div class="spacer"></div>${jBadge(s.jenjang)}<span class="small muted">${esc(s.kelas)}</span></div>
+    ${progs.length > 1 ? `<div class="sec-title">Program</div><div class="chips" style="margin-bottom:12px">${progs.map(p => { const t = tarifP(p, s.jenjang); return `<button class="chip ${p === b.paket ? 'on' : ''}" onclick="bkSet('paket','${esc(p)}')">${esc(p)} · ${rp(t.harga)}</button>`; }).join('')}</div><div class="sec-title">Mata pelajaran</div>` : ''}
     <div class="chips">${tf.mapel.map(m => `<button class="chip ${m === b.mapel ? 'on' : ''}" onclick="bkSet('mapel','${esc(m)}')">${esc(m)}</button>`).join('')}</div></div>
   <div class="card"><div class="step-h"><span class="step-n">2</span><h3>Pilih tanggal</h3></div>
     <div class="dates">${days.map(d => { const dt = addDays(d, 0); return `<button class="dchip ${d === b.tanggal ? 'on' : ''} ${cnt[d].length ? '' : 'none'}" onclick="bkSet('tanggal','${d}')"><span>${HARI_S[dt.getDay()]}</span><b>${dt.getDate()}</b><i>${cnt[d].length ? cnt[d].length + ' jam' : 'penuh'}</i></button>`; }).join('')}</div></div>
@@ -1106,7 +1120,7 @@ function bookingInner(ctx, sid) {
   ${b.jam ? `<div class="card fx"><div class="step-h"><span class="step-n">4</span><h3>Pilih tutor yang tersedia</h3><div class="spacer"></div><span class="small muted">${b.jam}–${fromMin(toMin(b.jam) + dur)} · ${dur} menit</span></div>
     <div class="tcards">${avail.map(x => `<button class="tcard ${x.id === b.tutorId ? 'on' : ''}" onclick="bkSet('tutorId','${x.id}')"><div class="avatar" style="background:var(--violet-50);color:var(--violet-d)">${initials(x.nama)}</div><div class="meta"><b>${esc(x.nama)}</b><span class="small muted">${esc(x.pendidikan)}</span><p>${esc(x.bio || '')}</p></div></button>`).join('')}</div></div>
   <div class="card fx"><div class="sumbox">
-      <div><div class="k">Kelas</div><div class="v" style="font-size:16px">${esc(b.mapel)} · ${esc(t ? t.nama : '-')}</div></div>
+      <div><div class="k">Kelas</div><div class="v" style="font-size:16px">${isReg(b.paket) ? '' : esc(b.paket) + ' · '}${esc(b.mapel)} · ${esc(t ? t.nama : '-')}</div></div>
       <div><div class="k">Jadwal</div><div class="v" style="font-size:16px">${dayName(b.tanggal)} ${fmtDate(b.tanggal)}, ${b.jam}–${fromMin(toMin(b.jam) + dur)}</div></div>
       <div><div class="k">Harga / sesi</div><div class="v" style="font-size:16px">${rp(tf.harga)}</div></div>
       ${ctx === 'admin' ? `<div><div class="k">Fee tutor / sesi</div><div class="v" style="font-size:16px">${rp(tf.fee)}</div></div>` : ''}
@@ -1118,7 +1132,8 @@ function bookingInner(ctx, sid) {
 }
 function bkSet(k, v) {
   S.bk[k] = v;
-  if (k === 'mapel' || k === 'tanggal') { S.bk.jam = null; S.bk.tutorId = null; }
+  if (k === 'paket') S.bk.mapel = null;
+  if (k === 'paket' || k === 'mapel' || k === 'tanggal') { S.bk.jam = null; S.bk.tutorId = null; }
   if (k === 'jam') S.bk.tutorId = null;
   bkRefresh();
 }
@@ -1126,17 +1141,17 @@ function bkRefresh() { const a = $('#bkArea'); if (a) { a.innerHTML = bookingInn
 function bkConfirm() {
   const b = S.bk, s = siswaById(b.sid), t = tutorById(b.tutorId);
   if (!b.mapel || !b.tanggal || !b.jam || !b.tutorId) return toast('Lengkapi pilihan kelas dulu', true);
-  const made = [], skip = [], tf = tarifJ(s.jenjang), dur = durJ(s.jenjang);
+  const made = [], skip = [], tf = tarifP(b.paket, s.jenjang), dur = durP(b.paket, s.jenjang);
   for (let i = 0; i < b.ulang; i++) {
     const tg = dstr(addDays(b.tanggal, i * 7));
-    const ok = !slotPast(tg, b.jam) && !siswaBusy(s.id, tg, b.jam, dur) && tutorsFor(s, b.mapel, tg, b.jam).some(x => x.id === t.id);
+    const ok = !slotPast(tg, b.jam) && !siswaBusy(s.id, tg, b.jam, dur) && tutorsFor(s, b.mapel, tg, b.jam, undefined, b.paket).some(x => x.id === t.id);
     if (!ok) { skip.push(tg); continue; }
-    const x = { id: uid('SS'), siswaId: s.id, tutorId: t.id, jenjang: s.jenjang, mapel: b.mapel, tanggal: tg, jam: b.jam, status: 'terjadwal', hadir: false, meet: t.meet, harga: tf.harga, fee: tf.fee, durasi: dur, dibuat: todayStr(), oleh: S.role };
+    const x = { id: uid('SS'), siswaId: s.id, tutorId: t.id, jenjang: s.jenjang, mapel: b.mapel, ...(isReg(b.paket) ? {} : { paket: b.paket }), tanggal: tg, jam: b.jam, status: 'terjadwal', hadir: false, meet: t.meet, harga: tf.harga, fee: tf.fee, durasi: dur, dibuat: todayStr(), oleh: S.role };
     D('sesi').push(x); made.push(x);
   }
   if (!made.length) return toast('Slot ini sudah tidak tersedia, pilih jam lain', true);
   save();
-  const ctx = b.ctx; S.bk = { sid: b.sid, ctx, mapel: b.mapel, tanggal: b.tanggal, jam: null, tutorId: null, ulang: 1 };
+  const ctx = b.ctx; S.bk = { sid: b.sid, ctx, paket: b.paket, mapel: b.mapel, tanggal: b.tanggal, jam: null, tutorId: null, ulang: 1 };
   const body = `<p>${made.length} kelas <b>${esc(made[0].mapel)}</b> bersama <b>${esc(t.nama)}</b> berhasil dipesan${ctx === 'admin' ? ` untuk <b>${esc(s.nama)}</b>` : ''}:</p>
     <div style="margin:10px 0">${made.map(x => `<div class="li"><div class="meta"><b>${dayName(x.tanggal)}, ${fmtDateLong(x.tanggal)} · ${x.jam}–${jamEnd(x)}</b></div><span class="badge b-sky">Terjadwal</span></div>`).join('')}</div>
     ${skip.length ? `<div class="note warm"><div class="k">Dilewati (tutor/siswa tidak tersedia)</div>${skip.map(fmtDate).join(', ')}</div>` : ''}
@@ -1181,7 +1196,7 @@ function swBeranda() {
     <div class="card"><div class="card-head"><h3>Laporan terbaru</h3><div class="spacer"></div><button class="btn sm ghost" onclick="goTab('sw','laporan')">Semua</button></div>
       ${lap.slice(0, 4).map(l => `<div class="li click" onclick="viewLaporan('${l.id}')"><div class="avatar">${esc(l.mapel.slice(0, 2))}</div><div class="meta"><b>${esc(l.mapel)}</b><span class="small muted">${fmtDate(l.tanggal)} · ${esc(tutorById(l.tutorId).nama)}</span></div>${l.kehadiran === 'Hadir' ? `<span class="badge ${nilaiInfo(l.nilai)[1]}">${l.nilai}</span>` : '<span class="badge b-red">Absen</span>'}</div>`).join('') || '<div class="empty">Belum ada laporan</div>'}</div>
   </div>
-  <div class="card"><div class="card-head"><h3>Harga per sesi</h3><div class="spacer"></div><span class="badge b-teal">${esc(s.jenjang)}: ${rp(tarifJ(s.jenjang).harga)} / sesi</span></div>
+  <div class="card"><div class="card-head"><h3>Harga per sesi</h3><div class="spacer"></div><span class="badge b-teal">${esc(s.jenjang)}: ${rp(tarifJ(s.jenjang).harga)} / sesi</span>${paketList().map(p => tarifP(p, s.jenjang)).filter(t => t && Number(t.harga) > 0).map(t => `<span class="badge b-violet">${esc(t.paket)}: ${rp(t.harga)} / sesi</span>`).join(' ')}</div>
     <p class="small muted">Cara bayar Anda: <b>${s.modeBayar === 'sesi' ? 'per sesi' : 'akumulasi bulanan'}</b> — bisa diubah di menu Profil.</p></div>`;
 }
 const swPesan = () => `<div class="hero"><div class="hero-ic">${MARK}</div><div><h2>Pesan kelas</h2><p>Pilih mapel → tanggal → jam mulai. Hanya tutor yang kosong di jam tersebut yang ditampilkan.</p></div></div><div id="bkArea" class="tab-body">${bookingInner('siswa', S.uid)}</div>`;
@@ -1233,14 +1248,16 @@ function rincianTagihan(id) {
   const adm = S.role === 'admin' || S.role === 'owner';
   modal(`Rincian ${t.id}`, `<p class="small muted" style="margin-bottom:8px">${esc(s.nama)} · ${tagihanDesc(t)} · ${tBadge(t)}</p>
     <div class="table-wrap"><table class="t"><thead><tr><th>Tanggal</th><th>Mapel</th><th>Tutor</th><th class="r">Biaya</th></tr></thead><tbody>
-    ${list.map(x => `<tr><td class="nowrap">${fmtDate(x.tanggal)} ${x.jam}</td><td>${esc(x.mapel)}</td><td>${esc(tutorById(x.tutorId).nama)}</td><td class="r num">${rp(x.harga)}</td></tr>`).join('')}
+    ${list.map(x => `<tr><td class="nowrap">${fmtDate(x.tanggal)} ${x.jam}</td><td>${esc(x.mapel)}${pBadgeP(x.paket)}</td><td>${esc(tutorById(x.tutorId).nama)}</td><td class="r num">${rp(x.harga)}</td></tr>`).join('')}
     <tr><td colspan="3"><b>Total</b></td><td class="r num"><b>${rp(t.nominal)}</b></td></tr></tbody></table></div>`,
     adm ? `<button class="btn ghost" onclick="closeModal(true);showInvoice('${t.id}')">${ic('file')} Lihat invoice</button>` : '');
 }
 function qrMock() { const R = rng(77); let h = ''; for (let i = 0; i < 144; i++) { const r = Math.floor(i / 12), c = i % 12, corner = (r < 3 && c < 3) || (r < 3 && c > 8) || (r > 8 && c < 3); h += `<i class="${corner ? '' : R() < .5 ? 'o' : ''}"></i>`; } return `<div class="qr">${h}</div>`; }
 function payInfo(m, tot) {
   const st = DB.settings;
-  if (m === 'qris' && st.qris) return `<div class="paybox" style="text-align:center"><img src="${st.qris}" alt="QRIS" style="max-width:240px;width:100%;border-radius:12px"><p style="margin-top:8px">Scan QRIS ${esc(st.namaLembaga)} — bayar <b>${rp(tot)}</b></p></div>`;
+  const qimg = st.qris || S.qrisImg;
+  if (m === 'qris' && !qimg && CLOUD && st.hasQris) { loadQris(() => { if (S.f.payM === 'qris' && $('#payInfo')) $('#payInfo').innerHTML = payInfo('qris', tot); }); return `<div class="paybox" style="text-align:center">Memuat QRIS…</div>`; }
+  if (m === 'qris' && qimg) return `<div class="paybox" style="text-align:center"><img src="${qimg}" alt="QRIS" style="max-width:240px;width:100%;border-radius:12px"><p style="margin-top:8px">Scan QRIS ${esc(st.namaLembaga)} — bayar <b>${rp(tot)}</b></p></div>`;
   if (m === 'qris') return `<div class="paybox" style="text-align:center">${qrMock()}<p style="margin-top:8px">Scan QRIS ${esc(st.namaLembaga)}<br><b>${rp(tot)}</b></p><p class="small muted">(QR contoh — mode demo)</p></div>`;
   if (m === 'ewallet') return `<div class="paybox">Kirim <b>${rp(tot)}</b> ke:<br><b>${esc(st.ewallet)}</b></div>`;
   return `<div class="paybox">Transfer <b>${rp(tot)}</b> ke rekening:<br><b>${esc(st.rekening)}</b></div>`;
@@ -1248,7 +1265,7 @@ function payInfo(m, tot) {
 function payMethods() {
   const st = DB.settings, l = [];
   if (st.rekening) l.push(['transfer', 'Transfer Bank', String(st.rekening).split(' ')[0]]);
-  if (st.qris || !CLOUD) l.push(['qris', 'QRIS', 'Semua e-wallet & m-banking']);
+  if (st.qris || st.hasQris || !CLOUD) l.push(['qris', 'QRIS', 'Semua e-wallet & m-banking']);
   if (st.ewallet) l.push(['ewallet', 'E-Wallet', 'GoPay / OVO / DANA']);
   return l.length ? l : [['transfer', 'Transfer Bank', '']];
 }
@@ -1272,7 +1289,7 @@ function kirimBayar() {
   const M = { transfer: 'Transfer Bank', qris: 'QRIS', ewallet: 'E-Wallet' };
   const p = mkBayar(S.uid, S.f.pick.slice(), M[S.f.payM] || 'Transfer Bank', inp.files[0].name, 'menunggu', todayStr());
   S.buktiPrev[p.id] = $('#bPrev').src; S.f.pick = [];
-  if (CLOUD) D('bukti').push({ id: p.id, img: shrinkImg($('#bPrev')) });
+  if (CLOUD) D('bukti').push({ id: p.id, img: shrinkImg($('#bPrev'), 900, .6) });
   save();
   closeModal(); toast('Pembayaran terkirim — menunggu konfirmasi admin'); renderSiswa(false);
 }
@@ -1288,8 +1305,8 @@ function swProfil() {
     ${fld('PIN baru (kosongkan jika tetap)', 'pin', '', '', false, 'password')}${fld('Ulangi PIN baru', 'pin2', '', '', false, 'password')}
     <div class="full row"><div class="spacer"></div><button class="btn">${ic('ok')} Simpan</button></div></form></div>
   <div class="card"><div class="card-head"><h3>Daftar harga per sesi</h3></div>
-    <div class="table-wrap"><table class="t"><thead><tr><th>Jenjang</th><th>Mata pelajaran</th><th class="c">Durasi</th><th class="r">Harga / sesi</th></tr></thead><tbody>
-    ${D('tarif').map(t => `<tr style="${t.jenjang === s.jenjang ? 'background:var(--teal-50)' : ''}"><td>${jBadge(t.jenjang)}</td><td class="small">${t.mapel.map(esc).join(', ')}</td><td class="c nowrap">${durJ(t.jenjang)} mnt</td><td class="r num"><b>${rp(t.harga)}</b></td></tr>`).join('')}</tbody></table></div></div>`;
+    <div class="table-wrap"><table class="t"><thead><tr><th>Program / jenjang</th><th>Mata pelajaran</th><th class="c">Durasi</th><th class="r">Harga / sesi</th></tr></thead><tbody>
+    ${D('tarif').filter(t => !t.paket || Number(t.harga) > 0).sort((a, b) => (a.paket || '').localeCompare(b.paket || '') || JENJANG.indexOf(a.jenjang) - JENJANG.indexOf(b.jenjang)).map(t => `<tr style="${t.jenjang === s.jenjang ? 'background:var(--teal-50)' : ''}"><td>${t.paket ? `<b>${esc(t.paket)}</b> · ` : ''}${jBadge(t.jenjang)}</td><td class="small">${t.mapel.map(esc).join(', ')}</td><td class="c nowrap">${Number(t.durasi) || durJ(t.jenjang)} mnt</td><td class="r num"><b>${rp(t.harga)}</b></td></tr>`).join('')}</tbody></table></div></div>`;
 }
 function swSave() {
   const s = siswaById(S.uid), f = formData($('#fSP'));
@@ -1384,7 +1401,7 @@ function ttJamKerja() {
   if (!S.f.jk || S.f.jkFor !== t.id) { S.f.jk = JSON.parse(JSON.stringify(t.jadwal || {})); S.f.jkFor = t.id; }
   return `<div class="card"><div class="card-head"><h3>Jam kerja mingguan</h3><div class="spacer"></div><span class="badge b-teal" id="jkCount">${fmtJam(jamMinggu(S.f.jk))} jam / minggu</span></div>
     <p class="small muted" style="margin-bottom:8px">Isi <b>rentang jam</b> Anda siap mengajar tiap hari (boleh lebih dari satu, mis. pagi & malam). Siswa memilih <b>jam mulai</b> di dalam rentang ini setiap ${st} menit — misal 18:00, 18:30, 19:00 — selama durasi kelas masih muat.</p>
-    <div class="row" style="margin-bottom:6px">${D('tarif').filter(x => t.jenjang.includes(x.jenjang)).map(x => `<span class="badge b-sky">${ic('clock')} ${esc(x.jenjang)}: ${durJ(x.jenjang)} menit / sesi</span>`).join('')}</div>
+    <div class="row" style="margin-bottom:6px">${D('tarif').filter(x => t.jenjang.includes(x.jenjang) && (!x.paket || (t.paket || []).includes(x.paket))).map(x => `<span class="badge b-sky">${ic('clock')} ${x.paket ? esc(x.paket) + ' ' : ''}${esc(x.jenjang)}: ${Number(x.durasi) || durJ(x.jenjang)} menit / sesi</span>`).join('')}</div>
     <div id="jkWrap">${jkDays(S.f.jk, t.id, true)}</div>
     <p class="legend" style="margin-top:8px">Label ungu = kelas yang sudah dipesan (2 minggu ke depan).</p>
     <div class="row" style="margin-top:12px"><button class="btn ghost sm" onclick="jkCopy()">Salin Senin ke Sel–Jum</button><button class="btn ghost sm" onclick="jkPreset()">Sen–Jum 15:00–21:00</button><button class="btn ghost sm" onclick="S.f.jk={};jkRe()">Kosongkan</button><div class="spacer"></div><button class="btn" onclick="jkSave()">${ic('ok')} Simpan jam kerja</button></div></div>`;
@@ -1415,11 +1432,11 @@ function ttLaporan() {
 }
 function ttFee() {
   const t = tutorById(S.uid), m = S.f.tfM || thisMonth(), list = feeSesi(t.id, m), total = sum(list, x => x.fee), po = payoutOf(t.id, m);
-  return `<div class="card"><div class="card-head"><h3>Fee per sesi</h3><div class="spacer"></div><span class="lock">${ic('lock')} Hanya terlihat oleh Anda, admin & owner</span></div>${feeTableHtml(t.jenjang)}</div>
+  return `<div class="card"><div class="card-head"><h3>Fee per sesi</h3><div class="spacer"></div><span class="lock">${ic('lock')} Hanya terlihat oleh Anda, admin & owner</span></div>${feeTableHtml(t.jenjang, t.paket || [])}</div>
   <div class="card"><div class="card-head"><h3>Rekap fee</h3><select class="input" style="max-width:190px" onchange="S.f.tfM=this.value;refreshTab('tt')">${monthOptions(m, 5)}</select><div class="spacer"></div>${po ? `<span class="badge b-green">✓ Dicairkan ${fmtDate(po.tglBayar)}</span>` : list.length ? '<span class="badge b-amber">Belum dicairkan</span>' : ''}</div>
     <div class="grid g3 keep" style="margin-bottom:12px"><div class="stat bg-teal"><span class="lbl">Sesi selesai</span><span class="val num">${list.length}</span></div><div class="stat bg-violet"><span class="lbl">Total fee</span><span class="val num" style="font-size:20px">${rp(total)}</span></div><div class="stat bg-sky"><span class="lbl">Siswa diajar</span><span class="val num">${new Set(list.map(x => x.siswaId)).size}</span></div></div>
     <div class="table-wrap"><table class="t"><thead><tr><th>Tanggal</th><th>Siswa</th><th>Jenjang</th><th>Mapel</th><th class="r">Fee</th></tr></thead><tbody>
-    ${list.map(x => `<tr><td class="nowrap">${fmtDate(x.tanggal)} ${x.jam}</td><td>${esc(siswaById(x.siswaId).nama)}</td><td>${jBadge(x.jenjang)}</td><td>${esc(x.mapel)}</td><td class="r num">${rp(x.fee)}</td></tr>`).join('') || '<tr><td colspan="5"><div class="empty">Belum ada sesi selesai</div></td></tr>'}
+    ${list.map(x => `<tr><td class="nowrap">${fmtDate(x.tanggal)} ${x.jam}</td><td>${esc(siswaById(x.siswaId).nama)}</td><td>${jBadge(x.jenjang)}</td><td>${esc(x.mapel)}${pBadgeP(x.paket)}</td><td class="r num">${rp(x.fee)}</td></tr>`).join('') || '<tr><td colspan="5"><div class="empty">Belum ada sesi selesai</div></td></tr>'}
     </tbody></table></div><p class="small muted" style="margin-top:8px">Dicairkan ke: ${esc(t.rekening || '-')}</p></div>`;
 }
 function ttProfil() {
@@ -1429,6 +1446,7 @@ function ttProfil() {
     ${fld('Pendidikan', 'pendidikan', t.pendidikan, 'full')}
     <div class="field full"><label>Jenjang</label>${ckGroup('jenjang', JENJANG, t.jenjang)}</div>
     <div class="field full"><label>Mata pelajaran</label>${ckGroup('mapel', allMapel(), t.mapel)}</div>
+    ${paketList().length ? `<div class="field full"><label>Program khusus yang bisa diajar</label>${ckGroup('paket', paketList(), t.paket || [])}</div>` : ''}
     ${area('Perkenalan singkat (tampil ke siswa saat memesan)', 'bio', t.bio, 'full')}
     ${fld('Link Google Meet pribadi', 'meet', t.meet, 'full', true, 'url')}
     <label class="check full"><input type="checkbox" name="meetAll" value="1" checked> Terapkan link ini ke semua kelas mendatang</label>
@@ -1441,7 +1459,7 @@ function ttSave() {
   if (!jen.length || !map.length) return toast('Pilih minimal 1 jenjang & 1 mapel', true);
   if (f.pin) { const e = pinOk(f.pin, f.pin2); if (e) return toast(e, true); t.pin = f.pin; }
   if (f.meetAll && f.meet !== t.meet) tSesi(t.id).filter(upcoming).forEach(x => x.meet = f.meet);
-  Object.assign(t, { nama: f.nama, wa: f.wa, email: f.email, pendidikan: f.pendidikan, jenjang: jen, mapel: map, bio: f.bio, meet: f.meet, rekening: f.rekening });
+  Object.assign(t, { nama: f.nama, wa: f.wa, email: f.email, pendidikan: f.pendidikan, jenjang: jen, mapel: map, paket: fd.getAll('paket'), bio: f.bio, meet: f.meet, rekening: f.rekening });
   save(); toast('Profil tersimpan'); renderTutor(false);
 }
 
@@ -1577,7 +1595,7 @@ function sesiTable() {
   return `<table class="t"><thead><tr><th>Waktu</th><th>Siswa</th><th>Mapel</th><th>Tutor</th><th>Status</th><th>Kelas online</th><th></th></tr></thead><tbody>
   ${list.map(x => { const s = siswaById(x.siswaId), tu = tutorById(x.tutorId); return `<tr><td class="nowrap"><b>${relDay(x.tanggal)}</b><br><span class="small muted">${fmtDate(x.tanggal)} · ${x.jam}</span></td>
     <td><div class="who">${av(s.nama)}<div><b>${esc(s.nama)}</b><br><span class="small muted">${esc(s.jenjang)} ${esc(s.kelas)}</span></div></div></td>
-    <td>${esc(x.mapel)}</td><td>${esc(tu.nama)}</td><td>${sBadge(x)}</td><td>${meetBtn(x) || '<span class="muted small">-</span>'}</td>
+    <td>${esc(x.mapel)}${pBadgeP(x.paket)}</td><td>${esc(tu.nama)}</td><td>${sBadge(x)}</td><td>${meetBtn(x) || '<span class="muted small">-</span>'}</td>
     <td class="nowrap">${sState(x) === 'laporan' ? `<button class="btn sm amber" onclick="formLaporan('${x.id}')">Isi laporan</button>` : ''}${sesiLap(x)}${x.status !== 'selesai' ? `<button class="icon-btn" title="Ubah" onclick="formSesi('${x.id}')">${ic('edit')}</button>` : ''}${upcoming(x) ? `<button class="icon-btn danger" title="Batalkan" onclick="batalSesi('${x.id}')">${ic('x')}</button>` : ''}</td></tr>`; }).join('')}
   </tbody></table>${more ? '<p class="legend" style="margin-top:8px">Menampilkan 80 jadwal teratas — gunakan pencarian untuk mempersempit.</p>' : ''}`;
 }
@@ -1589,7 +1607,7 @@ function formBookAdmin(sid) {
 }
 function formSesi(id) {
   const x = byId('sesi', id), s = siswaById(x.siswaId);
-  const cand = D('tutor').filter(t => t.status === 'Aktif' && canTeach(t, s, x.mapel));
+  const cand = D('tutor').filter(t => t.status === 'Aktif' && canTeach(t, s, x.mapel, x.paket));
   const dur = Number(x.durasi) || durMin();
   const lbl = t => `${t.nama}${opensAt(t, x.tanggal, x.jam, dur) && tutorFree(t.id, x.tanggal, x.jam, dur, x.id) ? ' ✓ tersedia' : ' (di luar jam kerja / bentrok)'}`;
   modal('Ubah jadwal', `<p class="small muted" style="margin-bottom:10px">${esc(s.nama)} · ${esc(s.jenjang)} ${esc(s.kelas)} · ${esc(x.mapel)}</p>
@@ -1673,7 +1691,7 @@ PAGES.tutor = () => {
   return `<div class="card"><div class="card-head">${mChips('tst', [['Aktif', 'Aktif'], ['Menunggu', `Menunggu verifikasi (${D('tutor').filter(t => t.status === 'Menunggu').length})`], ['Nonaktif', 'Nonaktif'], ['Semua', 'Semua']], f, 'renderPage(false)')}<div class="spacer"></div><button class="btn" onclick="formTutor()">${ic('plus')} Tambah tutor</button></div>
     <div class="table-wrap">${list.length ? `<table class="t"><thead><tr><th>Tutor</th><th>Jenjang</th><th>Mapel</th><th class="c">Jam kerja</th><th class="c">Sesi bln ini</th><th>Status</th><th></th></tr></thead><tbody>
     ${list.map(t => `<tr><td><div class="who">${av(t.nama, 'violet')}<div><b>${esc(t.nama)}</b><br><span class="small muted">${t.id} · ${esc(t.pendidikan || '')}</span></div></div></td>
-      <td>${t.jenjang.map(jBadge).join(' ')}</td><td class="small">${t.mapel.map(esc).join(', ')}</td>
+      <td>${t.jenjang.map(jBadge).join(' ')}</td><td class="small">${t.mapel.map(esc).join(', ')}${(t.paket || []).map(p => ` <span class="badge b-violet">${esc(p)}</span>`).join('')}</td>
       <td class="c"><button class="btn sm ghost" onclick="lihatJam('${t.id}')">${ic('calendar')} ${fmtJam(jamMinggu(t.jadwal))} jam</button></td>
       <td class="c num">${feeSesi(t.id, m).length}</td><td>${stBadge(t.status)}</td>
       <td class="nowrap">${t.status === 'Menunggu' ? `<button class="btn sm green" onclick="approveTutor('${t.id}')">${ic('ok')} Verifikasi</button>` : ''}<button class="icon-btn" title="Ubah" onclick="formTutor('${t.id}')">${ic('edit')}</button><button class="icon-btn danger" title="Hapus" onclick="delTutor('${t.id}')">${ic('trash')}</button></td></tr>`).join('')}
@@ -1688,12 +1706,13 @@ function formTutor(id) {
     ${fld('Pendidikan', 'pendidikan', t.pendidikan, 'full')}
     <div class="field full"><label>Jenjang</label>${ckGroup('jenjang', JENJANG, t.jenjang)}</div>
     <div class="field full"><label>Mata pelajaran</label>${ckGroup('mapel', allMapel(), t.mapel)}</div>
+    ${paketList().length ? `<div class="field full"><label>Program khusus yang bisa diajar</label>${ckGroup('paket', paketList(), t.paket || [])}</div>` : ''}
     ${area('Perkenalan', 'bio', t.bio, 'full')}${fld('Link Google Meet', 'meet', t.meet, 'full', true, 'url')}
     ${fld('Rekening', 'rekening', t.rekening, 'full')}${fld('PIN login', 'pin', t.pin, '', true)}${sel('Status', 'status', ['Aktif', 'Menunggu', 'Nonaktif'], t.status)}
   </form>`, `<button class="btn ghost" onclick="closeModal()">Batal</button><button class="btn" onclick="$('#fT').requestSubmit()">${ic('ok')} Simpan</button>`, true);
 }
 function saveTutor(id) {
-  const form = $('#fT'), f = formData(form), fd = new FormData(form); f.jenjang = fd.getAll('jenjang'); f.mapel = fd.getAll('mapel');
+  const form = $('#fT'), f = formData(form), fd = new FormData(form); f.jenjang = fd.getAll('jenjang'); f.mapel = fd.getAll('mapel'); f.paket = fd.getAll('paket');
   if (!f.jenjang.length || !f.mapel.length) return toast('Pilih minimal 1 jenjang & 1 mapel', true);
   if (id) Object.assign(tutorById(id), f); else D('tutor').push({ id: nextId('T', D('tutor'), 2), ...f, jadwal: {}, tglDaftar: todayStr() });
   save(); closeModal(); toast('Data tutor tersimpan'); renderPage(false);
@@ -1776,8 +1795,8 @@ function confirmBayar(id) { const p = byId('bayar', id); p.status = 'lunas'; p.t
 function tolakBayar(id) { confirmBox('Tolak pembayaran ini? Tagihan kembali berstatus belum dibayar.', () => { byId('bayar', id).status = 'ditolak'; save(); toast('Pembayaran ditolak'); renderPage(false); }, 'Ya, tolak'); }
 function showBukti(id) {
   const p = byId('bayar', id), s = siswaById(p.siswaId), img = S.buktiPrev[id];
-  if (CLOUD && !img && !S.f['bk_' + id]) { S.f['bk_' + id] = 1; rpc('fira_bukti', { p_token: SY.token, p_id: id }).then(r => { if (r && r.img) S.buktiPrev[id] = r.img; else S.f['bk_' + id] = 2; if ($('#modal')) showBukti(id); }).catch(() => { S.f['bk_' + id] = 2; }); }
-  modal('Bukti pembayaran', `${img ? `<img src="${img}" style="max-width:100%;border-radius:12px">` : `<div class="mock-proof"><b>${CLOUD ? (S.f['bk_' + id] === 1 ? 'Memuat gambar bukti…' : 'Tidak ada gambar bukti — cek mutasi rekening') : esc(p.metode) + ' berhasil'}</b><span>Metode: ${esc(p.metode)}</span><span>Dari: ${esc(s.namaWali || s.nama)}</span><span>Ke: ${esc(DB.settings.namaLembaga)}</span><span>Nominal: <b>${rp(p.nominal)}</b></span><span>Tanggal: ${fmtDateLong(p.tanggal)}</span><span class="small muted">File: ${esc(p.bukti || '-')}${CLOUD ? '' : ' (contoh demo)'}</span></div>`}
+  if (CLOUD && !img && !p.buktiDihapus && !S.f['bk_' + id]) { S.f['bk_' + id] = 1; rpc('fira_bukti', { p_token: SY.token, p_id: id }).then(r => { if (r && r.img) S.buktiPrev[id] = r.img; else S.f['bk_' + id] = 2; if ($('#modal')) showBukti(id); }).catch(() => { S.f['bk_' + id] = 2; }); }
+  modal('Bukti pembayaran', `${img ? `<img src="${img}" style="max-width:100%;border-radius:12px">` : `<div class="mock-proof"><b>${CLOUD ? (p.buktiDihapus ? 'Foto bukti sudah dihapus (pembersihan penyimpanan)' : S.f['bk_' + id] === 1 ? 'Memuat gambar bukti…' : 'Tidak ada gambar bukti — cek mutasi rekening') : esc(p.metode) + ' berhasil'}</b><span>Metode: ${esc(p.metode)}</span><span>Dari: ${esc(s.namaWali || s.nama)}</span><span>Ke: ${esc(DB.settings.namaLembaga)}</span><span>Nominal: <b>${rp(p.nominal)}</b></span><span>Tanggal: ${fmtDateLong(p.tanggal)}</span><span class="small muted">File: ${esc(p.bukti || '-')}${CLOUD ? '' : ' (contoh demo)'}</span></div>`}
     <p class="small muted" style="margin-top:10px">${p.id} · ${esc(s.nama)} · ${p.tagihanIds.join(', ')}</p>`,
     p.status === 'menunggu' ? `<button class="btn ghost" onclick="closeModal(true);tolakBayar('${id}')">Tolak</button><button class="btn green" onclick="confirmBayar('${id}')">${ic('ok')} Konfirmasi lunas</button>` : pBadge(p));
 }
@@ -1795,7 +1814,7 @@ function invoiceHtml(t) {
     <span class="stamp ${stt === 'lunas' ? 'paid' : stt === 'menunggu' ? 'wait' : 'unpaid'}">${stt === 'lunas' ? 'LUNAS' : stt === 'menunggu' ? 'DIPROSES' : 'BELUM BAYAR'}</span>
     <table><tr><td style="width:50%"><span class="small muted">Ditagihkan kepada</span><br><b>${esc(s.namaWali)}</b><br>${esc(s.nama)} · ${esc(s.jenjang)} ${esc(s.kelas)}</td><td><span class="small muted">Periode</span><br><b>${t.jenis === 'sesi' ? 'Per sesi' : fmtMonth(t.bulan)}</b><br><span class="small muted">Jatuh tempo ${fmtDateLong(t.jatuhTempo)}</span></td></tr></table>
     <table style="margin-top:14px"><tr><td class="small muted">Tanggal</td><td class="small muted">Kelas</td><td class="small muted">Tutor</td><td class="small muted" style="text-align:right">Biaya</td></tr>
-    ${list.map(x => `<tr class="line"><td>${fmtDate(x.tanggal)} ${x.jam}</td><td>${esc(x.mapel)}</td><td>${esc(tutorById(x.tutorId).nama)}</td><td style="text-align:right">${rp(x.harga)}</td></tr>`).join('')}
+    ${list.map(x => `<tr class="line"><td>${fmtDate(x.tanggal)} ${x.jam}</td><td>${isReg(x.paket) ? '' : esc(x.paket) + ' · '}${esc(x.mapel)}</td><td>${esc(tutorById(x.tutorId).nama)}</td><td style="text-align:right">${rp(x.harga)}</td></tr>`).join('')}
     <tr class="line"><td colspan="3"><b>Total</b></td><td style="text-align:right" class="tot">${rp(t.nominal)}</td></tr></table>
     <p class="small muted" style="margin-top:14px">Pembayaran: portal siswa (Transfer / QRIS / E-Wallet) · ${esc(st.rekening)}</p></div>`;
 }
@@ -1820,34 +1839,73 @@ function payFee(tid, m) { const ls = feeSesi(tid, m), t = tutorById(tid); confir
 function undoFee(id) { confirmBox('Batalkan catatan pencairan fee ini?', () => { DB.payout = D('payout').filter(p => p.id !== id); save(); toast('Pencairan dibatalkan'); renderPage(false); }, 'Ya, batalkan'); }
 function slipWa(id) { const p = byId('payout', id), t = tutorById(p.tutorId); openWa(t.wa, `Halo ${t.nama} 👋\n\nSlip fee mengajar ${fmtMonth(p.bulan)}:\n📚 ${p.sesi} sesi\n💰 Total: *${rp(p.total)}*\n✅ Dicairkan ${fmtDateLong(p.tglBayar)} ke ${t.rekening || '-'}\n\nTerima kasih atas dedikasinya 🙏\n_${DB.settings.namaLembaga}_`); }
 
-/* ---------- HARGA, DURASI & MAPEL ---------- */
-PAGES.tarif = () => `<div class="card"><div class="card-head"><h3>Harga, durasi & mata pelajaran per jenjang</h3><div class="spacer"></div><span class="lock">${ic('lock')} ${isOwner() ? 'Owner: ubah semua' : 'Admin: ubah mapel & durasi · harga/fee oleh Owner'}</span></div>
-  <div class="table-wrap"><table class="t"><thead><tr><th>Jenjang</th><th class="c">Durasi</th><th class="r">Harga siswa</th><th class="r">Fee tutor</th><th class="r">Margin</th><th>Mata pelajaran</th><th></th></tr></thead><tbody>
-  ${D('tarif').map(t => `<tr><td>${jBadge(t.jenjang)}<br><span class="small muted">${esc(ketJ(t))}</span></td><td class="c nowrap">${durJ(t.jenjang)} mnt</td><td class="r num"><b>${rp(t.harga)}</b></td><td class="r num">${rp(t.fee)}</td><td class="r num">${rp(t.harga - t.fee)} <span class="small muted">(${t.harga ? Math.round((t.harga - t.fee) / t.harga * 100) : 0}%)</span></td><td>${t.mapel.map(m => `<span class="badge b-gray" style="margin:2px">${esc(m)}</span>`).join('')}</td><td><button class="btn sm ghost" onclick="formTarif('${t.jenjang}')">${ic('edit')} Ubah</button></td></tr>`).join('')}
-  </tbody></table></div>
-  <div class="grid g2" style="margin-top:14px"><div class="note"><div class="k">Yang dilihat siswa</div>Hanya <b>harga siswa</b> & durasi (beranda publik, saat daftar & memesan kelas).</div><div class="note"><div class="k">Yang dilihat tutor</div>Hanya <b>fee tutor</b> & durasi (menu Fee Saya).</div></div>
-  <p class="legend" style="margin-top:10px">Mapel baru langsung muncul di form pendaftaran tutor, profil tutor & pemesanan kelas. Perubahan harga/fee/durasi berlaku untuk kelas yang dipesan setelahnya.</p></div>`;
+/* ---------- HARGA, DURASI, MAPEL & PROGRAM ---------- */
+const tarifByKey = k => D('tarif').find(t => tKey(t) === k);
+function tarifRows(list, own) {
+  return `<div class="table-wrap"><table class="t"><thead><tr><th>Jenjang</th><th class="c">Durasi</th><th class="r">Harga siswa</th><th class="r">Fee tutor</th><th class="r">Margin</th><th>Mata pelajaran</th><th></th></tr></thead><tbody>
+  ${list.map(t => { const nol = !(Number(t.harga) > 0); return `<tr><td>${jBadge(t.jenjang)}${t.paket ? '' : `<br><span class="small muted">${esc(ketJ(t))}</span>`}</td><td class="c nowrap">${Number(t.durasi) || durJ(t.jenjang)} mnt</td>
+    <td class="r num">${nol ? '<span class="badge b-red">belum diatur</span>' : `<b>${rp(t.harga)}</b>`}</td><td class="r num">${rp(t.fee)}</td><td class="r num">${rp(t.harga - t.fee)} <span class="small muted">(${t.harga ? Math.round((t.harga - t.fee) / t.harga * 100) : 0}%)</span></td>
+    <td>${t.mapel.map(m => `<span class="badge b-gray" style="margin:2px">${esc(m)}</span>`).join('')}</td>
+    <td class="nowrap"><button class="btn sm ghost" onclick="formTarif('${esc(tKey(t))}')">${ic('edit')} Ubah</button>${t.paket ? `<button class="icon-btn danger" title="Hapus jenjang dari program" onclick="delTarif('${esc(tKey(t))}')">${ic('trash')}</button>` : ''}</td></tr>`; }).join('')}
+  </tbody></table></div>`;
+}
+PAGES.tarif = () => {
+  const own = isOwner();
+  return `<div class="card"><div class="card-head"><h3>Reguler</h3><span class="small muted">harga normal per jenjang</span><div class="spacer"></div><span class="lock">${ic('lock')} ${own ? 'Owner: ubah semua' : 'Admin: ubah mapel & durasi · harga/fee oleh Owner'}</span></div>
+    ${tarifRows(regTarif(), own)}</div>
+  ${paketList().map(p => { const rows = D('tarif').filter(t => t.paket === p).sort((a, b) => JENJANG.indexOf(a.jenjang) - JENJANG.indexOf(b.jenjang)); const sisa = JENJANG.filter(j => !rows.some(r => r.jenjang === j));
+    return `<div class="card"><div class="card-head"><h3>${esc(p)}</h3><span class="badge b-violet">Program khusus</span><span class="small muted">${D('tutor').filter(t => (t.paket || []).includes(p)).length} tutor bisa mengajar</span><div class="spacer"></div>
+      ${sisa.length ? `<button class="btn sm ghost" onclick="formPaket('${esc(p)}')">${ic('plus')} Tambah jenjang</button>` : ''}<button class="btn sm ghost" style="color:var(--red-d)" onclick="delPaket('${esc(p)}')">${ic('trash')} Hapus program</button></div>
+      ${tarifRows(rows, own)}</div>`; }).join('')}
+  <div class="card"><div class="card-head"><h3>Program khusus</h3><div class="spacer"></div><button class="btn" onclick="formPaket()">${ic('plus')} Tambah program</button></div>
+    <p class="small muted">Contoh: <b>Olimpiade</b>, Persiapan UTBK, Calistung Intensif. Setiap program punya harga, fee, durasi & mapel sendiri per jenjang. Siswa memilih program saat memesan kelas, dan hanya tutor yang dicentang program ini (menu Data Tutor / profil tutor) yang bisa dipesan.</p>
+    <div class="grid g2" style="margin-top:12px"><div class="note"><div class="k">Yang dilihat siswa</div>Hanya <b>harga siswa</b> & durasi (saat daftar, memesan kelas & di profil).</div><div class="note"><div class="k">Yang dilihat tutor</div>Hanya <b>fee tutor</b> & durasi (menu Fee Saya).</div></div>
+    <p class="legend" style="margin-top:10px">Mapel baru langsung muncul di pendaftaran tutor, profil tutor & pemesanan kelas. Perubahan harga/fee/durasi berlaku untuk kelas yang dipesan setelahnya.</p></div>`;
+};
 function mpChips() { return (S.f.mp || []).map((m, i) => `<span class="mp-chip">${esc(m)}<button type="button" title="Hapus" onclick="S.f.mp.splice(${i},1);$('#mpList').innerHTML=mpChips()">${ic('x')}</button></span>`).join('') || '<span class="small muted">Belum ada mapel</span>'; }
 function mpAdd() { const i = $('#mpNew'), v = i.value.trim(); if (!v) return; if (S.f.mp.some(m => m.toLowerCase() === v.toLowerCase())) return toast('Mapel sudah ada', true); S.f.mp.push(v); i.value = ''; i.focus(); $('#mpList').innerHTML = mpChips(); }
-function formTarif(j) {
-  const t = tarifJ(j), own = isOwner(); S.f.mp = t.mapel.slice();
+function mpPick(m) { if (!S.f.mp.includes(m)) { S.f.mp.push(m); $('#mpList').innerHTML = mpChips(); } }
+function formTarif(key) {
+  const t = tarifByKey(key), own = isOwner(); if (!t) return;
+  S.f.mp = t.mapel.slice();
   const sug = allMapel().filter(m => !t.mapel.includes(m));
-  modal(`Jenjang ${esc(j)}`, `<form id="fTr" class="form-grid" onsubmit="event.preventDefault();saveTarif('${j}')">
-    ${fld('Keterangan di halaman depan (mis. Usia 3–4 tahun)', 'ket', ketJ(t), 'full')}
-    ${sel('Durasi 1 sesi', 'durasi', [[30, '30 menit'], [45, '45 menit'], [60, '60 menit'], [75, '75 menit'], [90, '90 menit'], [120, '120 menit']], durJ(j), 'full')}
+  modal(`${t.paket ? esc(t.paket) + ' · ' : ''}Jenjang ${esc(t.jenjang)}`, `<form id="fTr" class="form-grid" onsubmit="event.preventDefault();saveTarif('${esc(key)}')">
+    ${t.paket ? '' : fld('Keterangan di halaman depan (mis. Usia 3–4 tahun)', 'ket', ketJ(t), 'full')}
+    ${sel('Durasi 1 sesi', 'durasi', [[30, '30 menit'], [45, '45 menit'], [60, '60 menit'], [75, '75 menit'], [90, '90 menit'], [120, '120 menit']], Number(t.durasi) || durJ(t.jenjang), 'full')}
     ${own ? `${fld('Harga siswa / sesi', 'harga', t.harga, '', true, 'number')}${fld('Fee tutor / sesi', 'fee', t.fee, '', true, 'number')}` : `<div class="note full">${ic('lock')} Harga ${rp(t.harga)} · fee ${rp(t.fee)} — hanya Owner yang dapat mengubah.</div>`}
     <div class="field full"><label>Mata pelajaran</label><div class="mp-list" id="mpList">${mpChips()}</div>
-      <div class="row" style="margin-top:8px"><input class="input" id="mpNew" placeholder="Tambah mapel, mis. Bahasa Arab" style="flex:1;min-width:180px" onkeydown="if(event.key==='Enter'){event.preventDefault();mpAdd()}"><button type="button" class="btn ghost" onclick="mpAdd()">${ic('plus')} Tambah</button></div>
-      ${sug.length ? `<div class="small muted" style="margin-top:8px">Ambil dari jenjang lain: ${sug.map(m => `<button type="button" class="chip" style="margin:2px" onclick="if(!S.f.mp.includes('${esc(m)}')){S.f.mp.push('${esc(m)}');$('#mpList').innerHTML=mpChips()}">+ ${esc(m)}</button>`).join('')}</div>` : ''}</div>
+      <div class="row" style="margin-top:8px"><input class="input" id="mpNew" placeholder="Tambah mapel, mis. Matematika Olimpiade" style="flex:1;min-width:180px" onkeydown="if(event.key==='Enter'){event.preventDefault();mpAdd()}"><button type="button" class="btn ghost" onclick="mpAdd()">${ic('plus')} Tambah</button></div>
+      ${sug.length ? `<div class="small muted" style="margin-top:8px">Ambil dari daftar lain: ${sug.map(m => `<button type="button" class="chip" style="margin:2px" onclick="mpPick('${esc(m)}')">+ ${esc(m)}</button>`).join('')}</div>` : ''}</div>
   </form>`, `<button class="btn ghost" onclick="closeModal()">Batal</button><button class="btn" onclick="$('#fTr').requestSubmit()">${ic('ok')} Simpan</button>`, true);
 }
-function saveTarif(j) {
-  const t = tarifJ(j), f = formData($('#fTr'));
+function saveTarif(key) {
+  const t = tarifByKey(key), f = formData($('#fTr'));
   if (!S.f.mp.length) return toast('Minimal 1 mata pelajaran', true);
-  t.durasi = Number(f.durasi) || 60; t.mapel = S.f.mp.slice(); t.ket = f.ket;
+  t.durasi = Number(f.durasi) || 60; t.mapel = S.f.mp.slice(); if (!t.paket) t.ket = f.ket;
   if (isOwner()) { t.harga = Number(f.harga) || 0; t.fee = Number(f.fee) || 0; }
-  save(); closeModal(); toast(`Jenjang ${j} tersimpan`); renderPage(false);
+  save(); closeModal(); toast(`${t.paket ? t.paket + ' · ' : ''}${t.jenjang} tersimpan`); renderPage(false);
 }
+function formPaket(p) {
+  const ada = p ? D('tarif').filter(t => t.paket === p).map(t => t.jenjang) : [];
+  modal(p ? `Tambah jenjang — ${esc(p)}` : 'Tambah program khusus', `<form id="fPk" class="form-grid" onsubmit="event.preventDefault();savePaket(${p ? `'${esc(p)}'` : ''})">
+    ${p ? '' : fld('Nama program (mis. Olimpiade)', 'nama', '', 'full', true)}
+    <div class="field full"><label>Tersedia untuk jenjang</label>${ckGroup('jenjang', JENJANG.filter(j => !ada.includes(j)))}</div>
+    ${isOwner() ? `${fld('Harga siswa / sesi', 'harga', '', '', false, 'number')}${fld('Fee tutor / sesi', 'fee', '', '', false, 'number')}<p class="small muted full" style="margin-top:-4px">Harga & fee ini dipakai untuk semua jenjang yang dicentang — bisa dibedakan per jenjang lewat tombol Ubah.</p>` : `<div class="note full">${ic('lock')} Harga & fee program diatur Owner. Program belum muncul ke siswa sebelum harganya diisi.</div>`}
+    ${sel('Durasi 1 sesi', 'durasi', [[45, '45 menit'], [60, '60 menit'], [75, '75 menit'], [90, '90 menit'], [120, '120 menit']], 90, 'full')}
+    <p class="small muted full">Mapel awal disalin dari mapel Reguler jenjang tsb — bisa diubah setelahnya.</p>
+  </form>`, `<button class="btn ghost" onclick="closeModal()">Batal</button><button class="btn" onclick="$('#fPk').requestSubmit()">${ic('ok')} Simpan</button>`);
+}
+function savePaket(p) {
+  const form = $('#fPk'), f = formData(form), jen = new FormData(form).getAll('jenjang'), nama = (p || f.nama || '').trim();
+  if (!nama) return toast('Isi nama program', true);
+  if (isReg(nama) || (!p && paketList().some(x => x.toLowerCase() === nama.toLowerCase()))) return toast('Nama program sudah dipakai', true);
+  if (/[:'"<>]/.test(nama)) return toast('Nama program tidak boleh memakai tanda : \' " < >', true);
+  if (!jen.length) return toast('Centang minimal 1 jenjang', true);
+  jen.forEach(j => D('tarif').push({ id: `${nama}::${j}`, paket: nama, jenjang: j, harga: isOwner() ? Number(f.harga) || 0 : 0, fee: isOwner() ? Number(f.fee) || 0 : 0, durasi: Number(f.durasi) || 90, mapel: tarifJ(j).mapel.slice() }));
+  save(); closeModal(); toast(`Program ${nama} disimpan${isOwner() ? '' : ' — Owner perlu mengisi harga'}`); renderPage(false);
+}
+function delTarif(key) { const t = tarifByKey(key); confirmBox(`Hapus jenjang <b>${esc(t.jenjang)}</b> dari program <b>${esc(t.paket)}</b>? Kelas yang sudah terjadwal tetap berjalan dengan harga lama.`, () => { DB.tarif = D('tarif').filter(x => tKey(x) !== key); save(); toast('Dihapus'); renderPage(false); }); }
+function delPaket(p) { confirmBox(`Hapus program <b>${esc(p)}</b> untuk semua jenjang? Kelas yang sudah terjadwal tetap berjalan dengan harga lama.`, () => { DB.tarif = D('tarif').filter(x => x.paket !== p); D('tutor').forEach(t => { if ((t.paket || []).includes(p)) t.paket = t.paket.filter(x => x !== p); }); save(); toast(`Program ${p} dihapus`); renderPage(false); }); }
 
 /* ---------- KEUANGAN (owner) ---------- */
 PAGES.keuangan = () => {
@@ -1884,13 +1942,17 @@ PAGES.keuangan = () => {
 /* ---------- PENGATURAN ---------- */
 PAGES.pengaturan = () => {
   const s = DB.settings;
+  if (CLOUD) setTimeout(() => {
+    loadStorage();
+    if (s.hasQris && !s.qris) loadQris(img => { const p = $('#qrPrev'); if (p && img && S.f.qris === undefined) { p.src = img; p.style.display = 'block'; p.style.maxHeight = '160px'; } });
+  }, 0);
   return `<div class="card"><h3>Identitas & pembayaran</h3><form id="fSet" class="form-grid" onsubmit="event.preventDefault();saveSettings()">
     ${fld('Nama lembaga', 'namaLembaga', s.namaLembaga, 'full', true)}${fld('Tagline', 'tagline', s.tagline, 'full')}
     ${fld('No. WhatsApp admin', 'noWa', s.noWa)}${fld('Email', 'email', s.email)}
     ${fld('Rekening transfer (kosongkan jika tidak dipakai)', 'rekening', s.rekening, 'full')}${fld('E-Wallet (kosongkan jika tidak dipakai)', 'ewallet', s.ewallet, 'full')}
     <div class="field full"><label>Gambar QRIS (opsional — tampil saat siswa membayar)</label>
-      <div class="row"><label class="drop" style="flex:1;min-width:220px;padding:14px">${ic('upload')}<b id="qrTxt">${s.qris ? 'Ganti gambar QRIS' : 'Upload gambar QRIS'}</b><img id="qrPrev" alt="" ${s.qris ? `src="${s.qris}" style="display:block;max-height:160px"` : ''}><input type="file" accept="image/*" onchange="pickQris(this)"></label>
-      ${s.qris ? `<button type="button" class="btn ghost sm" onclick="S.f.qris='';$('#qrPrev').style.display='none';$('#qrTxt').textContent='QRIS akan dihapus saat disimpan'">${ic('trash')} Hapus QRIS</button>` : ''}</div></div>
+      <div class="row"><label class="drop" style="flex:1;min-width:220px;padding:14px">${ic('upload')}<b id="qrTxt">${s.qris || s.hasQris ? 'Ganti gambar QRIS' : 'Upload gambar QRIS'}</b><img id="qrPrev" alt="" ${s.qris || S.qrisImg ? `src="${s.qris || S.qrisImg}" style="display:block;max-height:160px"` : ''}><input type="file" accept="image/*" onchange="pickQris(this)"></label>
+      ${s.qris || s.hasQris ? `<button type="button" class="btn ghost sm" onclick="S.f.qris='';$('#qrPrev').style.display='none';$('#qrTxt').textContent='QRIS akan dihapus saat disimpan'">${ic('trash')} Hapus QRIS</button>` : ''}</div></div>
     ${fld('Tanggal jatuh tempo tagihan bulanan', 'jatuhTempo', s.jatuhTempo, '', false, 'number')}${sel('Pilihan jam mulai kelas tiap', 'langkah', [[15, '15 menit (18:00, 18:15, …)'], [30, '30 menit (18:00, 18:30, …)'], [60, '60 menit (18:00, 19:00, …)']], s.langkah || 30)}
     ${fld('Batas pembatalan oleh siswa (jam sebelum kelas)', 'batalJam', s.batalJam, '', false, 'number')}
     <div class="full row"><div class="spacer"></div><button class="btn">${ic('ok')} Simpan pengaturan</button></div></form></div>
@@ -1898,6 +1960,7 @@ PAGES.pengaturan = () => {
     <form id="fLand" class="form-grid" onsubmit="event.preventDefault();saveLanding()">
     ${fld('Judul utama (kata di antara *bintang* jadi oranye)', 'heroJudul', landTxt('heroJudul'), 'full', true)}
     ${area('Deskripsi di bawah judul', 'heroDesk', landTxt('heroDesk'), 'full', true)}
+    <label class="check full"><input type="checkbox" name="tampilHarga" value="1" ${DB.settings.tampilHarga ? 'checked' : ''}> Tampilkan daftar harga di halaman depan</label>
     ${fld('Judul bagian harga', 'hargaJudul', landTxt('hargaJudul'), 'full', true)}
     ${fld('Keterangan di bawah judul harga', 'hargaSub', landTxt('hargaSub'), 'full')}
     <p class="small muted full">Harga, durasi, mapel & keterangan tiap jenjang (mis. “Usia 3–4 tahun”) diubah di menu <a href="#" onclick="event.preventDefault();go('tarif')">Harga, Mapel & Durasi</a>.</p>
@@ -1907,13 +1970,13 @@ PAGES.pengaturan = () => {
   </tbody></table></div></div>
   ${CLOUD ? cloudSettingsHtml() : `<div class="card"><h3>Data demo</h3><p class="small muted" style="margin-bottom:10px">Semua data tersimpan di browser ini saja (localStorage). Reset untuk mengembalikan contoh awal.</p><button class="btn coral" onclick="resetDemo()">${ic('refresh')} Reset data demo</button></div>`}`;
 };
-function saveLanding() { Object.assign(DB.settings, formData($('#fLand'))); save(); toast('Teks halaman depan tersimpan'); }
+function saveLanding() { const f = formData($('#fLand')); f.tampilHarga = f.tampilHarga ? '1' : ''; Object.assign(DB.settings, f); save(); toast('Teks halaman depan tersimpan'); }
 function lihatBeranda() { window.open(location.href.split('#')[0] + '#beranda', '_blank'); }
 function pickQris(inp) {
   const f = inp.files[0]; if (!f) return;
   const r = new FileReader(); r.onload = e => { const im = new Image(); im.onload = () => { S.f.qris = shrinkImg(im, 700, .92); const p = $('#qrPrev'); p.src = S.f.qris; p.style.display = 'block'; p.style.maxHeight = '160px'; $('#qrTxt').textContent = f.name; }; im.src = e.target.result; }; r.readAsDataURL(f);
 }
-function saveSettings() { Object.assign(DB.settings, formData($('#fSet'))); if (S.f.qris !== undefined) { DB.settings.qris = S.f.qris; delete S.f.qris; } save(); toast('Pengaturan tersimpan'); renderAdmin(); }
+function saveSettings() { Object.assign(DB.settings, formData($('#fSet'))); if (S.f.qris !== undefined) { DB.settings.qris = S.f.qris; S.qrisImg = S.f.qris || null; delete S.f.qris; } save(); toast('Pengaturan tersimpan'); renderAdmin(); }
 function resetDemo() { confirmBox('Kembalikan semua data ke contoh awal? Perubahan Anda akan hilang.', () => { store.del(KEY); S.buktiPrev = {}; S.f = {}; S.bk = {}; loadDB(); toast('Data demo direset'); renderAdmin(); }, 'Ya, reset', 'coral'); }
 
 
@@ -1934,28 +1997,34 @@ async function rpc(fn, args = {}) {
   if (!r.ok) { const m = (j && (j.message || j.error || j.hint)) || ('HTTP ' + r.status); const e = new Error(m); e.expired = /SESSION_EXPIRED/.test(m); throw e; }
   return j;
 }
-const rowKey = (k, r) => k + '|' + (k === 'tarif' ? r.jenjang : r.id);
+const rowKey = (k, r) => k + '|' + (k === 'tarif' ? (r.id || r.jenjang) : r.id);
 function snapOf(db) { const m = {}; CK.forEach(k => (db[k] || []).forEach(r => { m[rowKey(k, r)] = JSON.stringify(r); })); m['settings|main'] = JSON.stringify(db.settings || {}); return m; }
 function snapToDB(m) {
   const db = { v: 2, seq: DB ? DB.seq || 0 : 0, settings: {} }; CK.forEach(k => db[k] = []);
   Object.entries(m).forEach(([key, js]) => { const k = key.split('|')[0], v = JSON.parse(js); if (k === 'settings') db.settings = v; else if (db[k]) db[k].push(v); });
-  db.sesi.sort(bySesi); db.tarif.sort((a, b) => JENJANG.indexOf(a.jenjang) - JENJANG.indexOf(b.jenjang));
+  db.sesi.sort(bySesi); db.tarif.sort((a, b) => (a.paket || '').localeCompare(b.paket || '') || JENJANG.indexOf(a.jenjang) - JENJANG.indexOf(b.jenjang));
   return db;
 }
-// gabungkan data server: baris yang tidak diubah lokal sejak `ref` diganti versi server
-function mergeState(st, ref) {
-  const srv = snapOf(st), cur = snapOf(DB), out = {}; let changed = false;
-  new Set([...Object.keys(srv), ...Object.keys(cur), ...Object.keys(ref)]).forEach(key => {
+// gabungkan perubahan dari server (delta). Baris yang diubah lokal sejak `ref` dipertahankan.
+function mergeDelta(res, ref) {
+  const srv = Object.assign({}, SY.base), cur = snapOf(DB), touched = new Set();
+  const put = (k, id, d) => { const key = k + '|' + id; touched.add(key); if (d == null) delete srv[key]; else srv[key] = JSON.stringify(d); };
+  (res.deleted || []).forEach(r => put(r.k, r.id, null));
+  (res.rows || []).forEach(r => put(r.k, r.id, r.d));
+  (res.echo || []).forEach(r => put(r.k, r.id, r.d));
+  if (res.now) SY.since = res.now;
+  const out = Object.assign({}, cur); let changed = false;
+  touched.forEach(key => {
     const v = cur[key] === ref[key] ? srv[key] : cur[key];
-    if (v !== undefined) out[key] = v;
-    if (v !== cur[key]) changed = true;
+    if (v === undefined) { if (key in out) { delete out[key]; changed = true; } }
+    else if (out[key] !== v) { out[key] = v; changed = true; }
   });
-  SY.base = srv; DB = snapToDB(out);
+  SY.base = srv; if (changed) DB = snapToDB(out);
   return changed;
 }
 function applySession(r) {
   if (r.token) SY.token = r.token;
-  S.role = r.role; S.uid = r.uid; SY.base = snapOf(r.state); DB = snapToDB(SY.base);
+  S.role = r.role; S.uid = r.uid; SY.since = r.now || null; SY.base = snapOf(r.state); DB = snapToDB(SY.base);
   store.set(SKEY, { role: r.role, id: r.uid, token: SY.token });
 }
 function usePublic() { if (SY.pub) { DB = snapToDB(snapOf(SY.pub)); } SY.base = {}; }
@@ -1970,9 +2039,9 @@ async function flush() {
   if (!ups.length && !dels.length) return syncBadge('ok');
   SY.busy = true; syncBadge('saving');
   try {
-    const res = await rpc('fira_sync', { p_token: SY.token, p_ups: ups, p_dels: dels });
+    const res = await rpc('fira_sync', { p_token: SY.token, p_ups: ups, p_dels: dels, p_since: SY.since });
     SY.fail = 0;
-    const ch = mergeState(res.state, cur);
+    const ch = mergeDelta(res, cur);
     (res.errors || []).forEach(m => toast(m, true));
     syncBadge('ok'); if (ch) softRender();
   } catch (e) {
@@ -1982,8 +2051,17 @@ async function flush() {
 }
 async function pull() {
   if (!CLOUD || !SY.token || SY.busy || SY.timer || document.hidden) return;
-  try { const res = await rpc('fira_load', { p_token: SY.token }); if (SY.busy || SY.timer) return; if (mergeState(res.state, SY.base)) softRender(); }
+  try { const res = await rpc('fira_delta', { p_token: SY.token, p_since: SY.since }); if (SY.busy || SY.timer) return; if (mergeDelta(res, SY.base)) softRender(); }
   catch (e) { if (e.expired) sessionGone(); }
+}
+async function refreshNow() {
+  if (!CLOUD || !SY.token) return;
+  try { const res = await rpc('fira_delta', { p_token: SY.token, p_since: SY.since }); if (mergeDelta(res, SY.base)) softRender(); } catch (e) { }
+}
+function loadQris(cb) {
+  if (S.qrisImg != null) return cb && cb(S.qrisImg);
+  if (S.qrisLoading) return; S.qrisLoading = true;
+  rpc('fira_qris').then(r => { S.qrisImg = (r && r.qris) || ''; S.qrisLoading = false; if (cb) cb(S.qrisImg); }).catch(() => { S.qrisLoading = false; });
 }
 function softRender() {
   if (!S.role || $('#modal')) return;
@@ -2018,6 +2096,7 @@ function cloudSettingsHtml() {
       ${own ? sel('Akun', 'user', [['owner', 'Owner'], ['admin', 'Admin']], 'owner') : `<input type="hidden" name="user" value="admin">`}
       ${fld('Password baru (min. 8 karakter)', 'pass', '', '', true, 'password')}${fld('Ulangi password baru', 'pass2', '', '', true, 'password')}
       <div class="full row"><div class="spacer"></div><button class="btn">${ic('key')} Simpan password</button></div></form></div>
+    <div class="card"><div class="card-head"><h3>Penyimpanan per bulan</h3><div class="spacer"></div><button class="btn sm ghost" onclick="loadStorage()">${ic('refresh')} Muat ulang</button></div><div id="stoBox"><div class="empty">Memuat…</div></div></div>
     <div class="card"><h3>Data & backup</h3><p class="small muted" style="margin-bottom:10px">Semua data tersimpan online di Supabase dan langsung sinkron ke semua perangkat. Simpan backup rutin (mis. tiap akhir bulan).</p>
       <button class="btn ghost" onclick="unduhBackup()">${ic('file')} Unduh backup data (JSON)</button></div>`;
 }
@@ -2027,6 +2106,44 @@ async function gantiPw() {
   if (f.pass !== f.pass2) return toast('Konfirmasi password tidak sama', true);
   try { await rpc('fira_set_password', { p_token: SY.token, p_username: f.user, p_pass: f.pass }); toast('Password diganti'); $('#fPw').reset(); }
   catch (e) { toast(e.message, true); }
+}
+const fmtSize = b => (b = Number(b) || 0) >= 1048576 ? (b / 1048576).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' MB' : Math.max(b ? 1 : 0, Math.round(b / 1024)) + ' KB';
+async function loadStorage() {
+  const box = $('#stoBox'); if (!box) return;
+  box.innerHTML = '<div class="empty">Memuat…</div>';
+  try { const r = await rpc('fira_storage', { p_token: SY.token }); S.sto = r; if ($('#stoBox')) $('#stoBox').innerHTML = storageHtml(r); }
+  catch (e) { if ($('#stoBox')) $('#stoBox').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+function storageHtml(r) {
+  const lim = 500 * 1048576, pct = Math.min(100, r.db_size / lim * 100), cur = thisMonth(), own = isOwner();
+  return `<div class="row" style="margin-bottom:6px"><b>Database terpakai: ${fmtSize(r.db_size)} dari 500 MB</b><span class="small muted">(${pct.toLocaleString('id-ID', { maximumFractionDigits: 1 })}%)</span></div>
+    <div class="bar" style="margin-bottom:12px"><i style="width:${Math.max(pct, 1)}%;background:${pct > 80 ? 'var(--red)' : pct > 60 ? 'var(--amber)' : 'var(--teal)'}"></i></div>
+    <p class="small muted" style="margin-bottom:10px">Foto bukti transfer paling banyak memakan tempat. <b>Hapus foto bukti</b> tidak menghapus catatan pembayarannya.${own ? ' <b>Hapus data bulan</b> (khusus Owner) menghapus jadwal, laporan, tagihan & pembayaran bulan itu — backup bulan tsb otomatis diunduh dulu.' : ''}</p>
+    <div class="table-wrap">${(r.bulan || []).length ? `<table class="t"><thead><tr><th>Bulan</th><th class="c">Foto bukti</th><th class="c">Sesi</th><th class="c">Laporan</th><th class="c">Tagihan</th><th class="c">Pembayaran</th><th class="r">Ukuran</th><th></th></tr></thead><tbody>
+    ${r.bulan.map(x => `<tr><td class="nowrap"><b>${fmtMonth(x.bulan)}</b></td><td class="c num">${x.n_bukti ? `${x.n_bukti}<br><span class="small muted">${fmtSize(x.sz_bukti)}</span>` : '<span class="muted">-</span>'}</td><td class="c num">${x.sesi}</td><td class="c num">${x.laporan}</td><td class="c num">${x.tagihan}</td><td class="c num">${x.bayar}</td><td class="r num">${fmtSize(Number(x.sz_bukti) + Number(x.sz_data))}</td>
+      <td class="nowrap">${x.n_bukti ? `<button class="btn sm ghost" onclick="hapusBukti('${x.bulan}',${x.n_bukti})">${ic('trash')} Hapus foto bukti</button>` : ''}${own && x.bulan < cur ? `<button class="btn sm ghost" style="color:var(--red-d)" onclick="hapusBulan('${x.bulan}')">${ic('trash')} Hapus data bulan</button>` : ''}</td></tr>`).join('')}
+    </tbody></table>` : '<div class="empty">Belum ada data transaksi</div>'}</div>`;
+}
+function hapusBukti(bulan, n) {
+  confirmBox(`Hapus <b>${n} foto bukti transfer</b> bulan <b>${fmtMonth(bulan)}</b>?<br><span class="small muted">Catatan pembayaran (nominal, tanggal, status lunas) tetap tersimpan.</span>`, async () => {
+    try { const r = await rpc('fira_purge', { p_token: SY.token, p_what: 'bukti', p_bulan: bulan }); toast(`${r.bukti} foto bukti dihapus`); await refreshNow(); loadStorage(); }
+    catch (e) { toast(e.message, true); }
+  });
+}
+function backupBulan(bulan) {
+  const tg = D('tagihan').filter(t => t.bulan === bulan), ids = new Set(tg.map(t => t.id));
+  const data = { dibuat: new Date().toISOString(), lembaga: DB.settings.namaLembaga, bulan,
+    sesi: D('sesi').filter(x => x.tanggal.startsWith(bulan)), laporan: D('laporan').filter(x => x.tanggal.startsWith(bulan)), tagihan: tg,
+    bayar: D('bayar').filter(p => p.tagihanIds.some(i => ids.has(i))), payout: D('payout').filter(p => p.bulan === bulan) };
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
+  a.download = `backup-bimbel-smart-${bulan}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function hapusBulan(bulan) {
+  confirmBox(`Hapus <b>semua data transaksi ${fmtMonth(bulan)}</b> (jadwal, laporan, tagihan, pembayaran, fee)?<br><br>Backup bulan ini akan <b>otomatis diunduh</b> dulu. Laporan keuangan bulan itu akan kosong di portal. Data siswa & tutor tidak dihapus.<br><span class="small muted">Hanya bisa jika semua kelas sudah dilaporkan, semua tagihan lunas & fee tutor sudah dicairkan.</span>`, async () => {
+    backupBulan(bulan);
+    try { const r = await rpc('fira_purge', { p_token: SY.token, p_what: 'transaksi', p_bulan: bulan }); toast(`Data ${fmtMonth(bulan)} dihapus · ${r.sesi} sesi, ${r.tagihan} tagihan`); await refreshNow(); loadStorage(); }
+    catch (e) { toast(e.message, true); }
+  }, 'Ya, unduh backup & hapus');
 }
 function unduhBackup() {
   const data = { dibuat: new Date().toISOString(), lembaga: DB.settings.namaLembaga, ...DB };
