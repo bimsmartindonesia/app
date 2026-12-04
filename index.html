@@ -471,6 +471,13 @@ table.avail{border-collapse:separate;border-spacing:4px;width:100%;min-width:620
 
 .prog-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:8px 0;border-top:1px dashed var(--teal-100)}
 .prog-row:first-child{border-top:0;padding-top:0}
+
+/* lonceng notifikasi */
+.bell{position:relative}
+.bell .bdg{position:absolute;top:-2px;right:-3px;background:var(--coral);color:#fff;font-size:10px;font-weight:800;min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center;padding:0 4px;line-height:1}
+.nf{padding-left:8px;padding-right:8px}
+.nf.unseen{background:var(--teal-50)}
+.nf .dot{flex-shrink:0}
 </style>
 </head>
 <body>
@@ -825,7 +832,7 @@ const relDay = t => t === todayStr() ? 'Hari ini' : t === dstr(addDays(todayStr(
 
 /* ---------- tagihan & pembayaran ---------- */
 const billable = x => x.status === 'selesai' && x.hadir;
-function tStatus(t) { const ps = D('bayar').filter(p => p.tagihanIds.includes(t.id)); if (ps.some(p => p.status === 'lunas')) return 'lunas'; if (ps.some(p => p.status === 'menunggu')) return 'menunggu'; return 'belum'; }
+function tStatus(t) { if (Number(t.nominal) <= 0) return 'lunas'; const ps = D('bayar').filter(p => p.tagihanIds.includes(t.id)); if (ps.some(p => p.status === 'lunas')) return 'lunas'; if (ps.some(p => p.status === 'menunggu')) return 'menunggu'; return 'belum'; }
 function tBadge(t) { const s = tStatus(t); return s === 'lunas' ? '<span class="badge b-green">✓ Lunas</span>' : s === 'menunggu' ? '<span class="badge b-amber">⏳ Menunggu konfirmasi</span>' : todayStr() > t.jatuhTempo ? '<span class="badge b-red">● Lewat jatuh tempo</span>' : '<span class="badge b-coral">● Belum dibayar</span>'; }
 const pBadge = p => p.status === 'lunas' ? '<span class="badge b-green">✓ Dikonfirmasi</span>' : p.status === 'menunggu' ? '<span class="badge b-amber">⏳ Menunggu</span>' : '<span class="badge b-red">✕ Ditolak</span>';
 const billedSet = () => new Set(D('tagihan').flatMap(t => t.sesiIds));
@@ -838,7 +845,36 @@ function mkBayar(sid, ids, metode, bukti, status, tanggal) {
   const p = { id: 'PAY-' + Date.now().toString(36).slice(-5).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase(), siswaId: sid, tagihanIds: ids, nominal, metode, bukti, status, tanggal, tglKonfirmasi: status === 'lunas' ? tanggal : '' };
   D('bayar').push(p); return p;
 }
+/* ---------- bayar di depan (prabayar) & saldo siswa ---------- */
+const isPrabayar = () => (DB.settings.sistemBayar || 'depan') === 'depan';
+const kreditSiswa = sid => D('kredit').filter(k => k.siswaId === sid);
+const saldoSiswa = sid => sum(kreditSiswa(sid).filter(k => k.status === 'tersedia'), k => k.sisa);
+const tagihanOfSesi = id => D('tagihan').find(t => (t.sesiIds || []).includes(id));
+const sesiBelumBayar = x => { const t = tagihanOfSesi(x.id); return !!t && t.jenis === 'prabayar' && tStatus(t) === 'belum'; };
+const nowIso = () => new Date().toISOString();
+// mode demo (tanpa Supabase) — di mode online semua ini dikerjakan server
+function mkPrabayar(sid, list) {
+  if (!list.length) return null;
+  const l = list.slice().sort(bySesi), bruto = sum(l, x => x.harga), pakai = []; let sisa = bruto;
+  const t = { id: nextInv(l[0].tanggal.slice(0, 7)), siswaId: sid, jenis: 'prabayar', bulan: l[0].tanggal.slice(0, 7), sesiIds: l.map(x => x.id), bruto, potongan: 0, kreditPakai: pakai, nominal: bruto, tanggal: todayStr(), jatuhTempo: l[0].tanggal, dibuatAt: nowIso() };
+  kreditSiswa(sid).filter(k => k.status === 'tersedia' && k.sisa > 0).sort((a, b) => String(a.tanggal).localeCompare(b.tanggal)).forEach(k => {
+    if (sisa <= 0) return; const u = Math.min(k.sisa, sisa); k.sisa -= u; sisa -= u; if (k.sisa <= 0) k.status = 'habis';
+    (k.dipakai = k.dipakai || []).push({ tagihanId: t.id, nominal: u }); pakai.push({ kreditId: k.id, nominal: u });
+  });
+  t.potongan = bruto - sisa; t.nominal = sisa; D('tagihan').push(t); return t;
+}
+function restoreKredit(t, amt) { (t.kreditPakai || []).slice().reverse().forEach(p => { if (amt <= 0) return; const k = byId('kredit', p.kreditId); if (!k || k.status === 'dikembalikan') return; const r = Math.min(amt, p.nominal); k.sisa += r; k.status = 'tersedia'; amt -= r; }); }
+function onBatal(x, kredit = true) {
+  const t = tagihanOfSesi(x.id); if (!t || t.jenis !== 'prabayar') return;
+  const lunas = tStatus(t) === 'lunas', pend = D('bayar').some(p => p.status === 'menunggu' && p.tagihanIds.includes(t.id));
+  if (lunas || pend) { if (kredit && x.harga > 0) D('kredit').push({ id: 'KR-' + uid('').toUpperCase().slice(-8), siswaId: x.siswaId, sesiId: x.id, tagihanId: t.id, nominal: x.harga, sisa: x.harga, status: 'tersedia', tanggal: todayStr(), dibuatAt: nowIso(), catatan: pend && !lunas ? 'Pembayaran tagihan masih menunggu konfirmasi' : '' }); return; }
+  t.sesiIds = t.sesiIds.filter(i => i !== x.id); t.bruto = (t.bruto != null ? t.bruto : t.nominal) - x.harga;
+  if (!t.sesiIds.length) { restoreKredit(t, t.potongan || 0); DB.tagihan = D('tagihan').filter(z => z.id !== t.id); return; }
+  if ((t.potongan || 0) > t.bruto) { restoreKredit(t, t.potongan - t.bruto); t.potongan = Math.max(t.bruto, 0); }
+  t.nominal = Math.max(0, t.bruto - (t.potongan || 0));
+}
 function tagihanDesc(t) {
+  if (t.jenis === 'prabayar') { const l = (t.sesiIds || []).map(i => byId('sesi', i)).filter(Boolean).sort(bySesi); const m = [...new Set(l.map(x => (isReg(x.paket) ? '' : x.paket + ' ') + x.mapel))]; return `Bayar di depan · ${(t.sesiIds || []).length} sesi ${esc(m.join(', '))}${l[0] ? ' · mulai ' + fmtDate(l[0].tanggal) : ''}`; }
   if (t.jenis === 'sesi') { const x = byId('sesi', t.sesiIds[0]); return x ? `Sesi ${isReg(x.paket) ? '' : esc(x.paket) + ' '}${esc(x.mapel)} · ${fmtDate(x.tanggal)} ${x.jam}` : 'Sesi'; }
   return `Akumulasi ${fmtMonth(t.bulan)} · ${t.sesiIds.length} sesi`;
 }
@@ -947,6 +983,7 @@ function startApp() {
   if (S.role === 'admin' || S.role === 'owner') renderAdmin(); else if (S.role === 'tutor') renderTutor(); else renderSiswa();
   if (!$('.mode-flag')) { const f = document.createElement('div'); f.className = 'mode-flag'; f.textContent = CLOUD ? 'TERSIMPAN ✓' : 'MODE DEMO'; document.body.appendChild(f); }
   window.scrollTo(0, 0);
+  checkNotif(true);
 }
 function logout() {
   S.role = null; S.uid = null; S.page = 'dashboard'; S.f = {}; S.bk = {};
@@ -981,7 +1018,7 @@ function formDaftarSiswa() {
     ${fld('Nama orang tua / wali', 'namaWali', '', '', true)}
     ${fld('No. WhatsApp wali', 'wa', '', '', true, 'tel')}
     ${fld('Email', 'email', '', '', false, 'email')}
-    <div class="field full"><label>Cara pembayaran</label>${modeRadio('sesi')}</div>
+    ${isPrabayar() ? '' : `<div class="field full"><label>Cara pembayaran</label>${modeRadio('sesi')}</div>`}
     ${fld('Buat PIN login (4–6 angka)', 'pin', '', '', true, 'password')}
     ${fld('Ulangi PIN', 'pin2', '', '', true, 'password')}
   </form>`, `<button class="btn ghost" onclick="closeModal()">Batal</button><button class="btn" onclick="$('#fDS').requestSubmit()">${ic('ok')} Daftar sekarang</button>`, true);
@@ -1057,7 +1094,7 @@ function sesiLi(x, role, actions = '') {
   const who = role === 'siswa' ? t.nama : role === 'tutor' ? `${s.nama} · ${s.jenjang} ${s.kelas}` : `${s.nama} → ${t.nama}`;
   return `<div class="li"><div class="avatar" style="background:var(--sky-50);color:var(--sky-d);font-size:11.5px;width:46px;border-radius:12px">${x.jam}</div>
     <div class="meta"><b>${esc(x.mapel)}${pBadgeP(x.paket)}</b><span class="small muted">${esc(who)} · ${relDay(x.tanggal)}, ${fmtDate(x.tanggal)} · ${x.jam}–${jamEnd(x)}</span></div>
-    ${mb && sState(x) !== 'live' ? '' : sBadge(x)}${mb}${actions}</div>`;
+    ${role !== 'tutor' && upcoming(x) && sesiBelumBayar(x) ? '<span class="badge b-coral">Belum dibayar</span>' : ''}${mb && sState(x) !== 'live' ? '' : sBadge(x)}${mb}${actions}</div>`;
 }
 function nextCard(x, role) {
   const other = role === 'siswa' ? tutorById(x.tutorId).nama : siswaById(x.siswaId).nama;
@@ -1156,21 +1193,35 @@ function bkConfirm() {
     D('sesi').push(x); made.push(x);
   }
   if (!made.length) return toast('Slot ini sudah tidak tersedia, pilih jam lain', true);
+  made.forEach(x => x.dibuatAt = nowIso());
+  if (!CLOUD && isPrabayar()) mkPrabayar(s.id, made);
   save();
   const ctx = b.ctx; S.bk = { sid: b.sid, ctx, paket: b.paket, mapel: b.mapel, tanggal: b.tanggal, jam: null, tutorId: null, ulang: 1 };
   const body = `<p>${made.length} kelas <b>${esc(made[0].mapel)}</b> bersama <b>${esc(t.nama)}</b> berhasil dipesan${ctx === 'admin' ? ` untuk <b>${esc(s.nama)}</b>` : ''}:</p>
     <div style="margin:10px 0">${made.map(x => `<div class="li"><div class="meta"><b>${dayName(x.tanggal)}, ${fmtDateLong(x.tanggal)} · ${x.jam}–${jamEnd(x)}</b></div><span class="badge b-sky">Terjadwal</span></div>`).join('')}</div>
     ${skip.length ? `<div class="note warm"><div class="k">Dilewati (tutor/siswa tidak tersedia)</div>${skip.map(fmtDate).join(', ')}</div>` : ''}
     <div class="note" style="margin-top:8px"><div class="k">Link kelas (Google Meet)</div><span class="meet-url">${esc(made[0].meet || 'Link otomatis tampil di menu Jadwal')}</span><br><span class="small muted">Tombol “Masuk Kelas” aktif di menu Jadwal.</span></div>`;
-  if (ctx === 'admin') { closeModal(true); renderPage(false); modal('Jadwal dibuat ✓', body, `<button class="btn" onclick="closeModal()">OK</button>`); }
-  else { S.tab.sw = 'jadwal'; S.f.swJ = 'up'; renderSiswa(false); modal('Kelas berhasil dipesan 🎉', body, `<button class="btn" onclick="closeModal()">Lihat jadwal</button>`); }
+  const tot = sum(made, x => x.harga), saldo = saldoSiswa(s.id), bayar = Math.max(0, tot - saldo);
+  const payBox = isPrabayar() ? `<div class="sumbox" style="margin-top:10px"><div><div class="k">Total ${made.length} sesi</div><div class="v">${rp(tot)}</div></div>${saldo > 0 ? `<div><div class="k">Dipotong saldo</div><div class="v">− ${rp(Math.min(saldo, tot))}</div></div>` : ''}<div><div class="k">Yang perlu dibayar</div><div class="v">${rp(bayar)}</div></div></div>
+    <p class="small muted" style="margin-top:8px">${ctx === 'admin' ? 'Tagihan otomatis dibuat & tampil di portal siswa.' : `Mohon dibayar sebelum kelas pertama (${fmtDate(made.slice().sort(bySesi)[0].tanggal)}). Jika kelas dibatalkan paling lambat ${Number(DB.settings.batalJam) || 3} jam sebelumnya, biayanya otomatis menjadi <b>saldo</b> untuk pembayaran berikutnya.`}</p>` : '';
+  if (ctx === 'admin') { closeModal(true); renderPage(false); modal('Jadwal dibuat ✓', body + payBox, `<button class="btn" onclick="closeModal()">OK</button>`); }
+  else if (isPrabayar() && bayar > 0) { S.tab.sw = 'jadwal'; S.f.swJ = 'up'; renderSiswa(false); modal('Kelas berhasil dipesan 🎉', body + payBox, `<button class="btn ghost" onclick="closeModal()">Bayar nanti</button><button class="btn" onclick="bayarSekarang()">${ic('wallet')} Bayar sekarang</button>`); }
+  else { S.tab.sw = 'jadwal'; S.f.swJ = 'up'; renderSiswa(false); modal('Kelas berhasil dipesan 🎉', body + payBox, `<button class="btn" onclick="closeModal()">Lihat jadwal</button>`); }
+}
+async function bayarSekarang() {
+  closeModal(true);
+  for (let i = 0; i < 50 && CLOUD && (SY.timer || SY.busy); i++) await new Promise(r => setTimeout(r, 200));
+  S.tab.sw = 'tagihan'; S.f.pick = null; renderSiswa(false);
+  const belum = D('tagihan').filter(t => t.siswaId === S.uid && tStatus(t) === 'belum');
+  if (!belum.length) return toast('Tagihan sedang disiapkan, coba buka menu Tagihan sebentar lagi');
+  S.f.pick = belum.map(t => t.id); S.f.pickFor = S.uid; formBayar();
 }
 
 /* =========================================================
    PORTAL SISWA / WALI
    ========================================================= */
 function ptop(sub, nm, extra = '') {
-  return `<div class="ptop"><div class="pbrand">${LOGO}<div><span>${sub}</span></div></div><div class="spacer"></div>${extra}
+  return `<div class="ptop"><div class="pbrand">${LOGO}<div><span>${sub}</span></div></div><div class="spacer"></div>${extra}${bellBtn()}
     <div class="user-pill"><span class="nm">${esc(nm)}</span><div class="avatar">${initials(nm)}</div></div><button class="icon-btn" title="Keluar" onclick="logout()">${ic('logout')}</button></div>`;
 }
 function renderSiswa(anim = true) {
@@ -1203,7 +1254,7 @@ function swBeranda() {
       ${lap.slice(0, 4).map(l => `<div class="li click" onclick="viewLaporan('${l.id}')"><div class="avatar">${esc(l.mapel.slice(0, 2))}</div><div class="meta"><b>${esc(l.mapel)}</b><span class="small muted">${fmtDate(l.tanggal)} · ${esc(tutorById(l.tutorId).nama)}</span></div>${l.kehadiran === 'Hadir' ? `<span class="badge ${nilaiInfo(l.nilai)[1]}">${l.nilai}</span>` : '<span class="badge b-red">Absen</span>'}</div>`).join('') || '<div class="empty">Belum ada laporan</div>'}</div>
   </div>
   <div class="card"><div class="card-head"><h3>Harga per sesi</h3><div class="spacer"></div><span class="badge b-teal">${esc(s.jenjang)}: ${rp(tarifJ(s.jenjang).harga)} / sesi</span>${paketList().map(p => tarifP(p, s.jenjang)).filter(t => t && Number(t.harga) > 0).map(t => `<span class="badge b-violet">${esc(t.paket)}: ${rp(t.harga)} / sesi</span>`).join(' ')}</div>
-    <p class="small muted">Cara bayar Anda: <b>${s.modeBayar === 'sesi' ? 'per sesi' : 'akumulasi bulanan'}</b> — bisa diubah di menu Profil.</p></div>`;
+    <p class="small muted">${isPrabayar() ? `Pembayaran <b>di depan</b> saat memesan kelas.${saldoSiswa(s.id) > 0 ? ` Saldo Anda: <b>${rp(saldoSiswa(s.id))}</b> (otomatis memotong tagihan berikutnya).` : ''}` : `Cara bayar Anda: <b>${s.modeBayar === 'sesi' ? 'per sesi' : 'akumulasi bulanan'}</b> — bisa diubah di menu Profil.`}</p></div>`;
 }
 const swPesan = () => `<div class="hero"><div class="hero-ic">${MARK}</div><div><h2>Pesan kelas</h2><p>Pilih mapel → tanggal → jam mulai. Hanya tutor yang kosong di jam tersebut yang ditampilkan.</p></div></div><div id="bkArea" class="tab-body">${bookingInner('siswa', S.uid)}</div>`;
 
@@ -1218,7 +1269,8 @@ function swJadwal() {
 function swBatal(id) {
   const x = byId('sesi', id), bj = Number(DB.settings.batalJam) || 3;
   if (sesiStart(x) - new Date() < bj * 3600000) return toast(`Pembatalan maksimal ${bj} jam sebelum kelas. Hubungi admin.`, true);
-  confirmBox(`Batalkan kelas <b>${esc(x.mapel)}</b> ${dayName(x.tanggal)}, ${fmtDate(x.tanggal)} jam ${x.jam}?`, () => { x.status = 'batal'; x.alasan = 'Dibatalkan siswa'; save(); toast('Kelas dibatalkan'); renderSiswa(false); }, 'Ya, batalkan');
+  const t = tagihanOfSesi(x.id), info = t && t.jenis === 'prabayar' ? (tStatus(t) === 'belum' ? `<br><span class="small muted">Biaya sesi ini (${rp(x.harga)}) akan dihapus dari tagihan.</span>` : `<br><span class="small muted">Biaya sesi ini (${rp(x.harga)}) akan menjadi <b>saldo</b> dan otomatis memotong pembayaran berikutnya.</span>`) : '';
+  confirmBox(`Batalkan kelas <b>${esc(x.mapel)}</b> ${dayName(x.tanggal)}, ${fmtDate(x.tanggal)} jam ${x.jam}?${info}`, () => { x.status = 'batal'; x.alasan = 'Dibatalkan siswa'; x.tglBatal = todayStr(); x.batalAt = nowIso(); if (!CLOUD) onBatal(x, true); save(); toast('Kelas dibatalkan'); renderSiswa(false); }, 'Ya, batalkan');
 }
 function swLaporan() {
   const ls = D('laporan').filter(l => l.siswaId === S.uid).sort(byDateDesc), m = S.f.swLM || 'all';
@@ -1238,10 +1290,14 @@ function swTagihan() {
   const pick = S.f.pick, tot = sum(belum.filter(t => pick.includes(t.id)), t => t.nominal);
   const acc = unbilled(s.id), accM = [...new Set(acc.map(x => x.tanggal.slice(0, 7)))];
   const pays = D('bayar').filter(p => p.siswaId === s.id).sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+  const kr = kreditSiswa(s.id).sort((a, b) => String(b.dibuatAt || b.tanggal).localeCompare(String(a.dibuatAt || a.tanggal))), saldo = saldoSiswa(s.id);
   return `
+  ${kr.length ? `<div class="card"><div class="card-head"><h3>Saldo</h3><div class="spacer"></div><span class="badge ${saldo > 0 ? 'b-green' : 'b-gray'}" style="font-size:14px">${rp(saldo)}</span></div>
+    <p class="small muted" style="margin-bottom:6px">Saldo berasal dari kelas yang dibatalkan dan otomatis memotong tagihan berikutnya.</p>
+    ${kr.slice(0, 8).map(k => { const x = byId('sesi', k.sesiId); return `<div class="li"><div class="avatar" style="background:var(--green-50);color:var(--green-d)">${ic('wallet')}</div><div class="meta"><b>${rp(k.nominal)} · ${k.status === 'dikembalikan' ? 'dikembalikan (refund)' : k.status === 'habis' ? 'sudah terpakai' : 'tersedia ' + rp(k.sisa)}</b><span class="small muted">${x ? `Batal: ${esc(x.mapel)} ${fmtDate(x.tanggal)} ${x.jam}` : 'Kelas dibatalkan'} · ${fmtDate(k.tanggal)}${k.catatan ? ' · ' + esc(k.catatan) : ''}</span></div></div>`; }).join('')}</div>` : ''}
   ${acc.length ? `<div class="card"><div class="card-head"><h3>Akumulasi berjalan</h3><div class="spacer"></div><span class="badge b-sky">Belum ditagihkan</span></div>
     ${accM.map(m => { const l = acc.filter(x => x.tanggal.startsWith(m)); return `<div class="li"><div class="avatar" style="background:var(--sky-50);color:var(--sky-d)">${ic('calendar')}</div><div class="meta"><b>${fmtMonth(m)} — ${l.length} sesi selesai</b><span class="small muted">Ditagihkan sekitar tgl ${esc(DB.settings.jatuhTempo)} ${fmtMonth(addMonths(m, 1))}</span></div><b class="num">${rp(sum(l, x => x.harga))}</b></div>`; }).join('')}</div>` : ''}
-  <div class="card"><div class="card-head"><h3>Tagihan belum dibayar</h3>${belum.length ? `<span class="badge b-coral">${belum.length}</span>` : ''}<div class="spacer"></div><span class="small muted">Mode: <b>${s.modeBayar === 'sesi' ? 'per sesi' : 'bulanan'}</b></span></div>
+  <div class="card"><div class="card-head"><h3>Tagihan belum dibayar</h3>${belum.length ? `<span class="badge b-coral">${belum.length}</span>` : ''}<div class="spacer"></div><span class="small muted">${isPrabayar() ? 'Dibayar <b>di depan</b> sebelum kelas' : `Mode: <b>${s.modeBayar === 'sesi' ? 'per sesi' : 'bulanan'}</b>`}</span></div>
     ${belum.length ? `${belum.map(t => `<div class="li"><label class="check"><input type="checkbox" ${pick.includes(t.id) ? 'checked' : ''} onchange="swPick('${t.id}',this.checked)"></label><div class="meta"><b>${tagihanDesc(t)}</b><span class="small muted">${t.id} · jatuh tempo ${fmtDate(t.jatuhTempo)}</span></div>${tBadge(t)}<b class="num nowrap">${rp(t.nominal)}</b><button class="icon-btn" title="Rincian" onclick="rincianTagihan('${t.id}')">${ic('eye')}</button></div>`).join('')}
       <div class="sumbox" style="margin-top:12px"><div><div class="k">Dipilih (${pick.length})</div><div class="v">${rp(tot)}</div></div><div class="spacer"></div><button class="btn lg" ${pick.length ? '' : 'disabled'} onclick="formBayar()">${ic('wallet')} Bayar sekarang</button></div>`
       : '<div class="empty">✨ Tidak ada tagihan yang perlu dibayar</div>'}</div>
@@ -1255,7 +1311,8 @@ function rincianTagihan(id) {
   modal(`Rincian ${t.id}`, `<p class="small muted" style="margin-bottom:8px">${esc(s.nama)} · ${tagihanDesc(t)} · ${tBadge(t)}</p>
     <div class="table-wrap"><table class="t"><thead><tr><th>Tanggal</th><th>Mapel</th><th>Tutor</th><th class="r">Biaya</th></tr></thead><tbody>
     ${list.map(x => `<tr><td class="nowrap">${fmtDate(x.tanggal)} ${x.jam}</td><td>${esc(x.mapel)}${pBadgeP(x.paket)}</td><td>${esc(tutorById(x.tutorId).nama)}</td><td class="r num">${rp(x.harga)}</td></tr>`).join('')}
-    <tr><td colspan="3"><b>Total</b></td><td class="r num"><b>${rp(t.nominal)}</b></td></tr></tbody></table></div>`,
+    ${Number(t.potongan) > 0 ? `<tr><td colspan="3">Dipotong saldo</td><td class="r num">− ${rp(t.potongan)}</td></tr>` : ''}
+    <tr><td colspan="3"><b>Total dibayar</b></td><td class="r num"><b>${rp(t.nominal)}</b></td></tr></tbody></table></div>`,
     adm ? `<button class="btn ghost" onclick="closeModal(true);showInvoice('${t.id}')">${ic('file')} Lihat invoice</button>` : '');
 }
 function qrMock() { const R = rng(77); let h = ''; for (let i = 0; i < 144; i++) { const r = Math.floor(i / 12), c = i % 12, corner = (r < 3 && c < 3) || (r < 3 && c > 8) || (r > 8 && c < 3); h += `<i class="${corner ? '' : R() < .5 ? 'o' : ''}"></i>`; } return `<div class="qr">${h}</div>`; }
@@ -1307,7 +1364,7 @@ function swProfil() {
     <div class="field"><label>Kelas</label><select class="input" name="kelas" id="spKelas">${opts(KELAS[s.jenjang] || [], s.kelas)}</select></div>
     ${fld('Sekolah', 'sekolah', s.sekolah)}${fld('Nama wali', 'namaWali', s.namaWali, '', true)}
     ${fld('No. WhatsApp', 'wa', s.wa, '', true, 'tel')}${fld('Email', 'email', s.email, '', false, 'email')}
-    <div class="field full"><label>Cara pembayaran</label>${modeRadio(s.modeBayar)}<span class="small muted">Perubahan berlaku untuk sesi yang selesai berikutnya.</span></div>
+    ${isPrabayar() ? '' : `<div class="field full"><label>Cara pembayaran</label>${modeRadio(s.modeBayar)}<span class="small muted">Perubahan berlaku untuk sesi yang selesai berikutnya.</span></div>`}
     ${fld('PIN baru (kosongkan jika tetap)', 'pin', '', '', false, 'password')}${fld('Ulangi PIN baru', 'pin2', '', '', false, 'password')}
     <div class="full row"><div class="spacer"></div><button class="btn">${ic('ok')} Simpan</button></div></form></div>
   <div class="card"><div class="card-head"><h3>Daftar harga per sesi</h3></div>
@@ -1317,7 +1374,7 @@ function swProfil() {
 function swSave() {
   const s = siswaById(S.uid), f = formData($('#fSP'));
   if (f.pin) { const e = pinOk(f.pin, f.pin2); if (e) return toast(e, true); s.pin = f.pin; }
-  Object.assign(s, { nama: f.nama, jenjang: f.jenjang, kelas: f.kelas, sekolah: f.sekolah, namaWali: f.namaWali, wa: f.wa, email: f.email, modeBayar: f.modeBayar });
+  Object.assign(s, { nama: f.nama, jenjang: f.jenjang, kelas: f.kelas, sekolah: f.sekolah, namaWali: f.namaWali, wa: f.wa, email: f.email, modeBayar: f.modeBayar || s.modeBayar || 'sesi' });
   save(); toast('Profil tersimpan'); renderSiswa(false);
 }
 
@@ -1379,7 +1436,7 @@ function formLaporan(id) {
 function saveLaporan(id) {
   const x = byId('sesi', id), f = formData($('#fLap')), hadir = f.kehadiran === 'Hadir';
   if (hadir && !f.materi) return toast('Isi materi yang dipelajari', true);
-  const l = { id: uid('L'), sesiId: x.id, siswaId: x.siswaId, tutorId: x.tutorId, tanggal: x.tanggal, mapel: x.mapel, kehadiran: f.kehadiran, materi: hadir ? f.materi : '-', nilai: hadir ? Number(f.nilai) : 0, catatan: f.catatan, pr: hadir ? f.pr : '', dibuat: todayStr() };
+  const l = { id: uid('L'), sesiId: x.id, siswaId: x.siswaId, tutorId: x.tutorId, tanggal: x.tanggal, mapel: x.mapel, kehadiran: f.kehadiran, materi: hadir ? f.materi : '-', nilai: hadir ? Number(f.nilai) : 0, catatan: f.catatan, pr: hadir ? f.pr : '', dibuat: todayStr(), dibuatAt: nowIso() };
   D('laporan').push(l); x.status = 'selesai'; x.hadir = hadir; x.laporanId = l.id;
   if (!CLOUD && hadir && siswaById(x.siswaId).modeBayar === 'sesi') D('tagihan').push(mkTagihanSesi(x));
   save(); closeModal(); toast('Laporan terkirim — langsung tampil di portal siswa & wali'); rerender();
@@ -1476,6 +1533,7 @@ const NAV_ALL = [
   ['dashboard', 'Dashboard', 'grid', 'bg-teal'],
   ['keuangan', 'Keuangan', 'chart', 'bg-green', 'owner'],
   ['sesi', 'Jadwal Kelas', 'calendar', 'bg-sky'],
+  ['pengingat', 'Pengingat WA', 'bell', 'bg-amber'],
   ['siswa', 'Data Siswa', 'users', 'bg-teal'],
   ['tutor', 'Data Tutor', 'teacher', 'bg-violet'],
   ['laporan', 'Laporan Belajar', 'report', 'bg-amber'],
@@ -1501,7 +1559,7 @@ function renderAdmin() {
     <div class="main">
       <div class="topbar">
         <button class="icon-btn menu-btn" onclick="toggleSide(true)">${ic('menu')}</button>
-        <h2 id="pageTitle"></h2><div class="spacer"></div>
+        <h2 id="pageTitle"></h2><div class="spacer"></div>${bellBtn()}
         <div class="user-pill"><span class="nm">${nm}</span><div class="avatar" style="${isOwner() ? 'background:var(--violet-50);color:var(--violet-d)' : ''}">${isOwner() ? 'OW' : 'AD'}</div></div>
       </div>
       <div class="content" id="page"></div>
@@ -1530,6 +1588,7 @@ function updateCounts() {
   set('bayar', D('bayar').filter(p => p.status === 'menunggu').length);
   set('tutor', D('tutor').filter(t => t.status === 'Menunggu').length);
   set('sesi', D('sesi').filter(x => sState(x) === 'laporan').length);
+  set('pengingat', D('sesi').filter(x => x.tanggal === todayStr() && x.status === 'terjadwal' && !isPast(x) && !x.ingatWali).length);
 }
 const av = (nm, c = 'teal') => `<div class="avatar" style="background:var(--${c}-50);color:var(--${c}-d)">${initials(nm)}</div>`;
 const mChips = (key, list, cur, fn) => `<div class="chips">${list.map(([k, l]) => `<button class="chip ${cur === k ? 'on' : ''}" onclick="S.f.${key}='${k}';${fn}">${l}</button>`).join('')}</div>`;
@@ -1576,6 +1635,8 @@ PAGES.dashboard = () => {
   <div class="grid g2">
     <div class="card"><div class="card-head"><h3>Pendaftar tutor baru</h3><div class="spacer"></div><button class="btn sm ghost" onclick="S.f.tst='Menunggu';go('tutor')">Data tutor</button></div>
       ${tw.map(x => `<div class="li">${av(x.nama, 'violet')}<div class="meta"><b>${esc(x.nama)}</b><span class="small muted">${x.jenjang.join(', ')} · ${x.mapel.join(', ')}</span></div><button class="btn sm green" onclick="approveTutor('${x.id}')">${ic('ok')} Verifikasi</button></div>`).join('') || '<div class="empty">Tidak ada pendaftar baru</div>'}</div>
+    ${(() => { const bb = D('tagihan').filter(t => t.jenis === 'prabayar' && tStatus(t) === 'belum').sort((a, b) => String(a.jatuhTempo).localeCompare(b.jatuhTempo)); return bb.length ? `<div class="card"><div class="card-head"><h3>Kelas belum dibayar</h3><span class="badge b-coral">${bb.length}</span><div class="spacer"></div><button class="btn sm ghost" onclick="S.f.pg='bayar';go('pengingat')">Kirim pengingat</button></div>
+      ${bb.slice(0, 6).map(t => { const s = siswaById(t.siswaId); return `<div class="li">${av(s.nama, 'coral')}<div class="meta"><b>${esc(s.nama)} · ${rp(t.nominal)}</b><span class="small muted">${tagihanDesc(t)}</span></div><button class="btn sm wa" onclick="invWa('${t.id}')">${ic('wa')}</button></div>`; }).join('')}</div>` : ''; })()}
     <div class="card"><div class="card-head"><h3>Belum ada laporan tutor</h3><div class="spacer"></div><button class="btn sm ghost" onclick="S.f.sf='laporan';go('sesi')">Lihat</button></div>
       ${lap.slice(0, 6).map(x => sesiLi(x, 'admin')).join('') || '<div class="empty">Semua sesi sudah dilaporkan 👍</div>'}</div>
   </div>`;
@@ -1601,7 +1662,7 @@ function sesiTable() {
   return `<table class="t"><thead><tr><th>Waktu</th><th>Siswa</th><th>Mapel</th><th>Tutor</th><th>Status</th><th>Kelas online</th><th></th></tr></thead><tbody>
   ${list.map(x => { const s = siswaById(x.siswaId), tu = tutorById(x.tutorId); return `<tr><td class="nowrap"><b>${relDay(x.tanggal)}</b><br><span class="small muted">${fmtDate(x.tanggal)} · ${x.jam}</span></td>
     <td><div class="who">${av(s.nama)}<div><b>${esc(s.nama)}</b><br><span class="small muted">${esc(s.jenjang)} ${esc(s.kelas)}</span></div></div></td>
-    <td>${esc(x.mapel)}${pBadgeP(x.paket)}</td><td>${esc(tu.nama)}</td><td>${sBadge(x)}</td><td>${meetBtn(x) || '<span class="muted small">-</span>'}</td>
+    <td>${esc(x.mapel)}${pBadgeP(x.paket)}</td><td>${esc(tu.nama)}</td><td>${sBadge(x)}${upcoming(x) && sesiBelumBayar(x) ? '<br><span class="badge b-coral" style="margin-top:3px">Belum dibayar</span>' : ''}</td><td>${meetBtn(x) || '<span class="muted small">-</span>'}</td>
     <td class="nowrap">${sState(x) === 'laporan' ? `<button class="btn sm amber" onclick="formLaporan('${x.id}')">Isi laporan</button>` : ''}${sesiLap(x)}${x.status !== 'selesai' ? `<button class="icon-btn" title="Ubah" onclick="formSesi('${x.id}')">${ic('edit')}</button>` : ''}${upcoming(x) ? `<button class="icon-btn danger" title="Batalkan" onclick="batalSesi('${x.id}')">${ic('x')}</button>` : ''}</td></tr>`; }).join('')}
   </tbody></table>${more ? '<p class="legend" style="margin-top:8px">Menampilkan 80 jadwal teratas — gunakan pencarian untuk mempersempit.</p>' : ''}`;
 }
@@ -1633,7 +1694,19 @@ function saveSesi(id) {
   Object.assign(x, { tanggal: f.tanggal, jam: f.jam, durasi: dur, tutorId: t.id, meet: f.meetTutor ? t.meet : f.meet });
   save(); closeModal(); toast(out ? 'Tersimpan — catatan: di luar jam kerja tutor' : 'Jadwal diperbarui'); renderPage(false);
 }
-function batalSesi(id) { const x = byId('sesi', id); confirmBox(`Batalkan kelas <b>${esc(x.mapel)}</b> — ${esc(siswaById(x.siswaId).nama)}, ${fmtDate(x.tanggal)} ${x.jam}?`, () => { x.status = 'batal'; x.alasan = 'Dibatalkan admin'; save(); toast('Kelas dibatalkan'); renderPage(false); }, 'Ya, batalkan'); }
+function batalSesi(id) {
+  const x = byId('sesi', id), t = tagihanOfSesi(id), pre = t && t.jenis === 'prabayar', paid = pre && tStatus(t) !== 'belum';
+  modal('Batalkan kelas', `<p>Batalkan kelas <b>${esc(x.mapel)}</b> — ${esc(siswaById(x.siswaId).nama)}, ${dayName(x.tanggal)} ${fmtDate(x.tanggal)} ${x.jam}?</p>
+    ${pre ? (paid ? `<label class="check" style="margin-top:12px"><input type="checkbox" id="kreditCk" checked> Jadikan saldo siswa (${rp(x.harga)}) — otomatis memotong tagihan berikutnya</label><p class="small muted" style="margin-top:6px">Hilangkan centang jika biaya hangus. Jika ingin uang dikembalikan, saldo bisa ditandai “dikembalikan” di Pembayaran Siswa → Saldo & Refund.</p>`
+      : `<p class="small muted" style="margin-top:8px">Tagihan belum dibayar — biaya sesi ini (${rp(x.harga)}) otomatis dikeluarkan dari tagihan.</p>`) : ''}`,
+    `<button class="btn ghost" onclick="closeModal()">Batal</button><button class="btn red" onclick="batalSesiGo('${id}')">Ya, batalkan kelas</button>`);
+}
+function batalSesiGo(id) {
+  const x = byId('sesi', id), ck = $('#kreditCk'), kredit = ck ? ck.checked : true;
+  x.status = 'batal'; x.alasan = 'Dibatalkan admin'; x.tglBatal = todayStr(); x.batalAt = nowIso(); if (!kredit) x.tanpaKredit = true;
+  if (!CLOUD) onBatal(x, kredit);
+  save(); closeModal(); toast('Kelas dibatalkan'); renderPage(false);
+}
 
 /* ---------- DATA SISWA ---------- */
 PAGES.siswa = () => {
@@ -1652,7 +1725,7 @@ function siswaTable() {
   ${list.map(s => { const open = D('tagihan').filter(t => t.siswaId === s.id && tStatus(t) !== 'lunas'); return `<tr>
     <td><div class="who">${av(s.nama)}<div><b>${esc(s.nama)}</b><br><span class="small muted">${s.id}</span></div></div></td>
     <td>${jBadge(s.jenjang)} <span class="small">${esc(s.kelas)}</span></td><td>${esc(s.namaWali)}<br><span class="small muted">${esc(s.wa)}</span></td>
-    <td><span class="badge ${s.modeBayar === 'sesi' ? 'b-sky' : 'b-violet'}">${s.modeBayar === 'sesi' ? 'Per sesi' : 'Bulanan'}</span></td>
+    <td>${isPrabayar() ? (saldoSiswa(s.id) > 0 ? `<span class="badge b-green">Saldo ${rp(saldoSiswa(s.id))}</span>` : '<span class="badge b-teal">Di depan</span>') : `<span class="badge ${s.modeBayar === 'sesi' ? 'b-sky' : 'b-violet'}">${s.modeBayar === 'sesi' ? 'Per sesi' : 'Bulanan'}</span>`}</td>
     <td class="c num">${D('sesi').filter(x => x.siswaId === s.id && billable(x) && x.tanggal.startsWith(m)).length}</td>
     <td class="r num">${open.length ? `<b style="color:var(--coral-d)">${rp(sum(open, t => t.nominal))}</b>` : '<span class="muted">-</span>'}</td>
     <td>${stBadge(s.status)}</td>
@@ -1668,7 +1741,7 @@ function formSiswa(id) {
     <div class="field"><label>Kelas</label><select class="input" name="kelas" id="fsKelas">${opts(KELAS[s.jenjang] || [], s.kelas)}</select></div>
     ${fld('Sekolah', 'sekolah', s.sekolah)}${fld('Nama wali', 'namaWali', s.namaWali, '', true)}
     ${fld('No. WhatsApp', 'wa', s.wa, '', true, 'tel')}${fld('Email', 'email', s.email, '', false, 'email')}
-    ${sel('Cara bayar', 'modeBayar', [['sesi', 'Per sesi'], ['bulanan', 'Akumulasi bulanan']], s.modeBayar)}${sel('Status', 'status', ['Aktif', 'Nonaktif'], s.status)}
+    ${isPrabayar() ? '' : sel('Cara bayar', 'modeBayar', [['sesi', 'Per sesi'], ['bulanan', 'Akumulasi bulanan']], s.modeBayar)}${sel('Status', 'status', ['Aktif', 'Nonaktif'], s.status)}
     ${fld('PIN login', 'pin', s.pin, '', true)}
   </form>`, `<button class="btn ghost" onclick="closeModal()">Batal</button><button class="btn" onclick="$('#fS').requestSubmit()">${ic('ok')} Simpan</button>`, true);
 }
@@ -1676,7 +1749,7 @@ function saveSiswa(id) {
   const f = formData($('#fS'));
   if (!/^\d{4,6}$/.test(f.pin)) return toast('PIN harus 4–6 angka', true);
   if (id) Object.assign(siswaById(id), f);
-  else D('siswa').push({ id: nextId('S', D('siswa')), ...f, tglDaftar: todayStr() });
+  else D('siswa').push({ id: nextId('S', D('siswa')), modeBayar: 'sesi', ...f, tglDaftar: todayStr(), dibuatAt: nowIso() });
   save(); closeModal(); toast('Data siswa tersimpan'); renderPage(false);
 }
 function delSiswa(id) { confirmBox(`Hapus siswa <b>${esc(siswaById(id).nama)}</b>? Jadwal mendatang ikut dibatalkan. Riwayat laporan & tagihan tetap tersimpan.`, () => { D('sesi').filter(x => x.siswaId === id && upcoming(x)).forEach(x => { x.status = 'batal'; x.alasan = 'Siswa dihapus'; }); DB.siswa = D('siswa').filter(s => s.id !== id); save(); toast('Siswa dihapus'); renderPage(false); }); }
@@ -1742,10 +1815,32 @@ PAGES.laporan = () => {
 PAGES.bayar = () => {
   const n = D('bayar').filter(p => p.status === 'menunggu').length;
   return `<div class="row"><span class="lock">${ic('lock')} Data pembayaran hanya bisa diakses Admin & Owner — tidak tampil di portal tutor</span></div>
-  <div class="row">${tabsHTML('by', [['konfirmasi', `Konfirmasi${n ? ` (${n})` : ''}`], ['tagihan', 'Tagihan & Invoice'], ['akumulasi', 'Akumulasi Bulanan'], ['riwayat', 'Riwayat Pembayaran']], 'konfirmasi')}</div>
+  <div class="row">${tabsHTML('by', [['konfirmasi', `Konfirmasi${n ? ` (${n})` : ''}`], ['tagihan', 'Tagihan & Invoice'], ['akumulasi', 'Akumulasi Bulanan'], ['saldo', 'Saldo & Refund'], ['riwayat', 'Riwayat Pembayaran']], 'konfirmasi')}</div>
   <div id="tb-by" class="tab-body">${TABFN.by(S.tab.by)}</div>`;
 };
-TABFN.by = k => ({ konfirmasi: byKonfirmasi, tagihan: byTagihan, akumulasi: byAkumulasi, riwayat: byRiwayat })[k]();
+TABFN.by = k => ({ konfirmasi: byKonfirmasi, tagihan: byTagihan, akumulasi: byAkumulasi, saldo: bySaldo, riwayat: byRiwayat })[k]();
+function bySaldo() {
+  const f = S.f.kf || 'tersedia', all = D('kredit').slice().sort((a, b) => String(b.dibuatAt || b.tanggal).localeCompare(String(a.dibuatAt || a.tanggal)));
+  const list = all.filter(k => f === 'semua' || k.status === f), tot = sum(all.filter(k => k.status === 'tersedia'), k => k.sisa);
+  return `<div class="grid g3 keep"><div class="stat bg-green"><span class="lbl">Saldo siswa tersedia</span><span class="val num" style="font-size:20px">${rp(tot)}</span><span class="sub">akan memotong tagihan berikutnya</span></div>
+    <div class="stat bg-violet"><span class="lbl">Sudah terpakai</span><span class="val num" style="font-size:20px">${rp(sum(all, k => (k.dipakai || []).reduce((a, p) => a + (Number(p.nominal) || 0), 0)))}</span></div>
+    <div class="stat bg-coral"><span class="lbl">Dikembalikan (refund)</span><span class="val num" style="font-size:20px">${rp(sum(all.filter(k => k.status === 'dikembalikan'), k => k.refund || 0))}</span></div></div>
+  <div class="card"><div class="card-head">${mChips('kf', [['tersedia', 'Tersedia'], ['habis', 'Terpakai'], ['dikembalikan', 'Dikembalikan'], ['semua', 'Semua']], f, "refreshTab('by')")}</div>
+    <p class="small muted" style="margin-bottom:8px">Saldo otomatis dibuat saat kelas yang <b>sudah dibayar</b> dibatalkan, lalu otomatis memotong tagihan berikutnya siswa tsb. Jika uangnya dikembalikan ke wali, klik <b>Tandai dikembalikan</b> agar tercatat.</p>
+    <div class="table-wrap">${list.length ? `<table class="t"><thead><tr><th>Tanggal</th><th>Siswa</th><th>Asal</th><th class="r">Nominal</th><th class="r">Sisa</th><th>Status</th><th></th></tr></thead><tbody>
+    ${list.map(k => { const x = byId('sesi', k.sesiId), s = siswaById(k.siswaId); return `<tr><td class="nowrap">${fmtDate(k.tanggal)}</td><td><b>${esc(s.nama)}</b><br><span class="small muted">${esc(s.namaWali || '')}</span></td><td class="small">${x ? `Batal: ${esc(x.mapel)} ${fmtDate(x.tanggal)} ${x.jam}` : '-'}${k.catatan ? `<br><span class="muted">${esc(k.catatan)}</span>` : ''}</td>
+      <td class="r num">${rp(k.nominal)}</td><td class="r num"><b>${rp(k.sisa)}</b></td><td>${k.status === 'tersedia' ? '<span class="badge b-green">Tersedia</span>' : k.status === 'habis' ? '<span class="badge b-gray">Terpakai</span>' : `<span class="badge b-coral">Dikembalikan ${fmtDate(k.tglKembali)}</span>`}</td>
+      <td class="nowrap">${k.status === 'tersedia' && k.sisa > 0 ? `<button class="btn sm ghost" onclick="formRefund('${k.id}')">${ic('cash')} Tandai dikembalikan</button>` : ''}<button class="icon-btn danger" title="Hapus" onclick="delKredit('${k.id}')">${ic('trash')}</button></td></tr>`; }).join('')}
+    </tbody></table>` : '<div class="empty">Tidak ada saldo</div>'}</div></div>`;
+}
+function formRefund(id) {
+  const k = byId('kredit', id), s = siswaById(k.siswaId);
+  modal('Tandai saldo dikembalikan', `<p>Saldo <b>${rp(k.sisa)}</b> milik <b>${esc(s.nama)}</b> dikembalikan ke wali?</p>
+    <form id="fRf" class="form-grid" style="margin-top:10px" onsubmit="event.preventDefault();saveRefund('${id}')">${fld('Tanggal dikembalikan', 'tgl', todayStr(), '', true, 'date')}${fld('Catatan (mis. transfer ke BCA a.n. …)', 'catatan', '', 'full')}</form>`,
+    `<button class="btn ghost" onclick="closeModal()">Batal</button><button class="btn" onclick="$('#fRf').requestSubmit()">${ic('ok')} Simpan</button>`);
+}
+function saveRefund(id) { const k = byId('kredit', id), f = formData($('#fRf')); Object.assign(k, { status: 'dikembalikan', refund: k.sisa, sisa: 0, tglKembali: f.tgl, catatan: [k.catatan, f.catatan].filter(Boolean).join(' · ') }); save(); closeModal(); toast('Refund tercatat'); refreshTab('by'); }
+function delKredit(id) { confirmBox('Hapus catatan saldo ini? (gunakan hanya jika saldo dibuat karena kesalahan)', () => { DB.kredit = D('kredit').filter(k => k.id !== id); save(); toast('Saldo dihapus'); refreshTab('by'); }); }
 function byKonfirmasi() {
   const list = D('bayar').filter(p => p.status === 'menunggu').sort((a, b) => a.tanggal.localeCompare(b.tanggal));
   return `<div class="card"><div class="card-head"><h3>Pembayaran menunggu konfirmasi</h3></div>
@@ -1821,6 +1916,7 @@ function invoiceHtml(t) {
     <table><tr><td style="width:50%"><span class="small muted">Ditagihkan kepada</span><br><b>${esc(s.namaWali)}</b><br>${esc(s.nama)} · ${esc(s.jenjang)} ${esc(s.kelas)}</td><td><span class="small muted">Periode</span><br><b>${t.jenis === 'sesi' ? 'Per sesi' : fmtMonth(t.bulan)}</b><br><span class="small muted">Jatuh tempo ${fmtDateLong(t.jatuhTempo)}</span></td></tr></table>
     <table style="margin-top:14px"><tr><td class="small muted">Tanggal</td><td class="small muted">Kelas</td><td class="small muted">Tutor</td><td class="small muted" style="text-align:right">Biaya</td></tr>
     ${list.map(x => `<tr class="line"><td>${fmtDate(x.tanggal)} ${x.jam}</td><td>${isReg(x.paket) ? '' : esc(x.paket) + ' · '}${esc(x.mapel)}</td><td>${esc(tutorById(x.tutorId).nama)}</td><td style="text-align:right">${rp(x.harga)}</td></tr>`).join('')}
+    ${Number(t.potongan) > 0 ? `<tr class="line"><td colspan="3">Dipotong saldo</td><td style="text-align:right">− ${rp(t.potongan)}</td></tr>` : ''}
     <tr class="line"><td colspan="3"><b>Total</b></td><td style="text-align:right" class="tot">${rp(t.nominal)}</td></tr></table>
     <p class="small muted" style="margin-top:14px">Pembayaran: portal siswa (Transfer / QRIS / E-Wallet) · ${esc(st.rekening)}</p></div>`;
 }
@@ -1934,6 +2030,7 @@ PAGES.keuangan = () => {
     <div class="card"><div class="card-head"><h3>Piutang & tagihan</h3></div>
       <div class="li"><div class="meta"><b>Tagihan belum lunas</b><span class="small muted">${pu.n} tagihan (termasuk menunggu konfirmasi)</span></div><b class="num" style="color:var(--coral-d)">${rp(pu.tagihan)}</b></div>
       <div class="li"><div class="meta"><b>Sesi selesai belum ditagihkan</b><span class="small muted">siswa mode bulanan, menunggu tagihan akhir bulan</span></div><b class="num">${rp(pu.unbilled)}</b></div>
+      <div class="li"><div class="meta"><b>Saldo siswa (belum terpakai)</b><span class="small muted">dari kelas dibatalkan — memotong tagihan berikutnya</span></div><b class="num" style="color:var(--green-d)">${rp(sum(D('kredit').filter(k => k.status === 'tersedia'), k => k.sisa))}</b></div>
       <div class="li"><div class="meta"><b>Fee tutor belum dicairkan</b><span class="small muted">${fmtMonth(addMonths(thisMonth(), -1))}</span></div><b class="num" style="color:var(--violet-d)">${rp(sum(D('tutor'), t => payoutOf(t.id, addMonths(thisMonth(), -1)) ? 0 : sum(feeSesi(t.id, addMonths(thisMonth(), -1)), x => x.fee)))}</b></div>
       <div class="row" style="margin-top:10px"><button class="btn sm ghost" onclick="S.tab.by='akumulasi';go('bayar')">Akumulasi bulanan</button><button class="btn sm ghost" onclick="go('fee')">Fee tutor</button></div></div>
   </div>
@@ -1961,6 +2058,8 @@ PAGES.pengaturan = () => {
       ${s.qris || s.hasQris ? `<button type="button" class="btn ghost sm" onclick="S.f.qris='';$('#qrPrev').style.display='none';$('#qrTxt').textContent='QRIS akan dihapus saat disimpan'">${ic('trash')} Hapus QRIS</button>` : ''}</div></div>
     ${fld('Tanggal jatuh tempo tagihan bulanan', 'jatuhTempo', s.jatuhTempo, '', false, 'number')}${sel('Pilihan jam mulai kelas tiap', 'langkah', [[15, '15 menit (18:00, 18:15, …)'], [30, '30 menit (18:00, 18:30, …)'], [60, '60 menit (18:00, 19:00, …)']], s.langkah || 30)}
     ${fld('Batas pembatalan oleh siswa (jam sebelum kelas)', 'batalJam', s.batalJam, '', false, 'number')}
+    ${sel('Sistem pembayaran', 'sistemBayar', [['depan', 'Bayar di depan saat memesan kelas'], ['belakang', 'Bayar setelah sesi (per sesi / bulanan)']], s.sistemBayar || 'depan', 'full')}
+    ${sel('Batalkan otomatis jika belum dibayar dalam', 'batasBayarJam', [['', 'Tidak otomatis (admin yang menindak)'], [6, '6 jam setelah memesan'], [12, '12 jam setelah memesan'], [24, '24 jam setelah memesan'], [48, '48 jam setelah memesan']], s.batasBayarJam || '', 'full')}
     <div class="full row"><div class="spacer"></div><button class="btn">${ic('ok')} Simpan pengaturan</button></div></form></div>
   <div class="card"><div class="card-head"><h3>Teks halaman depan</h3><div class="spacer"></div><a class="btn sm ghost" href="#" onclick="event.preventDefault();lihatBeranda()">${ic('eye')} Lihat halaman depan</a></div>
     <form id="fLand" class="form-grid" onsubmit="event.preventDefault();saveLanding()">
@@ -1987,12 +2086,145 @@ function resetDemo() { confirmBox('Kembalikan semua data ke contoh awal? Perubah
 
 
 /* =========================================================
+   NOTIFIKASI DI WEBSITE (lonceng, bunyi, notifikasi browser)
+   Berjalan selama website terbuka (boleh di tab lain).
+   ========================================================= */
+const NKEY = () => `bsi_seen_${S.role}_${S.uid}`;
+const seenSet = () => new Set(store.get(NKEY()) || []);
+function markSeen(keys) { const s = seenSet(); keys.forEach(k => s.add(k)); store.set(NKEY(), [...s].slice(-800)); }
+const tsOf = (x, d) => x.dibuatAt || (d ? d + 'T00:00:00' : '');
+function whenTxt(ts) {
+  if (!ts) return '';
+  if (/T00:00:00$/.test(ts)) return fmtDate(ts.slice(0, 10));
+  const d = new Date(ts); if (isNaN(d)) return '';
+  const hm = pad(d.getHours()) + ':' + pad(d.getMinutes());
+  return dstr(d) === todayStr() ? 'hari ini ' + hm : fmtDate(dstr(d)) + ' ' + hm;
+}
+function notifItems() {
+  const r = S.role, uid = S.uid, out = [], lim = dstr(addDays(todayStr(), -14));
+  const add = (key, ts, icn, c, t, d, go) => out.push({ key, ts, ic: icn, c, t, d, go });
+  const groupBatal = list => { const g = {}; list.forEach(x => { const k = x.siswaId + '|' + (x.alasan || '') + '|' + String(x.batalAt || x.tglBatal).slice(0, 16); (g[k] = g[k] || []).push(x); }); return Object.values(g).map(l => l.sort(bySesi)); };
+  const batalTxt = l => l.length > 1 ? `${l.length} sesi ${l[0].mapel} · mulai ${fmtDate(l[0].tanggal)} ${l[0].jam}` : `${l[0].mapel} · ${fmtDate(l[0].tanggal)} ${l[0].jam}`;
+  const groupBook = list => { const g = {}; list.forEach(x => { const k = x.siswaId + '|' + (x.dibuatAt || x.dibuat) + '|' + x.mapel; (g[k] = g[k] || []).push(x); }); return Object.entries(g).map(([k, l]) => [k, l.sort(bySesi)]); };
+  if (r === 'admin' || r === 'owner') {
+    D('siswa').filter(s => (s.tglDaftar || '') >= lim).forEach(s => add('sw|' + s.id, tsOf(s, s.tglDaftar), 'users', 'teal', `Siswa baru: ${s.nama}`, `${s.jenjang} ${s.kelas} · wali ${s.namaWali || '-'}`, () => detailSiswa(s.id)));
+    D('tutor').filter(t => t.status === 'Menunggu').forEach(t => add('tu|' + t.id, tsOf(t, t.tglDaftar), 'teacher', 'violet', `Tutor baru menunggu verifikasi: ${t.nama}`, (t.jenjang || []).join(', '), () => { S.f.tst = 'Menunggu'; go('tutor'); }));
+    D('bayar').filter(p => p.status === 'menunggu').forEach(p => add('by|' + p.id, tsOf(p, p.tanggal), 'wallet', 'amber', `Pembayaran masuk: ${siswaById(p.siswaId).nama}`, `${rp(p.nominal)} · ${p.metode} — perlu dikonfirmasi`, () => { S.tab.by = 'konfirmasi'; go('bayar'); }));
+    groupBook(D('sesi').filter(x => x.oleh === 'siswa' && (x.dibuat || '') >= lim)).forEach(([k, l]) => { const x = l[0]; add('bk|' + k, tsOf(x, x.dibuat), 'calendar', 'sky', `Kelas dipesan: ${siswaById(x.siswaId).nama}`, `${l.length} sesi ${x.mapel} · mulai ${fmtDate(x.tanggal)} ${x.jam}`, () => { S.f.sf = 'up'; go('sesi'); }); });
+    groupBatal(D('sesi').filter(x => x.status === 'batal' && x.alasan !== 'Dibatalkan admin' && (x.tglBatal || '') >= lim)).forEach(l => { const x = l[0]; add('bt|' + x.id, x.batalAt || x.tglBatal + 'T00:00:00', 'x', 'red', `${x.alasan || 'Kelas dibatalkan'}: ${siswaById(x.siswaId).nama}`, batalTxt(l), () => { S.f.sf = 'batal'; go('sesi'); }); });
+  } else if (r === 'siswa') {
+    D('laporan').filter(l => l.siswaId === uid && (l.dibuat || '') >= lim).forEach(l => add('lp|' + l.id, tsOf(l, l.dibuat), 'report', 'teal', `Laporan baru: ${l.mapel}`, `${tutorById(l.tutorId).nama} · ${l.kehadiran === 'Hadir' ? 'nilai ' + l.nilai : 'tidak hadir'}`, () => goTab('sw', 'laporan')));
+    D('tagihan').filter(t => t.siswaId === uid && tStatus(t) === 'belum').forEach(t => add('tg|' + t.id, tsOf(t, t.tanggal), 'wallet', 'coral', `Tagihan menunggu pembayaran: ${rp(t.nominal)}`, `${tagihanDesc(t).replace(/&amp;/g, '&')} · jatuh tempo ${fmtDate(t.jatuhTempo)}`, () => goTab('sw', 'tagihan')));
+    D('bayar').filter(p => p.siswaId === uid && p.status === 'lunas' && (p.tglKonfirmasi || '') >= lim).forEach(p => add('ok|' + p.id, p.tglKonfirmasi + 'T00:00:00', 'ok', 'green', `Pembayaran dikonfirmasi ✓`, `${rp(p.nominal)} · ${p.metode}`, () => goTab('sw', 'tagihan')));
+    D('bayar').filter(p => p.siswaId === uid && p.status === 'ditolak').forEach(p => add('tol|' + p.id, tsOf(p, p.tanggal), 'x', 'red', `Pembayaran ditolak`, `${rp(p.nominal)} — silakan cek & kirim ulang bukti`, () => goTab('sw', 'tagihan')));
+    groupBatal(D('sesi').filter(x => x.siswaId === uid && x.status === 'batal' && x.alasan !== 'Dibatalkan siswa' && (x.tglBatal || '') >= lim)).forEach(l => { const x = l[0]; add('bt|' + x.id, x.batalAt || x.tglBatal + 'T00:00:00', 'x', 'red', `Kelas dibatalkan: ${x.mapel}`, `${batalTxt(l)} · ${x.alasan || ''}`, () => { S.f.swJ = 'batal'; goTab('sw', 'jadwal'); }); });
+    kreditSiswa(uid).filter(k => (k.tanggal || '') >= lim).forEach(k => add('kr|' + k.id, tsOf(k, k.tanggal), 'wallet', 'green', `Saldo bertambah ${rp(k.nominal)}`, 'Dari kelas yang dibatalkan — otomatis memotong tagihan berikutnya', () => goTab('sw', 'tagihan')));
+  } else if (r === 'tutor') {
+    groupBook(D('sesi').filter(x => x.tutorId === uid && x.status !== 'batal' && (x.dibuat || '') >= lim)).forEach(([k, l]) => { const x = l[0]; add('bk|' + k, tsOf(x, x.dibuat), 'calendar', 'sky', `Kelas baru: ${siswaById(x.siswaId).nama}`, `${l.length} sesi ${x.mapel} · mulai ${fmtDate(x.tanggal)} ${x.jam}`, () => { S.f.ttJ = 'up'; goTab('tt', 'jadwal'); }); });
+    groupBatal(D('sesi').filter(x => x.tutorId === uid && x.status === 'batal' && (x.tglBatal || '') >= lim)).forEach(l => { const x = l[0]; add('bt|' + x.id, x.batalAt || x.tglBatal + 'T00:00:00', 'x', 'red', `Kelas dibatalkan: ${siswaById(x.siswaId).nama}`, batalTxt(l), () => { S.f.ttJ = 'batal'; goTab('tt', 'jadwal'); }); });
+    D('sesi').filter(x => x.tutorId === uid && sState(x) === 'laporan').forEach(x => add('lp|' + x.id, x.tanggal + 'T' + x.jam + ':00', 'report', 'amber', `Isi laporan: ${siswaById(x.siswaId).nama}`, `${x.mapel} · ${fmtDate(x.tanggal)} ${x.jam}`, () => formLaporan(x.id)));
+    D('payout').filter(p => p.tutorId === uid && (p.tglBayar || '') >= lim).forEach(p => add('fee|' + p.id, p.tglBayar + 'T00:00:00', 'cash', 'violet', `Fee ${fmtMonth(p.bulan)} dicairkan`, rp(p.total), () => goTab('tt', 'fee')));
+  }
+  return out.sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
+}
+const notifUnseen = () => { const s = seenSet(); return notifItems().filter(i => !s.has(i.key)); };
+function updateBell() { if (!S.role) return; const n = notifUnseen().length; $$('[data-bell]').forEach(b => { b.textContent = n > 99 ? '99+' : n; b.classList.toggle('hidden', !n); }); }
+const bellBtn = () => `<button class="icon-btn bell" title="Notifikasi" onclick="openNotif()">${ic('bell')}<span class="bdg hidden" data-bell></span></button>`;
+function openNotif() {
+  const items = notifItems(), s = seenSet(); S.nItems = items;
+  const perm = 'Notification' in window ? Notification.permission : 'unsupported', mute = !!store.get('bsi_mute');
+  modal('Notifikasi', `<div class="row" style="margin-bottom:10px">${perm === 'default' ? `<button class="btn sm" onclick="izinNotif()">${ic('bell')} Aktifkan notifikasi browser</button>` : ''}<button class="btn sm ghost" onclick="toggleMute()">${mute ? '🔇 Bunyi: mati' : '🔔 Bunyi: nyala'}</button><button class="btn sm ghost" onclick="beep(true)">Tes bunyi</button><div class="spacer"></div>${items.some(i => !s.has(i.key)) ? `<button class="btn sm ghost" onclick="markSeen(S.nItems.map(i=>i.key));updateBell();openNotif()">Tandai semua dibaca</button>` : ''}</div>
+    ${perm === 'denied' ? '<p class="small muted" style="margin-bottom:8px">Notifikasi browser diblokir — izinkan lewat ikon gembok di samping alamat website.</p>' : ''}
+    ${items.length ? items.slice(0, 50).map((i, n) => `<div class="li click nf ${s.has(i.key) ? '' : 'unseen'}" onclick="notifGo(${n})"><div class="avatar" style="background:var(--${i.c}-50);color:var(--${i.c}-d)">${ic(i.ic)}</div><div class="meta"><b>${esc(i.t)}</b><span class="small muted">${esc(i.d)}${i.ts ? ' · ' + whenTxt(i.ts) : ''}</span></div>${s.has(i.key) ? '' : '<span class="dot"></span>'}</div>`).join('') : '<div class="empty">Belum ada notifikasi</div>'}
+    <p class="small muted" style="margin-top:10px">Notifikasi & bunyi muncul selama website ini terbuka (boleh di tab lain). ${S.role === 'admin' || S.role === 'owner' ? 'Pengingat ke WhatsApp siswa/tutor dikirim lewat menu <b>Pengingat WA</b>.' : ''}</p>`);
+}
+function notifGo(n) { const it = (S.nItems || [])[n]; if (!it) return; markSeen([it.key]); closeModal(true); updateBell(); if (it.go) it.go(); }
+function izinNotif() { try { Notification.requestPermission().then(() => { beep(true); openNotif(); }); } catch (e) { toast('Browser ini tidak mendukung notifikasi', true); } }
+function toggleMute() { store.set('bsi_mute', !store.get('bsi_mute')); openNotif(); }
+function beep(force) {
+  if (!force && store.get('bsi_mute')) return;
+  try {
+    const A = window.__ac || (window.__ac = new (window.AudioContext || window.webkitAudioContext)()); if (A.state === 'suspended') A.resume();
+    const t0 = A.currentTime + .02;
+    [[880, 0], [1320, .18], [1760, .36]].forEach(([f, d]) => { const o = A.createOscillator(), g = A.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t0 + d); g.gain.exponentialRampToValueAtTime(.22, t0 + d + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + d + .16); o.connect(g); g.connect(A.destination); o.start(t0 + d); o.stop(t0 + d + .18); });
+  } catch (e) { }
+}
+function sysNotif(title, body) {
+  try { if ('Notification' in window && Notification.permission === 'granted') { const n = new Notification(title, { body, tag: title, icon: 'data:image/svg+xml,' + encodeURIComponent(MARK) }); n.onclick = () => { window.focus(); n.close(); }; } } catch (e) { }
+}
+function checkNotif(initial) {
+  if (!S.role) return;
+  const items = notifItems(), seen = seenSet();
+  if (initial || !S.nKnown) { S.nKnown = new Set(items.map(i => i.key)); updateBell(); return; }
+  const fresh = items.filter(i => !S.nKnown.has(i.key) && !seen.has(i.key));
+  items.forEach(i => S.nKnown.add(i.key));
+  updateBell();
+  if (!fresh.length) return;
+  beep(); fresh.slice(0, 3).forEach(i => sysNotif(i.t, i.d));
+  toast(fresh.length > 1 ? `🔔 ${fresh[0].t} (+${fresh.length - 1} lainnya)` : `🔔 ${fresh[0].t}`);
+}
+// pengingat kelas untuk siswa & tutor (15 menit sebelum mulai)
+function remindKelas() {
+  if (S.role !== 'siswa' && S.role !== 'tutor') return;
+  const now = Date.now(), done = new Set(store.get('bsi_rem') || []); let hit = false;
+  D('sesi').filter(x => (S.role === 'siswa' ? x.siswaId : x.tutorId) === S.uid && upcoming(x)).forEach(x => {
+    const m = (sesiStart(x) - now) / 60000;
+    if (m <= 15 && m > -5 && !done.has(x.id)) {
+      done.add(x.id); hit = true; beep();
+      const t = `Kelas ${x.mapel} ${m > 1 ? 'mulai ' + Math.ceil(m) + ' menit lagi' : 'dimulai sekarang'} (${x.jam})`;
+      sysNotif(t, 'Buka portal lalu klik tombol Masuk Kelas'); toast('⏰ ' + t);
+    }
+  });
+  if (hit) { store.set('bsi_rem', [...done].slice(-300)); if (!$('#modal')) rerender(); }
+}
+setInterval(remindKelas, 30000);
+{ const _ar = afterRender; afterRender = function () { _ar(); updateBell(); }; }
+
+/* =========================================================
+   PENGINGAT WHATSAPP (dikirim manual oleh admin / owner)
+   ========================================================= */
+PAGES.pengingat = () => {
+  const f = S.f.pg || 'today', t = todayStr(), tm = dstr(addDays(t, 1));
+  const head = `<div class="card"><div class="card-head">${mChips('pg', [['today', 'Kelas hari ini'], ['besok', 'Kelas besok'], ['bayar', 'Belum bayar']], f, 'renderPage(false)')}</div>
+    <p class="small muted">Klik tombol WhatsApp — pesan pengingat sudah tersusun, tinggal kirim. Tanda ✓ tersimpan untuk semua admin & owner supaya tidak dobel kirim.</p></div>`;
+  if (f === 'bayar') {
+    const list = D('tagihan').filter(x => tStatus(x) === 'belum').sort((a, b) => String(a.jatuhTempo).localeCompare(b.jatuhTempo));
+    return head + `<div class="card"><div class="table-wrap">${list.length ? `<table class="t"><thead><tr><th>Siswa</th><th>Tagihan</th><th class="r">Nominal</th><th>Jatuh tempo</th><th></th></tr></thead><tbody>
+      ${list.map(x => { const s = siswaById(x.siswaId); return `<tr class="${todayStr() > x.jatuhTempo ? 'unpaid' : ''}"><td><b>${esc(s.nama)}</b><br><span class="small muted">${esc(s.namaWali || '')} · ${esc(s.wa || '-')}</span></td><td class="small">${tagihanDesc(x)}</td><td class="r num"><b>${rp(x.nominal)}</b></td><td class="nowrap">${fmtDate(x.jatuhTempo)}</td>
+        <td class="nowrap"><button class="btn sm ${x.ingatAt ? 'ghost' : 'wa'}" onclick="ingatBayar('${x.id}')">${ic('wa')} ${x.ingatAt ? '✓ Kirim lagi' : 'WA wali'}</button>${x.ingatAt ? `<br><span class="small muted">terkirim ${whenTxt(x.ingatAt)}</span>` : ''}</td></tr>`; }).join('')}
+      </tbody></table>` : '<div class="empty">✨ Tidak ada tagihan yang belum dibayar</div>'}</div></div>`;
+  }
+  const tg = f === 'today' ? t : tm, list = D('sesi').filter(x => x.tanggal === tg && x.status === 'terjadwal' && !isPast(x)).sort(bySesi);
+  const btn = (x, who) => { const at = who === 'wali' ? x.ingatWali : x.ingatTutor; return `<button class="btn sm ${at ? 'ghost' : 'wa'}" onclick="ingatWa('${x.id}','${who}')">${ic('wa')} ${at ? '✓ Terkirim' : 'Kirim'}</button>`; };
+  return head + `<div class="card"><div class="card-head"><h3>${f === 'today' ? 'Hari ini' : 'Besok'} · ${dayName(tg)}, ${fmtDateLong(tg)}</h3><span class="badge b-sky">${list.length} kelas</span><div class="spacer"></div><span class="small muted">${list.filter(x => x.ingatWali).length}/${list.length} wali sudah diingatkan</span></div>
+    <div class="table-wrap">${list.length ? `<table class="t"><thead><tr><th>Jam</th><th>Siswa</th><th>Kelas</th><th>Tutor</th><th>WA wali</th><th>WA tutor</th></tr></thead><tbody>
+    ${list.map(x => { const s = siswaById(x.siswaId), tu = tutorById(x.tutorId); return `<tr><td class="nowrap"><b>${x.jam}</b>–${jamEnd(x)}</td><td><b>${esc(s.nama)}</b><br><span class="small muted">${esc(s.namaWali || '')}</span>${sesiBelumBayar(x) ? '<br><span class="badge b-coral">Belum dibayar</span>' : ''}</td><td>${esc(x.mapel)}${pBadgeP(x.paket)}</td><td>${esc(tu.nama)}</td><td class="nowrap">${btn(x, 'wali')}</td><td class="nowrap">${btn(x, 'tutor')}</td></tr>`; }).join('')}
+    </tbody></table>` : '<div class="empty">Tidak ada kelas</div>'}</div></div>`;
+};
+function ingatWa(id, who) {
+  const x = byId('sesi', id), s = siswaById(x.siswaId), tu = tutorById(x.tutorId), st = DB.settings;
+  const hari = x.tanggal === todayStr() ? 'hari ini' : x.tanggal === dstr(addDays(todayStr(), 1)) ? 'besok' : dayName(x.tanggal);
+  const kls = `${isReg(x.paket) ? '' : x.paket + ' · '}${x.mapel}`, t = tagihanOfSesi(x.id);
+  if (who === 'wali') {
+    if (!waNum(s.wa)) return toast('No. WhatsApp wali belum diisi', true);
+    openWa(s.wa, `Halo ${s.namaWali || 'Bapak/Ibu'} 👋\n\nPengingat les *${s.nama}*:\n📚 ${kls} bersama ${tu.nama}\n🗓 ${hari}, ${fmtDateLong(x.tanggal)} · ${x.jam}–${jamEnd(x)} WIB\n💻 Link kelas: ${x.meet || '(lihat di portal)'}\n\nMohon siap 5 menit sebelum kelas dimulai ya 🙏${t && t.jenis === 'prabayar' && tStatus(t) === 'belum' ? `\n\n⚠️ Biaya kelas ini belum dibayar (${rp(t.nominal)}). Mohon diselesaikan sebelum kelas lewat portal (menu Tagihan).` : ''}\n_${st.namaLembaga}_`);
+    x.ingatWali = nowIso();
+  } else {
+    if (!waNum(tu.wa)) return toast('No. WhatsApp tutor belum diisi', true);
+    openWa(tu.wa, `Halo ${tu.nama} 👋\n\nPengingat jadwal mengajar:\n👦 ${s.nama} (${s.jenjang} ${s.kelas})\n📚 ${kls}\n🗓 ${hari}, ${fmtDateLong(x.tanggal)} · ${x.jam}–${jamEnd(x)} WIB\n💻 ${x.meet || '(lihat di portal)'}\n\nJangan lupa isi laporan di portal setelah kelas ya 🙏\n_${st.namaLembaga}_`);
+    x.ingatTutor = nowIso();
+  }
+  save(); renderPage(false);
+}
+function ingatBayar(id) { const t = byId('tagihan', id); if (!waNum(siswaById(t.siswaId).wa)) return toast('No. WhatsApp wali belum diisi', true); invWa(id); t.ingatAt = nowIso(); save(); renderPage(false); }
+
+/* =========================================================
    PENYIMPANAN SUPABASE
    Website hanya memakai PUBLISHABLE key. Semua tabel dikunci;
    data dibaca/ditulis lewat fungsi fira_* yang mengecek token login
    & role di server (lihat supabase_setup.sql).
    ========================================================= */
-const CK = ['tarif', 'tutor', 'siswa', 'sesi', 'laporan', 'tagihan', 'bayar', 'payout', 'bukti'];
+const CK = ['tarif', 'tutor', 'siswa', 'sesi', 'laporan', 'tagihan', 'bayar', 'payout', 'bukti', 'kredit'];
 const SY = { base: {}, timer: null, busy: false, again: false, fail: 0, token: null, pub: null };
 
 async function rpc(fn, args = {}) {
@@ -2049,7 +2281,7 @@ async function flush() {
     SY.fail = 0;
     const ch = mergeDelta(res, cur);
     (res.errors || []).forEach(m => toast(m, true));
-    syncBadge('ok'); if (ch) softRender();
+    syncBadge('ok'); if (ch) { softRender(); checkNotif(false); }
   } catch (e) {
     if (e.expired) { SY.busy = false; return sessionGone(); }
     SY.fail++; syncBadge('err'); setTimeout(flush, Math.min(30000, 2000 * SY.fail));
@@ -2057,12 +2289,12 @@ async function flush() {
 }
 async function pull() {
   if (!CLOUD || !SY.token || SY.busy || SY.timer || document.hidden) return;
-  try { const res = await rpc('fira_delta', { p_token: SY.token, p_since: SY.since }); if (SY.busy || SY.timer) return; if (mergeDelta(res, SY.base)) softRender(); }
+  try { const res = await rpc('fira_delta', { p_token: SY.token, p_since: SY.since }); if (SY.busy || SY.timer) return; if (mergeDelta(res, SY.base)) { softRender(); checkNotif(false); } }
   catch (e) { if (e.expired) sessionGone(); }
 }
 async function refreshNow() {
   if (!CLOUD || !SY.token) return;
-  try { const res = await rpc('fira_delta', { p_token: SY.token, p_since: SY.since }); if (mergeDelta(res, SY.base)) softRender(); } catch (e) { }
+  try { const res = await rpc('fira_delta', { p_token: SY.token, p_since: SY.since }); if (mergeDelta(res, SY.base)) { softRender(); checkNotif(false); } } catch (e) { }
 }
 function loadQris(cb) {
   if (S.qrisImg != null) return cb && cb(S.qrisImg);
